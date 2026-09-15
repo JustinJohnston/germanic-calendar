@@ -121,3 +121,50 @@ describe("Germanic month opening sunset", () => {
     });
 });
 
+describe("Month transition with real astronomy", () => {
+    const location = {
+        latitude: 34.2257,
+        longitude: -117.1890,
+        timeZone: "America/Los_Angeles",
+    };
+
+    it("starts the new month and Night 1 at its opening sunset", () => {
+        const date = new Date("2026-06-15T12:00:00Z");
+
+        const boundaries = Calendar.getGermanicYearBoundaries(
+            date, location
+        );
+
+        const months = Calendar.getGermanicYearMonths(
+            date, location, boundaries
+        );
+
+        // Choose the second month so both sides are in the same year.
+        const previousMonth = months[0];
+        const nextMonth = months[1];
+        const openingTime = nextMonth.start.date.getTime();
+
+        const before = new Date(openingTime - 1);
+        const at = new Date(openingTime);
+        const after = new Date(openingTime + 1);
+
+        expect(Calendar.getGermanicMonth(before, location).name)
+            .toBe(previousMonth.name);
+
+        for (const instant of [at, after]) {
+            const context =
+                `Opening sunset: ${at.toISOString()}, ` +
+                `input: ${instant.toISOString()}`;
+
+            expect(
+                Calendar.getGermanicMonth(instant, location).name,
+                context
+            ).toBe(nextMonth.name);
+
+            expect(
+                Calendar.getGermanicNightNumber(instant, location),
+                context
+            ).toBe(1);
+        }
+    });
+});
