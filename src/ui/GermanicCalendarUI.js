@@ -1,0 +1,122 @@
+import { Calendar } from "../calendar/Calendar.js";
+
+
+class GermanicCalendarUI {
+
+    static formatWeekPhase(weekPhase) {
+
+        const reckoningAnchor = weekPhase.reckoningAnchor;
+
+        if (weekPhase.phase === "forward") {
+
+            if (reckoningAnchor.type === "season") {
+
+                return this.formatSeasonWeek(weekPhase);
+
+            }
+
+            return this.formatHolytideWeek(weekPhase);
+
+        }
+
+        return this.formatCountdown(weekPhase);
+    }
+
+
+    static formatSeasonWeek(weekPhase) {
+
+        return `${this.getOrdinal(
+            weekPhase.weekNumber
+        )} week of ${
+            weekPhase.reckoningAnchor.name
+        }`;
+
+    }
+
+
+    static formatHolytideWeek(weekPhase) {
+
+        return `${
+            weekPhase.weekNumber
+        } ${
+            weekPhase.weekNumber === 1
+                ? "week"
+                : "weeks"
+        } since ${
+            weekPhase.reckoningAnchor.name
+        }`;
+
+    }
+
+
+    static formatCountdown(weekPhase) {
+
+        const weeks = weekPhase.weeksUntil;
+
+        const nights = weekPhase.remainingNights;
+
+        const name = weekPhase.reckoningAnchor.name;
+
+        if (weeks === 0) {
+
+            return `${nights} ${
+                nights === 1
+                    ? "night"
+                    : "nights"
+            } until ${name}`;
+
+        }
+
+        if (nights === 0) {
+
+            return `${weeks} ${
+                weeks === 1
+                    ? "week"
+                    : "weeks"
+            } until ${name}`;
+
+        }
+
+        return `${weeks} ${
+            weeks === 1
+                ? "week"
+                : "weeks"
+        }, ${nights} ${
+            nights === 1
+                ? "night"
+                : "nights"
+        } until ${name}`;
+    }
+
+
+    static getOrdinal(number) {
+
+        const remainder100 = number % 100;
+
+        if (
+            remainder100 >= 11 &&
+            remainder100 <= 13
+        ) {
+            return `${number}th`;
+        }
+
+        switch (number % 10) {
+
+            case 1:
+                return `${number}st`;
+
+            case 2:
+                return `${number}nd`;
+
+            case 3:
+                return `${number}rd`;
+
+            default:
+                return `${number}th`;
+
+        }
+    }
+
+}
+
+export default GermanicCalendarUI;
