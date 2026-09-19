@@ -2,6 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Calendar } from "./Calendar.js";
 import { Astronomy } from "../astronomy/Astronomy.js";
 
+const DEFAULT_LOCATION = {
+    latitude: 34.2257,
+    longitude: -117.1890,
+    timeZone: "America/Los_Angeles",
+};
+
 describe("Germanic week anchors", () => {
     it("uses Summer as the seasonal anchor for Easter", () => {
         const anchor = Calendar.getGermanicWeekPhaseAnchor({
@@ -122,11 +128,8 @@ describe("Germanic month opening sunset", () => {
 });
 
 describe("Month transition with real astronomy", () => {
-    const location = {
-        latitude: 34.2257,
-        longitude: -117.1890,
-        timeZone: "America/Los_Angeles",
-    };
+    
+    const location = DEFAULT_LOCATION;
 
     it("starts the new month and Night 1 at its opening sunset", () => {
         const date = new Date("2026-06-15T12:00:00Z");
@@ -166,5 +169,81 @@ describe("Month transition with real astronomy", () => {
                 context
             ).toBe(1);
         }
+    });
+});
+
+describe("Calendar.reckon()", () => {
+    it("reckons September 18, 2026 at 5:40 p.m. as Weedmonth Night 22", () => {
+        const location = DEFAULT_LOCATION;
+
+        const date = new Date("2026-09-18T17:40:00-07:00");
+
+        const result = Calendar.reckon(date, location);
+
+        // Offline reckoning:
+        // Weedmonth opened August 28 at 02:21 UTC.
+        // That is August 27 at 7:21 p.m. local time, beginning Night 1.
+        // September 18 at 5:40 p.m. falls within Night 22.
+        expect(result.germanicMonth.name).toBe("Weedmonth");
+        expect(result.germanicNightNumber).toBe(22);
+    });
+});
+
+describe("Calendar.reckon() at the September 18 sunset", () => {
+    const location = DEFAULT_LOCATION;
+
+    // Calculated sunset: September 18 at 6:50:53.927 p.m. local time.
+    // Expected night numbers follow our agreed offline reckoning.
+
+    it("remains Weedmonth Night 22 one minute before sunset", () => {
+        const date = new Date("2026-09-18T18:49:53.927-07:00");
+
+        const result = Calendar.reckon(date, location);
+
+        expect(result.germanicMonth.name).toBe("Weedmonth");
+        expect(result.germanicNightNumber).toBe(22);
+    });
+
+    it("becomes Weedmonth Night 23 one minute after sunset", () => {
+        const date = new Date("2026-09-18T18:51:53.927-07:00");
+
+        const result = Calendar.reckon(date, location);
+
+        expect(result.germanicMonth.name).toBe("Weedmonth");
+        expect(result.germanicNightNumber).toBe(23);
+    });
+});
+
+describe("Calendar.reckon() at the Weedmonth–Holymonth boundary", () => {
+    const location = DEFAULT_LOCATION;
+
+    // Opening sunset: September 26, 2026, at 6:39:37.815 p.m.
+    // Agreed reckoning: Weedmonth Night 30 becomes Holymonth Night 1.
+
+    it("remains Weedmonth Night 30 one minute before sunset", () => {
+        const date = new Date("2026-09-26T18:38:37.815-07:00");
+
+        const result = Calendar.reckon(date, location);
+
+        expect(result.germanicMonth.name).toBe("Weedmonth");
+        expect(result.germanicNightNumber).toBe(30);
+    });
+
+    it("begins Holymonth Night 1 exactly at sunset", () => {
+        const date = new Date("2026-09-26T18:39:37.815-07:00");
+
+        const result = Calendar.reckon(date, location);
+
+        expect(result.germanicMonth.name).toBe("Holymonth");
+        expect(result.germanicNightNumber).toBe(1);
+    });
+
+    it("remains Holymonth Night 1 one minute after sunset", () => {
+        const date = new Date("2026-09-26T18:40:37.815-07:00");
+
+        const result = Calendar.reckon(date, location);
+
+        expect(result.germanicMonth.name).toBe("Holymonth");
+        expect(result.germanicNightNumber).toBe(1);
     });
 });
