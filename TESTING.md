@@ -3,7 +3,7 @@
 ## Version 1 scope
 
 The calendar must support any location in the Northern Hemisphere, including
-polar regions without a daily sunset. Passing tests at the default location
+polar regions without a daily sunset. Passing tests at the default location (Los Angeles)
 alone does not establish that this requirement is met.
 
 Southern Hemisphere seasonal interpretation is deferred to a later version.
