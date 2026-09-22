@@ -247,3 +247,314 @@ describe("Calendar.reckon() at the Weedmonth–Holymonth boundary", () => {
         expect(result.germanicNightNumber).toBe(1);
     });
 });
+
+describe("Calendar.reckon() at the Germanic year boundary", () => {
+    const location = DEFAULT_LOCATION;
+
+    // The 2027 Germanic year begins at the sunset closest to its
+    // identifying Afteryule Full Moon.
+    //
+    // Opening sunset:
+    // January 21, 2027, at 5:07:57.103 p.m. PST
+    // January 22, 2027, at 01:07:57.103 UTC
+    //
+    // Agreed reckoning:
+    // Ereryule Night 29 becomes Afteryule Night 1.
+
+    it("remains in Ereryule and the 2026 Germanic year one minute before sunset", () => {
+        const date = new Date("2027-01-21T17:06:57.103-08:00");
+
+        const result = Calendar.reckon(date, location);
+
+        expect(result.germanicMonth.name).toBe("Ereryule");
+        expect(result.germanicNightNumber).toBe(29);
+        expect(result.germanicYear).toBe(2026);
+
+        expect(result.boundaries.startSunset.date.toISOString())
+            .toBe("2026-02-02T01:19:07.586Z");
+
+        expect(result.boundaries.endSunset.date.toISOString())
+            .toBe("2027-01-22T01:07:57.103Z");
+    });
+
+    it("begins Afteryule Night 1 and the 2027 Germanic year exactly at sunset", () => {
+        const date = new Date("2027-01-21T17:07:57.103-08:00");
+
+        const result = Calendar.reckon(date, location);
+
+        expect(result.germanicMonth.name).toBe("Afteryule");
+        expect(result.germanicNightNumber).toBe(1);
+        expect(result.germanicYear).toBe(2027);
+
+        expect(result.boundaries.startSunset.date.toISOString())
+            .toBe("2027-01-22T01:07:57.103Z");
+
+        expect(result.boundaries.endSunset.date.toISOString())
+            .toBe("2028-01-12T00:58:12.515Z");
+    });
+
+    it("remains in Afteryule Night 1 and the 2027 Germanic year one minute after sunset", () => {
+        const date = new Date("2027-01-21T17:08:57.103-08:00");
+
+        const result = Calendar.reckon(date, location);
+
+        expect(result.germanicMonth.name).toBe("Afteryule");
+        expect(result.germanicNightNumber).toBe(1);
+        expect(result.germanicYear).toBe(2027);
+
+        expect(result.boundaries.startSunset.date.toISOString())
+            .toBe("2027-01-22T01:07:57.103Z");
+
+        expect(result.boundaries.endSunset.date.toISOString())
+            .toBe("2028-01-12T00:58:12.515Z");
+    });
+});
+
+describe("Calendar.reckon() at an Afteryule opening in February", () => {
+    const location = DEFAULT_LOCATION;
+
+    // Opening sunset:
+    // February 1, 2026, at 5:19:07.586 p.m. PST
+    // February 2, 2026, at 01:19:07.586 UTC
+    //
+    // Ereryule opened January 2 at 4:51:00.023 p.m. PST,
+    // so its final night is Night 30.
+
+    it("remains Ereryule Night 30 one minute before the February opening", () => {
+        const date = new Date("2026-02-01T17:18:07.586-08:00");
+
+        const result = Calendar.reckon(date, location);
+
+        expect(result.germanicMonth.name).toBe("Ereryule");
+        expect(result.germanicNightNumber).toBe(30);
+        expect(result.germanicYear).toBe(2025);
+
+        expect(result.boundaries.endSunset.date.toISOString())
+            .toBe("2026-02-02T01:19:07.586Z");
+    });
+
+    it("begins Afteryule Night 1 in February exactly at sunset", () => {
+        const date = new Date("2026-02-01T17:19:07.586-08:00");
+
+        const result = Calendar.reckon(date, location);
+
+        expect(result.germanicMonth.name).toBe("Afteryule");
+        expect(result.germanicNightNumber).toBe(1);
+        expect(result.germanicYear).toBe(2026);
+
+        expect(result.boundaries.startSunset.date.toISOString())
+            .toBe("2026-02-02T01:19:07.586Z");
+    });
+
+    it("remains Afteryule Night 1 one minute after the February opening", () => {
+        const date = new Date("2026-02-01T17:20:07.586-08:00");
+
+        const result = Calendar.reckon(date, location);
+
+        expect(result.germanicMonth.name).toBe("Afteryule");
+        expect(result.germanicNightNumber).toBe(1);
+        expect(result.germanicYear).toBe(2026);
+
+        expect(result.boundaries.startSunset.date.toISOString())
+            .toBe("2026-02-02T01:19:07.586Z");
+    });
+});
+
+describe("Calendar.reckon() for a normal Germanic year", () => {
+    const location = DEFAULT_LOCATION;
+
+    it("returns the agreed 12-month sequence for the 2026 Germanic year", () => {
+        // This date falls within the Germanic year that opens
+        // February 1, 2026, and ends January 21, 2027.
+        const date = new Date("2026-06-15T12:00:00Z");
+
+        const result = Calendar.reckon(date, location);
+
+        const monthNames =
+            result.germanicYearMonths.map((month) => month.name);
+
+        expect(result.germanicYear).toBe(2026);
+        expect(result.leapYear).toBe(false);
+
+        expect(result.boundaries.startSunset.date.toISOString())
+            .toBe("2026-02-02T01:19:07.586Z");
+
+        expect(result.boundaries.endSunset.date.toISOString())
+            .toBe("2027-01-22T01:07:57.103Z");
+
+        expect(result.germanicYearMonths).toHaveLength(12);
+
+        expect(monthNames).toEqual([
+            "Afteryule",
+            "Cakemonth",
+            "Hrethemonth",
+            "Eastermonth",
+            "Threemilkmonth",
+            "Ererlitha",
+            "Afterlitha",
+            "Weedmonth",
+            "Holymonth",
+            "Winterfull",
+            "Blotemonth",
+            "Ereryule",
+        ]);
+    });
+});
+
+describe("Calendar.reckon() for leap Germanic years", () => {
+    const location = DEFAULT_LOCATION;
+
+    const expectedMonthNames = [
+        "Afteryule",
+        "Cakemonth",
+        "Hrethemonth",
+        "Eastermonth",
+        "Threemilkmonth",
+        "Ererlitha",
+        "Threelitha",
+        "Afterlitha",
+        "Weedmonth",
+        "Holymonth",
+        "Winterfull",
+        "Blotemonth",
+        "Ereryule",
+    ];
+
+    const leapYearCases = [
+        {
+            germanicYear: 2025,
+            date: "2025-07-01T12:00:00Z",
+            startSunset: "2025-01-14T01:00:43.157Z",
+            endSunset: "2026-02-02T01:19:07.586Z",
+        },
+        {
+            germanicYear: 2028,
+            date: "2028-07-01T12:00:00Z",
+            startSunset: "2028-01-12T00:58:12.515Z",
+            endSunset: "2029-01-30T01:16:24.847Z",
+        },
+    ];
+
+    it.each(leapYearCases)(
+        "returns the agreed 13-month sequence for the $germanicYear Germanic year",
+        ({ germanicYear, date, startSunset, endSunset }) => {
+            const result = Calendar.reckon(
+                new Date(date),
+                location
+            );
+
+            const monthNames =
+                result.germanicYearMonths.map(
+                    (month) => month.name
+                );
+
+            expect(result.germanicYear).toBe(germanicYear);
+            expect(result.leapYear).toBe(true);
+
+            expect(
+                result.boundaries.startSunset.date.toISOString()
+            ).toBe(startSunset);
+
+            expect(
+                result.boundaries.endSunset.date.toISOString()
+            ).toBe(endSunset);
+
+            expect(result.germanicYearMonths).toHaveLength(13);
+            expect(monthNames).toEqual(expectedMonthNames);
+
+            expect(monthNames[5]).toBe("Ererlitha");
+            expect(monthNames[6]).toBe("Threelitha");
+            expect(monthNames[7]).toBe("Afterlitha");
+        }
+    );
+});
+
+describe("Calendar.reckon() at the 2025 leap-month boundaries", () => {
+    const location = DEFAULT_LOCATION;
+
+    describe("transition into Threelitha", () => {
+        // Threelitha opens July 10, 2025, at 8:02:53.798 p.m. PDT.
+        // Ererlitha Night 30 becomes Threelitha Night 1.
+
+        it("remains Ererlitha Night 30 one minute before sunset", () => {
+            const date =
+                new Date("2025-07-10T20:01:53.798-07:00");
+
+            const result = Calendar.reckon(date, location);
+
+            expect(result.leapYear).toBe(true);
+            expect(result.germanicYear).toBe(2025);
+            expect(result.germanicMonth.name).toBe("Ererlitha");
+            expect(result.germanicNightNumber).toBe(30);
+        });
+
+        it("begins Threelitha Night 1 exactly at sunset", () => {
+            const date =
+                new Date("2025-07-10T20:02:53.798-07:00");
+
+            const result = Calendar.reckon(date, location);
+
+            expect(result.leapYear).toBe(true);
+            expect(result.germanicYear).toBe(2025);
+            expect(result.germanicMonth.name).toBe("Threelitha");
+            expect(result.germanicNightNumber).toBe(1);
+
+            expect(result.germanicMonth.start.date.toISOString())
+                .toBe("2025-07-11T03:02:53.798Z");
+        });
+
+        it("remains Threelitha Night 1 one minute after sunset", () => {
+            const date =
+                new Date("2025-07-10T20:03:53.798-07:00");
+
+            const result = Calendar.reckon(date, location);
+
+            expect(result.leapYear).toBe(true);
+            expect(result.germanicMonth.name).toBe("Threelitha");
+            expect(result.germanicNightNumber).toBe(1);
+        });
+    });
+
+    describe("transition out of Threelitha", () => {
+        // Afterlitha opens August 8, 2025, at 7:42:59.166 p.m. PDT.
+        // Threelitha Night 29 becomes Afterlitha Night 1.
+
+        it("remains Threelitha Night 29 one minute before sunset", () => {
+            const date =
+                new Date("2025-08-08T19:41:59.166-07:00");
+
+            const result = Calendar.reckon(date, location);
+
+            expect(result.leapYear).toBe(true);
+            expect(result.germanicYear).toBe(2025);
+            expect(result.germanicMonth.name).toBe("Threelitha");
+            expect(result.germanicNightNumber).toBe(29);
+        });
+
+        it("begins Afterlitha Night 1 exactly at sunset", () => {
+            const date =
+                new Date("2025-08-08T19:42:59.166-07:00");
+
+            const result = Calendar.reckon(date, location);
+
+            expect(result.leapYear).toBe(true);
+            expect(result.germanicYear).toBe(2025);
+            expect(result.germanicMonth.name).toBe("Afterlitha");
+            expect(result.germanicNightNumber).toBe(1);
+
+            expect(result.germanicMonth.start.date.toISOString())
+                .toBe("2025-08-09T02:42:59.166Z");
+        });
+
+        it("remains Afterlitha Night 1 one minute after sunset", () => {
+            const date =
+                new Date("2025-08-08T19:43:59.166-07:00");
+
+            const result = Calendar.reckon(date, location);
+
+            expect(result.leapYear).toBe(true);
+            expect(result.germanicMonth.name).toBe("Afterlitha");
+            expect(result.germanicNightNumber).toBe(1);
+        });
+    });
+});

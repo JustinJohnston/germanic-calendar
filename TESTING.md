@@ -67,12 +67,12 @@ independent astronomical accuracy.
 
 ## Further calendar cases to discuss
 
-- [ ] Germanic year boundary: Ereryule's final night becomes Afteryule, Night 1,
+- [x] Germanic year boundary: Ereryule's final night becomes Afteryule, Night 1,
       with the year and its boundaries changing consistently.
-- [ ] An Afteryule opening in February.
-- [ ] Normal year: 12 months with the agreed sequence.
-- [ ] Leap year: 13 months, with Threelitha between Ererlitha and Afterlitha.
-- [ ] Transitions into and out of the leap month.
+- [x] An Afteryule opening in February.
+- [x] Normal year: 12 months with the agreed sequence.
+- [x] Leap year: 13 months, with Threelitha between Ererlitha and Afterlitha.
+- [x] Transitions into and out of the leap month.
 - [ ] Moon names change with lunations, independently of month boundaries.
 - [ ] Week 8 changes to countdown without resetting the seven-night rhythm.
 - [ ] Holytide boundaries, previous/next anchors, and night counts.
