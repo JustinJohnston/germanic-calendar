@@ -73,9 +73,9 @@ independent astronomical accuracy.
 - [x] Normal year: 12 months with the agreed sequence.
 - [x] Leap year: 13 months, with Threelitha between Ererlitha and Afterlitha.
 - [x] Transitions into and out of the leap month.
-- [ ] Moon names change with lunations, independently of month boundaries.
-- [ ] Week 8 changes to countdown without resetting the seven-night rhythm.
-- [ ] Holytide boundaries, previous/next anchors, and night counts.
+- [x] Moon names change with lunations, independently of month boundaries.
+- [x] Week 8 changes to countdown without resetting the seven-night rhythm.
+- [x] Holytide boundaries, previous/next anchors, and night counts (including leap years).
 - [ ] Wider date-range consistency checks, after agreeing on the range and rules.
 
 ## Northern Hemisphere location cases required for version 1

@@ -558,3 +558,579 @@ describe("Calendar.reckon() at the 2025 leap-month boundaries", () => {
         });
     });
 });
+
+describe("Calendar.reckon() at a regular moon-name transition", () => {
+    const location = DEFAULT_LOCATION;
+
+    // The New Moon occurs September 10, 2026, at
+    // 8:26:48.814 p.m. PDT (2026-09-11T03:26:48.814Z).
+    //
+    // Moon names follow New-Moon-to-New-Moon lunations.
+    // This transition occurs within Weedmonth Night 15,
+    // independently of the Germanic month boundary.
+
+    it("changes from Grain Moon to Barley Moon without changing the Germanic date", () => {
+        const beforeNewMoon =
+            new Date("2026-09-10T20:25:48.814-07:00");
+
+        const afterNewMoon =
+            new Date("2026-09-10T20:27:48.814-07:00");
+
+        const before = Calendar.reckon(
+            beforeNewMoon,
+            location
+        );
+
+        const after = Calendar.reckon(
+            afterNewMoon,
+            location
+        );
+
+        expect(before.moonName.name).toBe("Grain Moon");
+        expect(after.moonName.name).toBe("Barley Moon");
+
+        expect(before.germanicMonth.name).toBe("Weedmonth");
+        expect(after.germanicMonth.name).toBe("Weedmonth");
+
+        expect(before.germanicNightNumber).toBe(15);
+        expect(after.germanicNightNumber).toBe(15);
+
+        expect(before.germanicYear).toBe(2026);
+        expect(after.germanicYear).toBe(2026);
+    });
+});
+
+describe("Calendar.reckon() at 2028 leap-moon transitions", () => {
+    const location = DEFAULT_LOCATION;
+
+    describe("transition from Flower Moon to Leapmoon", () => {
+        // New Moon:
+        // June 22, 2028, at 18:27:27.658 UTC.
+        //
+        // The transition occurs within Ererlitha Night 16.
+
+        it("begins Leapmoon without changing the Germanic date", () => {
+            const beforeNewMoon =
+                new Date("2028-06-22T18:26:27.658Z");
+
+            const afterNewMoon =
+                new Date("2028-06-22T18:28:27.658Z");
+
+            const before = Calendar.reckon(
+                beforeNewMoon,
+                location
+            );
+
+            const after = Calendar.reckon(
+                afterNewMoon,
+                location
+            );
+
+            expect(before.leapYear).toBe(true);
+            expect(after.leapYear).toBe(true);
+
+            expect(before.moonName.name).toBe("Flower Moon");
+            expect(after.moonName.name).toBe("Leapmoon");
+
+            expect(before.germanicMonth.name).toBe("Ererlitha");
+            expect(after.germanicMonth.name).toBe("Ererlitha");
+
+            expect(before.germanicNightNumber).toBe(16);
+            expect(after.germanicNightNumber).toBe(16);
+
+            expect(before.germanicYear).toBe(2028);
+            expect(after.germanicYear).toBe(2028);
+        });
+    });
+
+    describe("transition from Leapmoon to Lithamoon", () => {
+        // New Moon:
+        // July 22, 2028, at 03:01:28.978 UTC.
+        //
+        // The transition occurs within Threelitha Night 16.
+
+        it("ends Leapmoon without changing the Germanic date", () => {
+            const beforeNewMoon =
+                new Date("2028-07-22T03:00:28.978Z");
+
+            const afterNewMoon =
+                new Date("2028-07-22T03:02:28.978Z");
+
+            const before = Calendar.reckon(
+                beforeNewMoon,
+                location
+            );
+
+            const after = Calendar.reckon(
+                afterNewMoon,
+                location
+            );
+
+            expect(before.leapYear).toBe(true);
+            expect(after.leapYear).toBe(true);
+
+            expect(before.moonName.name).toBe("Leapmoon");
+            expect(after.moonName.name).toBe("Lithamoon");
+
+            expect(before.germanicMonth.name).toBe("Threelitha");
+            expect(after.germanicMonth.name).toBe("Threelitha");
+
+            expect(before.germanicNightNumber).toBe(16);
+            expect(after.germanicNightNumber).toBe(16);
+
+            expect(before.germanicYear).toBe(2028);
+            expect(after.germanicYear).toBe(2028);
+        });
+    });
+});
+
+describe("Calendar.reckon() at the Week 8 countdown transition", () => {
+    const location = DEFAULT_LOCATION;
+
+    // Eight complete weeks after Easter are reached at sunset on
+    // June 26, 2026:
+    // 2026-06-27T03:04:36.505Z
+    //
+    // At that sunset, forward counting changes to a countdown
+    // toward Midsummer. The continuous seven-night rhythm does
+    // not reset.
+
+    it("changes from Week 8 to countdown while preserving the weekly rhythm", () => {
+        const beforeTransition =
+            Calendar.reckon(
+                new Date("2026-06-27T03:03:36.505Z"),
+                location
+            );
+
+        const atTransition =
+            Calendar.reckon(
+                new Date("2026-06-27T03:04:36.505Z"),
+                location
+            );
+
+        const followingWeek =
+            Calendar.reckon(
+                new Date("2026-07-04T03:05:27.508Z"),
+                location
+            );
+
+        // The final night of Week 8 still uses forward reckoning.
+        expect(beforeTransition.germanicWeekPhase.phase)
+            .toBe("forward");
+
+        expect(beforeTransition.germanicWeekPhase.weekNumber)
+            .toBe(8);
+
+        expect(beforeTransition.germanicWeekPhase.reckoningAnchor)
+            .toEqual({
+                type: "season",
+                name: "Summer",
+            });
+
+        expect(beforeTransition.nightsSincePreviousHolytide)
+            .toBe(55);
+
+        expect(beforeTransition.germanicWeek.completeWeeks)
+            .toBe(7);
+
+        expect(beforeTransition.germanicWeek.nightsIntoWeek)
+            .toBe(6);
+
+        expect(beforeTransition.germanicWeek.start.date.toISOString())
+            .toBe("2026-06-20T03:03:29.011Z");
+
+        // The next sunset completes eight weeks and begins countdown.
+        expect(atTransition.germanicWeekPhase.phase)
+            .toBe("countdown");
+
+        expect(atTransition.germanicWeekPhase.reckoningAnchor)
+            .toEqual({
+                type: "holytide",
+                name: "Midsummer",
+            });
+
+        expect(atTransition.nightsSincePreviousHolytide)
+            .toBe(56);
+
+        expect(atTransition.nightsUntilNextHolytide)
+            .toBe(32);
+
+        expect(atTransition.germanicWeek.completeWeeks)
+            .toBe(8);
+
+        expect(atTransition.germanicWeek.nightsIntoWeek)
+            .toBe(0);
+
+        expect(atTransition.germanicWeekPhase.weeksUntil)
+            .toBe(4);
+
+        expect(atTransition.germanicWeekPhase.remainingNights)
+            .toBe(4);
+
+        expect(atTransition.germanicWeekday.name)
+            .toBe("Washday");
+
+        expect(atTransition.germanicWeek.start.date.toISOString())
+            .toBe("2026-06-27T03:04:36.505Z");
+
+        // Seven nights later, another week begins on the same
+        // weekday marker and the countdown advances by one week.
+        expect(followingWeek.germanicWeekPhase.phase)
+            .toBe("countdown");
+
+        expect(followingWeek.germanicWeek.completeWeeks)
+            .toBe(9);
+
+        expect(followingWeek.germanicWeek.nightsIntoWeek)
+            .toBe(0);
+
+        expect(followingWeek.germanicWeekPhase.weeksUntil)
+            .toBe(3);
+
+        expect(followingWeek.germanicWeekPhase.remainingNights)
+            .toBe(4);
+
+        expect(followingWeek.germanicWeekday.name)
+            .toBe("Washday");
+
+        expect(followingWeek.germanicWeek.start.date.toISOString())
+            .toBe("2026-07-04T03:04:27.508Z");
+    });
+});
+
+describe("Calendar.reckon() at 2026 Holytide boundaries", () => {
+    const location = DEFAULT_LOCATION;
+
+    function expectHolytideState(
+        result,
+        {
+            previous,
+            next,
+            nightsSince,
+            nightsUntil,
+        }
+    ) {
+        expect(result.adjacentHolytides.previous.name)
+            .toBe(previous);
+
+        expect(result.adjacentHolytides.next.name)
+            .toBe(next);
+
+        expect(result.nightsSincePreviousHolytide)
+            .toBe(nightsSince);
+
+        expect(result.nightsUntilNextHolytide)
+            .toBe(nightsUntil);
+    }
+
+    describe("Yule boundary", () => {
+        // Yule opens with Afteryule at:
+        // 2026-02-02T01:19:07.586Z
+        //
+        // Independent sunset count:
+        // Winter Nights to Yule = 88 sunset intervals.
+        // Yule to Easter = 89 sunset intervals.
+
+        it("approaches Yule from Winter Nights one minute before the boundary", () => {
+            const result = Calendar.reckon(
+                new Date("2026-02-02T01:18:07.586Z"),
+                location
+            );
+
+            expectHolytideState(result, {
+                previous: "Winter Nights",
+                next: "Yule",
+                nightsSince: 87,
+                nightsUntil: 1,
+            });
+
+            expect(
+                result.adjacentHolytides.next.start.date.toISOString()
+            ).toBe("2026-02-02T01:19:07.586Z");
+        });
+
+        it("switches anchors and resets the count exactly at Yule", () => {
+            const result = Calendar.reckon(
+                new Date("2026-02-02T01:19:07.586Z"),
+                location
+            );
+
+            expectHolytideState(result, {
+                previous: "Yule",
+                next: "Easter",
+                nightsSince: 0,
+                nightsUntil: 89,
+            });
+
+            expect(result.germanicMonth.name).toBe("Afteryule");
+            expect(result.germanicNightNumber).toBe(1);
+
+            expect(
+                result.adjacentHolytides.previous.start.date.toISOString()
+            ).toBe("2026-02-02T01:19:07.586Z");
+
+            expect(
+                result.germanicMonth.start.date.toISOString()
+            ).toBe("2026-02-02T01:19:07.586Z");
+        });
+
+        it("keeps the new anchors one minute after Yule begins", () => {
+            const result = Calendar.reckon(
+                new Date("2026-02-02T01:20:07.586Z"),
+                location
+            );
+
+            expectHolytideState(result, {
+                previous: "Yule",
+                next: "Easter",
+                nightsSince: 0,
+                nightsUntil: 89,
+            });
+
+            expect(result.germanicMonth.name).toBe("Afteryule");
+            expect(result.germanicNightNumber).toBe(1);
+        });
+    });
+
+    describe("Easter boundary", () => {
+        // Easter opens with Eastermonth at:
+        // 2026-05-02T02:33:06.085Z
+        //
+        // Independent sunset count:
+        // Yule to Easter = 89 sunset intervals.
+        // Easter to Midsummer = 88 sunset intervals.
+
+        it("approaches Easter from Yule one minute before the boundary", () => {
+            const result = Calendar.reckon(
+                new Date("2026-05-02T02:32:06.085Z"),
+                location
+            );
+
+            expectHolytideState(result, {
+                previous: "Yule",
+                next: "Easter",
+                nightsSince: 88,
+                nightsUntil: 1,
+            });
+
+            expect(
+                result.adjacentHolytides.next.start.date.toISOString()
+            ).toBe("2026-05-02T02:33:06.085Z");
+        });
+
+        it("switches anchors and resets the count exactly at Easter", () => {
+            const result = Calendar.reckon(
+                new Date("2026-05-02T02:33:06.085Z"),
+                location
+            );
+
+            expectHolytideState(result, {
+                previous: "Easter",
+                next: "Midsummer",
+                nightsSince: 0,
+                nightsUntil: 88,
+            });
+
+            expect(result.germanicMonth.name).toBe("Eastermonth");
+            expect(result.germanicNightNumber).toBe(1);
+
+            expect(
+                result.adjacentHolytides.previous.start.date.toISOString()
+            ).toBe("2026-05-02T02:33:06.085Z");
+
+            expect(
+                result.germanicMonth.start.date.toISOString()
+            ).toBe("2026-05-02T02:33:06.085Z");
+        });
+
+        it("keeps the new anchors one minute after Easter begins", () => {
+            const result = Calendar.reckon(
+                new Date("2026-05-02T02:34:06.085Z"),
+                location
+            );
+
+            expectHolytideState(result, {
+                previous: "Easter",
+                next: "Midsummer",
+                nightsSince: 0,
+                nightsUntil: 88,
+            });
+
+            expect(result.germanicMonth.name).toBe("Eastermonth");
+            expect(result.germanicNightNumber).toBe(1);
+        });
+    });
+});
+
+describe("Calendar.reckon() between Easter and Midsummer in leap year 2025", () => {
+    const location = DEFAULT_LOCATION;
+
+    const easterOpening =
+        new Date("2025-04-13T02:18:25.766Z");
+
+    function advanceSunsets(startDate, numberOfSunsets) {
+        let sunset = {
+            date: new Date(startDate),
+        };
+
+        for (
+            let count = 0;
+            count < numberOfSunsets;
+            count++
+        ) {
+            const searchFrom =
+                new Date(sunset.date.getTime() + 60000);
+
+            sunset =
+                Astronomy.getNextSunset(
+                    searchFrom,
+                    location
+                );
+        }
+
+        return sunset;
+    }
+
+    it("changes after Week 8 without resetting the seven-night rhythm", () => {
+        const finalNightOfWeek8 =
+            advanceSunsets(easterOpening, 55);
+
+        const countdownOpening =
+            advanceSunsets(easterOpening, 56);
+
+        const followingWeekOpening =
+            advanceSunsets(easterOpening, 63);
+
+        const beforeCountdown = Calendar.reckon(
+            new Date(finalNightOfWeek8.date.getTime() + 1000),
+            location
+        );
+
+        const countdown = Calendar.reckon(
+            new Date(countdownOpening.date.getTime() + 1000),
+            location
+        );
+
+        const followingWeek = Calendar.reckon(
+            new Date(followingWeekOpening.date.getTime() + 1000),
+            location
+        );
+
+        // The final night of Week 8 is still forward-counted.
+        expect(beforeCountdown.germanicWeekPhase.phase)
+            .toBe("forward");
+
+        expect(beforeCountdown.germanicWeekPhase.weekNumber)
+            .toBe(8);
+
+        expect(beforeCountdown.nightsSincePreviousHolytide)
+            .toBe(55);
+
+        expect(beforeCountdown.nightsUntilNextHolytide)
+            .toBe(63);
+
+        expect(beforeCountdown.germanicWeek.completeWeeks)
+            .toBe(7);
+
+        expect(beforeCountdown.germanicWeek.nightsIntoWeek)
+            .toBe(6);
+
+        // The next sunset begins countdown after eight full weeks.
+        expect(countdown.germanicWeekPhase.phase)
+            .toBe("countdown");
+
+        expect(countdown.germanicWeekPhase.reckoningAnchor)
+            .toEqual({
+                type: "holytide",
+                name: "Midsummer",
+            });
+
+        expect(countdown.nightsSincePreviousHolytide)
+            .toBe(56);
+
+        expect(countdown.nightsUntilNextHolytide)
+            .toBe(62);
+
+        expect(countdown.germanicWeek.completeWeeks)
+            .toBe(8);
+
+        expect(countdown.germanicWeek.nightsIntoWeek)
+            .toBe(0);
+
+        expect(countdown.germanicWeekPhase.weeksUntil)
+            .toBe(8);
+
+        expect(countdown.germanicWeekPhase.remainingNights)
+            .toBe(6);
+
+        // Seven sunsets later, the same weekday begins another week.
+        expect(followingWeek.germanicWeekPhase.phase)
+            .toBe("countdown");
+
+        expect(followingWeek.nightsSincePreviousHolytide)
+            .toBe(63);
+
+        expect(followingWeek.nightsUntilNextHolytide)
+            .toBe(55);
+
+        expect(followingWeek.germanicWeek.completeWeeks)
+            .toBe(9);
+
+        expect(followingWeek.germanicWeek.nightsIntoWeek)
+            .toBe(0);
+
+        expect(followingWeek.germanicWeekPhase.weeksUntil)
+            .toBe(7);
+
+        expect(followingWeek.germanicWeekPhase.remainingNights)
+            .toBe(6);
+
+        expect(followingWeek.germanicWeekday.name)
+            .toBe(countdown.germanicWeekday.name);
+    });
+
+    it("continues the countdown while the leap month is in progress", () => {
+        // Threelitha opens at this sunset, 89 nights after Easter
+        // and 29 nights before Midsummer.
+        const threelithaOpening =
+            new Date("2025-07-11T03:02:53.798Z");
+
+        const result = Calendar.reckon(
+            threelithaOpening,
+            location
+        );
+
+        expect(result.leapYear).toBe(true);
+        expect(result.germanicMonth.name).toBe("Threelitha");
+        expect(result.germanicNightNumber).toBe(1);
+
+        expect(result.adjacentHolytides.previous.name)
+            .toBe("Easter");
+
+        expect(result.adjacentHolytides.next.name)
+            .toBe("Midsummer");
+
+        expect(result.nightsSincePreviousHolytide)
+            .toBe(89);
+
+        expect(result.nightsUntilNextHolytide)
+            .toBe(29);
+
+        expect(result.germanicWeekPhase.phase)
+            .toBe("countdown");
+
+        expect(result.germanicWeekPhase.weeksUntil)
+            .toBe(4);
+
+        expect(result.germanicWeekPhase.remainingNights)
+            .toBe(1);
+
+        // 89 nights preserve the original seven-night rhythm:
+        // 12 complete weeks plus 5 nights.
+        expect(result.germanicWeek.completeWeeks)
+            .toBe(12);
+
+        expect(result.germanicWeek.nightsIntoWeek)
+            .toBe(5);
+    });
+});
