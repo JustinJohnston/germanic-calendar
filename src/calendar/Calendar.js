@@ -17,7 +17,8 @@
  * =====================================
  * REFERENCE GUIDE
  * =====================================
- * Months are based upon the moon and begin with the sunset closest to the fullmoon 
+ * Months begin at the night boundary closest to the full moon:
+ * sunset when available on that local day, otherwise local midnight.
  * 
  * Two seasons are reckoned: winter and summer
  * 
@@ -280,7 +281,7 @@ class Calendar {
             : NORMAL_MOON_NAMES;
 
         // Moon names follow New-Moon-to-New-Moon lunations. The Germanic
-        // year opens later, at the sunset closest to the identifying Full
+        // year opens later, at the night boundary closest to the identifying Full
         // Moon, so the next Yulemoon can begin before the current year ends.
         // Both name sequences begin with Yulemoon and end with Oak Moon;
         // this also identifies the lunation immediately before this sequence.
@@ -304,39 +305,35 @@ class Calendar {
     /*================================
     // GERMANIC MONTH BOUNDARY
     //
-    // A Germanic month is astronomically marked by
-    // its full moon, but begins at the sunset closest
-    // in time to that full moon.
+    // A Germanic month is marked by its full moon.
+    // It begins at the closest night boundary:
+    // sunset when available, otherwise local midnight.
     //
-    // The previous and next sunsets are compared,
-    // and whichever is closest becomes the month start.
+    // Equal distances select the earlier boundary.
     //
     ==================================*/
 
     static getGermanicMonthStart(fullMoon, location) {
 
-        const previousSunset = Astronomy.getPreviousSunset(fullMoon.date, location);
+        const previousBoundary =
+            this.getGermanicNightStart(fullMoon.date, location);
 
-        const nextSunset = Astronomy.getNextSunset(fullMoon.date, location);
+        const nextBoundary =
+            this.getNextGermanicNightStart(fullMoon.date, location);
 
         const previousDifference =
             fullMoon.date.getTime() -
-            previousSunset.date.getTime();
+            previousBoundary.date.getTime();
 
         const nextDifference =
-            nextSunset.date.getTime() -
+            nextBoundary.date.getTime() -
             fullMoon.date.getTime();
 
-        if (
-            previousDifference <=
-            nextDifference
-        ) {
-
-            return previousSunset;
-
+        if (previousDifference <= nextDifference) {
+            return previousBoundary;
         }
 
-        return nextSunset;
+        return nextBoundary;
 
     }
 
@@ -345,6 +342,7 @@ class Calendar {
     //
     ================================*/
 
+    // Legacy field names startSunset/endSunset also hold Midnight boundaries.
     static getGermanicYearBoundaries(date, location) {
 
         const modernYear = date.getUTCFullYear();
@@ -685,7 +683,7 @@ class Calendar {
     //
     // Takes a date and reckons what month 
     // it belongs to. This calendar reckons
-    // the sunset closest to the full moon 
+    // the night boundary closest to the full moon
     // to count as the start of each Germanic month.
     // 
     // There is a previous function that
@@ -734,17 +732,114 @@ class Calendar {
     // This calendar follows traditional reckoning
     // in which the night precedes the day.
     //
-    // Sunset therefore marks the beginning of a new
-    // calendar "night." Night 1 of a month begins at
-    // the sunset closest to that month's full moon.
+    // Each local day contributes one boundary: sunset when available,
+    // otherwise midnight at the start of that day. Night 1 begins at
+    // the boundary closest to that month's full moon.
     //
     ==================================*/
 
+    static getLocalDayBounds(date, location) {
+
+        const requestedTime = date.getTime();
+
+        if (!Number.isFinite(requestedTime)) {
+            throw new RangeError("A valid date is required for a local day boundary.");
+        }
+
+        const formatter = new Intl.DateTimeFormat("en-US", {
+            timeZone: location.timeZone,
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit"
+        });
+
+        const localDay = formatter.format(date);
+        const searchSpan = 48 * 60 * 60 * 1000;
+
+        // Find where the local date changes, rather than assuming a day
+        // lasts 24 hours. This also handles daylight-saving transitions.
+        // If midnight is skipped, the day's first real instant is used.
+        let lower = requestedTime - searchSpan;
+        let upper = requestedTime;
+
+        while (upper - lower > 1) {
+            const middle = Math.floor((lower + upper) / 2);
+
+            if (formatter.format(new Date(middle)) === localDay) {
+                upper = middle;
+            } else {
+                lower = middle;
+            }
+        }
+
+        const start = new Date(upper);
+
+        lower = requestedTime;
+        upper = requestedTime + searchSpan;
+
+        while (upper - lower > 1) {
+            const middle = Math.floor((lower + upper) / 2);
+
+            if (formatter.format(new Date(middle)) === localDay) {
+                lower = middle;
+            } else {
+                upper = middle;
+            }
+        }
+
+        return { start, end: new Date(upper) };
+
+    }
+
+    static getGermanicDayBoundary(date, location) {
+
+        const { start, end } = this.getLocalDayBounds(date, location);
+        const sunset = Astronomy.getNextSunset(start, location);
+
+        // Astronomy may find a sunset on a later day. Only a sunset
+        // inside this local day can serve as this day's boundary.
+        if (sunset && sunset.date >= start && sunset.date < end) {
+            return sunset;
+        }
+
+        return {
+            name: "Midnight",
+            date: start,
+            julianDay: Astronomy.getJulianDay(start)
+        };
+
+    }
+
     static getGermanicNightStart(date, location) {
 
-        const previousSunset = Astronomy.getPreviousSunset(date,location);
+        const boundary = this.getGermanicDayBoundary(date, location);
 
-        return previousSunset;
+        if (boundary.date <= date) {
+            return boundary;
+        }
+
+        // Today's sunset is still ahead. Use the preceding local day's
+        // boundary, which may be either a sunset or a midnight fallback.
+        const { start } = this.getLocalDayBounds(date, location);
+        const previousDay = new Date(start.getTime() - 1);
+
+        return this.getGermanicDayBoundary(previousDay, location);
+
+    }
+
+    static getNextGermanicNightStart(date, location) {
+
+        const boundary = this.getGermanicDayBoundary(date, location);
+
+        if (boundary.date.getTime() > date.getTime()) {
+            return boundary;
+        }
+
+        // Today's boundary has already occurred.
+        // end is the first instant of the next local day.
+        const { end } = this.getLocalDayBounds(date, location);
+
+        return this.getGermanicDayBoundary(end, location);
 
     }
 
@@ -770,18 +865,18 @@ class Calendar {
 
         let nightNumber = 1;
 
-        let sunset = nightStart;
+        let boundary = nightStart;
 
         while (
-            sunset.date.getTime() >
+            boundary.date.getTime() >
             monthNightStart.date.getTime()
         ) {
 
-            // Step one minute behind the current sunset
-            // so recalculation cannot return the same sunset.
-            const previousSearchDate = new Date(sunset.date.getTime() - 60000);
+            // Step one millisecond behind the current boundary
+            // so recalculation cannot return the same boundary.
+            const previousSearchDate = new Date(boundary.date.getTime() - 1);
 
-            sunset = Astronomy.getPreviousSunset(previousSearchDate, location);
+            boundary = this.getGermanicNightStart(previousSearchDate, location);
 
             nightNumber++;
 
@@ -797,7 +892,7 @@ class Calendar {
     // Each Holytide is anchored to the opening
     // of a specific Germanic month.
     //
-    // The Holytide therefore begins at the same sunset
+    // The Holytide therefore begins at the same night boundary
     // that begins that month's Night 1.
     //
     // Yule          → Afteryule
@@ -909,16 +1004,16 @@ class Calendar {
 
         let nightCount = 0;
 
-        let sunset = nightStart;
+        let boundary = nightStart;
 
         while (
-            sunset.date.getTime() >
+            boundary.date.getTime() >
             previousHolytide.start.date.getTime()
         ) {
 
-            const previousSearchDate = new Date(sunset.date.getTime() - 60000);
+            const previousSearchDate = new Date(boundary.date.getTime() - 1);
 
-            sunset = Astronomy.getPreviousSunset(previousSearchDate, location);
+            boundary = this.getGermanicNightStart(previousSearchDate, location);
 
             nightCount++;
         }
@@ -939,19 +1034,17 @@ class Calendar {
 
         let nightCount = 0;
 
-        let sunset = nightStart;
+        let boundary = nightStart;
 
         while (
-            sunset.date.getTime() <
-            nextHolytide.start.date.getTime() -
-            60000
+            boundary.date.getTime() <
+            nextHolytide.start.date.getTime()
         ) {
 
-            const nextSearchDate = new Date(sunset.date.getTime() + 60000);
-
-            sunset = Astronomy.getNextSunset(nextSearchDate, location);
+            boundary = this.getNextGermanicNightStart(boundary.date, location);
 
             nightCount++;
+
         }
 
         return nightCount;
@@ -996,9 +1089,9 @@ class Calendar {
             count++
         ) {
 
-            const previousSearchDate = new Date(weekStart.date.getTime() - 60000);
+            const previousSearchDate = new Date(weekStart.date.getTime() - 1);
 
-            weekStart = Astronomy.getPreviousSunset(previousSearchDate, location);
+            weekStart = this.getGermanicNightStart(previousSearchDate, location);
         }
 
         return {
@@ -1170,6 +1263,9 @@ class Calendar {
 
         const nightStartWeekdayIndex =  weekdayIndexes[weekdayName];
 
+        // Each local date contributes one boundary. Keep the sunset weekday
+        // convention for midnight fallbacks too, so names advance once per
+        // boundary without repeating or skipping when its type changes.
         const germanicWeekdayIndex = (nightStartWeekdayIndex + 1) % 7;
 
         return WEEKDAYS[germanicWeekdayIndex];
@@ -1294,6 +1390,7 @@ class Calendar {
             boundaries,
             germanicYearMonths,
             germanicMonth,
+            germanicNightStart,
             germanicNightNumber,
             germanicWeekday,
             germanicWeek,

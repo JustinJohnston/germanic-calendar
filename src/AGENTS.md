@@ -1,5 +1,29 @@
 # AGENTS.md --- Germanic Calendar Codex Instructions
 
+## Accepted boundary rules and validation scope
+
+Each local date contributes one boundary: sunset if present on that date,
+otherwise local midnight in `location.timeZone`. Month/year openings choose
+the boundary closest to the Full Moon, with earlier winning an exact tie.
+`getGermanicNightStart()` is inclusive; `getNextGermanicNightStart()` is
+strictly later than its input.
+
+Weekday names advance once per boundary. Both sunset and midnight use the
+following local weekday label, preserving continuity across transitions.
+For example, Tuesday midnight begins Wodensday under this convention.
+
+`reckon()` returns `germanicNightStart` with `name`, `date`, and `julianDay`.
+The name identifies `Sunset` or `Midnight`. Physical sunrise/sunset outputs
+remain null when absent. Legacy `startSunset`/`endSunset` fields may contain
+midnight boundaries; retain these public names for compatibility.
+
+Agreed validation covers existing ordinary-location cases and Tromso
+(69.6492, 18.9553, Europe/Oslo), including 2025-2026 local dates, normal/leap
+Germanic years, polar summer/winter, and transitions. Broader locations and
+independent astronomical validation are outside this agreed update. See
+`TESTING.md` and `Calendar.tromso.test.js` for coverage.
+
+
 Read `docs/Germanic_Calendar_AI_Handoff.md` before making architectural
 or domain-level changes.
 
@@ -78,10 +102,10 @@ Afteryule may occur in January or early February. Never hard-code it to
 January.
 
 A Full Moon identifies a Germanic month, but the actual month begins at
-the **sunset closest to that Full Moon**.
+the **night boundary closest to that Full Moon**.
 
 Year boundaries therefore carry both Full Moon events and their
-associated sunset boundaries.
+associated night boundaries (sunset or local midnight).
 
 ## Leap year
 
@@ -159,10 +183,10 @@ Do not tie moon-name changes directly to Germanic month boundaries.
 The calendar uses night-first reckoning:
 
 ``` text
-sunset → beginning of a new Germanic night
+sunset (or local midnight when absent) → beginning of a new Germanic night
 ```
 
-Night 1 begins at the sunset that opens the month.
+Night 1 begins at the night boundary that opens the month.
 
 Germanic week reckoning uses a continuous seven-night rhythm.
 
@@ -192,7 +216,7 @@ Midsummer     → Afterlitha
 Winter Nights → Winterfull
 ```
 
-A Holytide begins at the same opening sunset as its associated month.
+A Holytide begins at the same opening night boundary as its associated month.
 
 ## Calendar.reckon()
 
@@ -207,6 +231,7 @@ germanicYear
 boundaries
 germanicYearMonths
 germanicMonth
+germanicNightStart
 germanicNightNumber
 germanicWeekday
 germanicWeek
@@ -241,7 +266,7 @@ Prefer tests that expose the relevant intermediate values, especially:
 -   lunation `k`;
 -   Full Moon/New Moon boundaries;
 -   Germanic year start/end;
--   month opening sunsets;
+-   month opening boundaries;
 -   leap status;
 -   Holytide anchors;
 -   week phase and anchor;

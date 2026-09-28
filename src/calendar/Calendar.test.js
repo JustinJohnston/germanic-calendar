@@ -8,6 +8,66 @@ const DEFAULT_LOCATION = {
     timeZone: "America/Los_Angeles",
 };
 
+describe("Local day and night boundaries", () => {
+    const polarLocation = {
+        latitude: 69.6492,
+        longitude: 18.9553,
+        timeZone: "Europe/Oslo",
+    };
+
+    afterEach(() => vi.restoreAllMocks());
+
+    it.each([
+        ["2026-03-08T12:00:00-07:00", "2026-03-08T08:00:00Z", "2026-03-09T07:00:00Z"],
+        ["2026-11-01T12:00:00-08:00", "2026-11-01T07:00:00Z", "2026-11-02T08:00:00Z"],
+    ])("finds local midnights across DST for %s", (input, start, end) => {
+        expect(Calendar.getLocalDayBounds(new Date(input), DEFAULT_LOCATION))
+            .toEqual({ start: new Date(start), end: new Date(end) });
+    });
+
+    it.each([
+        ["2026-06-21T12:00:00+02:00", "2026-06-20T22:00:00Z"],
+        ["2026-12-21T12:00:00+01:00", "2026-12-20T23:00:00Z"],
+    ])("uses local midnight without a sunset for %s", (input, expected) => {
+        const start = Calendar.getGermanicNightStart(new Date(input), polarLocation);
+        expect(start.name).toBe("Midnight");
+        expect(start.date).toEqual(new Date(expected));
+        expect(start.julianDay).toBe(Astronomy.getJulianDay(start.date));
+    });
+
+    it("changes fallback nights exactly at local midnight", () => {
+        expect(Calendar.getGermanicNightStart(
+            new Date("2026-06-21T23:59:59.999+02:00"), polarLocation
+        ).date).toEqual(new Date("2026-06-21T00:00:00+02:00"));
+        expect(Calendar.getGermanicNightStart(
+            new Date("2026-06-22T00:00:00+02:00"), polarLocation
+        ).date).toEqual(new Date("2026-06-22T00:00:00+02:00"));
+    });
+
+    it("uses midnight until the first returning sunset occurs", () => {
+        // Synthetic transition: June 21 has no sunset; June 22 has one.
+        const sunset = { name: "Sunset", date: new Date("2026-06-22T20:00:00+02:00") };
+        vi.spyOn(Astronomy, "getNextSunset").mockReturnValue(sunset);
+
+        expect(Calendar.getGermanicDayBoundary(
+            new Date("2026-06-21T12:00:00+02:00"), polarLocation
+        ).name).toBe("Midnight");
+        expect(Calendar.getGermanicNightStart(
+            new Date(sunset.date.getTime() - 1), polarLocation
+        ).date).toEqual(new Date("2026-06-21T00:00:00+02:00"));
+        expect(Calendar.getGermanicNightStart(sunset.date, polarLocation)).toEqual(sunset);
+    });
+
+    it("uses midnight on the first missing-sunset day despite an earlier sunset", () => {
+        const oldSunset = { name: "Sunset", date: new Date("2026-06-20T23:00:00+02:00") };
+        vi.spyOn(Astronomy, "getPreviousSunset").mockReturnValue(oldSunset);
+        vi.spyOn(Astronomy, "getNextSunset").mockReturnValue(null);
+        expect(Calendar.getGermanicNightStart(
+            new Date("2026-06-21T00:00:00+02:00"), polarLocation
+        ).date).toEqual(new Date("2026-06-21T00:00:00+02:00"));
+    });
+});
+
 describe("Germanic week anchors", () => {
     it("uses Summer as the seasonal anchor for Easter", () => {
         const anchor = Calendar.getGermanicWeekPhaseAnchor({
@@ -70,7 +130,7 @@ describe("Germanic month boundaries", () => {
     });
 });
 
-describe("Germanic month opening sunset", () => {
+describe("Germanic month opening boundary", () => {
     // Invented times that make the distance comparisons easy to check.
     const previousSunset = {
         date: new Date("2026-02-01T18:00:00Z"),
@@ -81,10 +141,10 @@ describe("Germanic month opening sunset", () => {
     };
 
     beforeEach(() => {
-        vi.spyOn(Astronomy, "getPreviousSunset")
+        vi.spyOn(Calendar, "getGermanicNightStart")
             .mockReturnValue(previousSunset);
 
-        vi.spyOn(Astronomy, "getNextSunset")
+        vi.spyOn(Calendar, "getNextGermanicNightStart")
             .mockReturnValue(nextSunset);
     });
 
@@ -93,15 +153,19 @@ describe("Germanic month opening sunset", () => {
         vi.restoreAllMocks();
     });
 
-    it("chooses the previous sunset when it is closer", () => {
+    it("chooses the earlier boundary when it is closer", () => {
         // 4 hours after the previous sunset; 20 before the next.
         const fullMoon = {
             date: new Date("2026-02-01T22:00:00Z"),
         };
 
-        const start = Calendar.getGermanicMonthStart(fullMoon, null);
+        const start = Calendar.getGermanicMonthStart(fullMoon, DEFAULT_LOCATION);
 
         expect(start).toEqual(previousSunset);
+        expect(Calendar.getGermanicNightStart)
+            .toHaveBeenCalledWith(fullMoon.date, DEFAULT_LOCATION);
+        expect(Calendar.getNextGermanicNightStart)
+            .toHaveBeenCalledWith(fullMoon.date, DEFAULT_LOCATION);
     });
 
     it("chooses the next sunset when it is closer", () => {
@@ -124,6 +188,347 @@ describe("Germanic month opening sunset", () => {
         const start = Calendar.getGermanicMonthStart(fullMoon, null);
 
         expect(start).toEqual(previousSunset);
+    });
+});
+
+describe("Polar month opening with real astronomy", () => {
+    it("opens at June 30 local midnight during Tromso's polar summer", () => {
+        const location = {
+            latitude: 69.6492,
+            longitude: 18.9553,
+            timeZone: "Europe/Oslo",
+        };
+
+        const fullMoons = Astronomy.getLunarEventsBetween(
+            new Date("2026-06-01T00:00:00Z"),
+            new Date("2026-07-01T00:00:00Z")
+        ).filter(event => event.type === "fullMoon");
+
+        expect(fullMoons).toHaveLength(1);
+        const fullMoon = fullMoons[0];
+
+        // The engine places this Full Moon at June 30, 01:56:36.990
+        // in Oslo (June 29, 23:56:36.990 UTC). Thus June 30 midnight
+        // is about 1h 57m away; July 1 midnight is about 22h 3m away.
+        // These fixed candidate midnights establish the expected answer
+        // independently of Calendar's boundary-selection helpers.
+        const earlierMidnight = new Date("2026-06-30T00:00:00+02:00");
+        const laterMidnight = new Date("2026-07-01T00:00:00+02:00");
+
+        expect(fullMoon.date.getTime()).toBeGreaterThan(earlierMidnight.getTime());
+        expect(fullMoon.date.getTime()).toBeLessThan(laterMidnight.getTime());
+        expect(fullMoon.date - earlierMidnight)
+            .toBeLessThan(laterMidnight - fullMoon.date);
+
+        // Neither candidate local day contains a sunset. A later sunset
+        // returned by Astronomy would also be outside the day's interval.
+        for (const [start, end] of [
+            [earlierMidnight, laterMidnight],
+            [laterMidnight, new Date("2026-07-02T00:00:00+02:00")],
+        ]) {
+            const sunset = Astronomy.getNextSunset(start, location);
+            expect(sunset === null || sunset.date >= end).toBe(true);
+        }
+
+        const opening = Calendar.getGermanicMonthStart(fullMoon, location);
+
+        expect(opening.name).toBe("Midnight");
+        expect(opening.date).toEqual(new Date("2026-06-29T22:00:00Z"));
+        expect(opening.julianDay).toBe(Astronomy.getJulianDay(earlierMidnight));
+    });
+});
+
+describe("Polar month night counting with real astronomy", () => {
+    const location = {
+        latitude: 69.6492,
+        longitude: 18.9553,
+        timeZone: "Europe/Oslo",
+    };
+
+    // June 30 local midnight is the previously established month opening.
+    // With no sunsets, each subsequent local midnight adds exactly one night.
+    it.each([
+        ["2026-06-30T00:00:00+02:00", 1],
+        ["2026-06-30T12:00:00+02:00", 1],
+        ["2026-06-30T23:59:59.999+02:00", 1],
+        ["2026-07-01T00:00:00+02:00", 2],
+        ["2026-07-02T00:00:00+02:00", 3],
+    ])("counts %s as Night %i", (input, expectedNight) => {
+        const date = new Date(input);
+        const boundaries = Calendar.getGermanicYearBoundaries(date, location);
+        const months = Calendar.getGermanicYearMonths(date, location, boundaries);
+        const month = Calendar.getGermanicMonth(date, location, boundaries, months);
+
+        expect(month.start.date).toEqual(new Date("2026-06-29T22:00:00Z"));
+        expect(Calendar.getGermanicNightStart(date, location).name).toBe("Midnight");
+        expect(Calendar.getGermanicNightNumber(date, location, boundaries, months))
+            .toBe(expectedNight);
+    });
+});
+
+describe("Polar nights since a Holytide anchor", () => {
+    const location = {
+        latitude: 69.6492,
+        longitude: 18.9553,
+        timeZone: "Europe/Oslo",
+    };
+
+    // Controlled anchor for counting only: this does not assert that
+    // an actual Holytide falls on June 30. Boundary lookups use real astronomy.
+    const previousHolytide = {
+        start: { date: new Date("2026-06-30T00:00:00+02:00") },
+    };
+
+    it.each([
+        ["2026-06-30T00:00:00+02:00", 0],
+        ["2026-06-30T12:00:00+02:00", 0],
+        ["2026-07-01T00:00:00+02:00", 1],
+        ["2026-07-02T00:00:00+02:00", 2],
+    ])("counts %s as %i nights since the anchor", (input, expectedNights) => {
+        const date = new Date(input);
+
+        expect(Calendar.getGermanicNightStart(date, location).name).toBe("Midnight");
+        expect(Calendar.getNightsSincePreviousHolytide(date, location, previousHolytide))
+            .toBe(expectedNights);
+    });
+});
+
+describe("Polar nights until a Holytide anchor", () => {
+    const location = {
+        latitude: 69.6492,
+        longitude: 18.9553,
+        timeZone: "Europe/Oslo",
+    };
+
+    // Controlled target for counting only, not an actual Holytide date.
+    // Real astronomy supplies the sunset-or-midnight boundaries.
+    const nextHolytide = {
+        start: { date: new Date("2026-07-02T00:00:00+02:00") },
+    };
+
+    it.each([
+        ["2026-06-30T00:00:00+02:00", 2],
+        ["2026-06-30T12:00:00+02:00", 2],
+        ["2026-07-01T00:00:00+02:00", 1],
+        ["2026-07-02T00:00:00+02:00", 0],
+    ])("counts %s as %i nights until the anchor", (input, expectedNights) => {
+        const date = new Date(input);
+
+        expect(Calendar.getGermanicNightStart(date, location).name).toBe("Midnight");
+        expect(Calendar.getNightsUntilNextHolytide(date, location, nextHolytide))
+            .toBe(expectedNights);
+    });
+});
+
+describe("Polar week counting with real astronomy", () => {
+    const location = {
+        latitude: 69.6492,
+        longitude: 18.9553,
+        timeZone: "Europe/Oslo",
+    };
+
+    // Controlled anchor, not an assertion about an actual Holytide date.
+    // Leave nightsSince and nightStart unset so real boundary counting runs.
+    const previousHolytide = {
+        start: { date: new Date("2026-06-30T00:00:00+02:00") },
+    };
+
+    it.each([
+        ["2026-06-30", 0, 0, "2026-06-30"],
+        ["2026-07-02", 0, 2, "2026-06-30"],
+        ["2026-07-07", 1, 0, "2026-07-07"],
+        ["2026-07-08", 1, 1, "2026-07-07"],
+    ])("counts the week at local midnight on %s", (day, completeWeeks, nightsIntoWeek, startDay) => {
+        const date = new Date(`${day}T00:00:00+02:00`);
+        const week = Calendar.getCurrentGermanicWeek(
+            date, location, { previous: previousHolytide }
+        );
+
+        expect(week.anchorHolytide).toBe(previousHolytide);
+        expect(week.completeWeeks).toBe(completeWeeks);
+        expect(week.nightsIntoWeek).toBe(nightsIntoWeek);
+        expect(week.start.name).toBe("Midnight");
+        expect(week.start.date).toEqual(new Date(`${startDay}T00:00:00+02:00`));
+    });
+});
+
+describe("Germanic weekdays at midnight and sunset boundaries", () => {
+    const polarLocation = {
+        latitude: 69.6492,
+        longitude: 18.9553,
+        timeZone: "Europe/Oslo",
+    };
+
+    it.each([
+        ["2026-06-30T00:00:00+02:00", "Wodensday"],
+        ["2026-06-30T23:59:59.999+02:00", "Wodensday"],
+        ["2026-07-01T00:00:00+02:00", "Thunorsday"],
+    ])("preserves the continuous weekday sequence at polar midnight for %s", (input, expectedName) => {
+        const date = new Date(input);
+
+        // Preserve the sunset naming convention on fallback dates as well:
+        // Tuesday's boundary starts Wodensday; Wednesday's starts Thunorsday.
+        expect(Calendar.getGermanicNightStart(date, polarLocation).name).toBe("Midnight");
+        expect(Calendar.getGermanicWeekday(date, polarLocation).name).toBe(expectedName);
+    });
+
+    it.each([
+        ["2026-09-26T18:39:37.814-07:00", "Washday"],
+        ["2026-09-26T18:39:37.815-07:00", "Sunnasday"],
+        ["2026-09-26T18:39:37.816-07:00", "Sunnasday"],
+    ])("preserves the sunset weekday transition in Los Angeles for %s", (input, expectedName) => {
+        const date = new Date(input);
+
+        // Saturday's established sunset begins Sunnasday; the instant
+        // immediately before it still belongs to Washday.
+        expect(Calendar.getGermanicNightStart(date, DEFAULT_LOCATION).name).toBe("Sunset");
+        expect(Calendar.getGermanicWeekday(date, DEFAULT_LOCATION).name).toBe(expectedName);
+    });
+});
+
+describe("Calendar.reckon() across a polar summer month opening", () => {
+    const location = {
+        latitude: 69.6492,
+        longitude: 18.9553,
+        timeZone: "Europe/Oslo",
+    };
+
+    // Independent expectations from the normal month sequence and astronomy:
+    // May 31 Full Moon (10:45 local) selects May 31 midnight: Threemilkmonth.
+    // June 30 Full Moon (01:56 local) selects June 30 midnight: Ererlitha.
+    // Thus June 29 is Night 30, followed by Nights 1 and 2.
+    // Easter selects May 1 sunset; Midsummer selects July 29 sunset.
+    // One boundary per local date gives 59/60/61 nights since May 1 and
+    // 30/29/28 until July 29. Dividing by seven gives eight complete weeks
+    // plus 3/4/5 nights; all three dates share the June 26 week start.
+    it.each([
+        ["2026-06-29T23:59:59.999+02:00", "Threemilkmonth", 30, "Tiwsday", 59, 30, 3, 2],
+        ["2026-06-30T00:00:00+02:00", "Ererlitha", 1, "Wodensday", 60, 29, 4, 1],
+        ["2026-07-01T00:00:00+02:00", "Ererlitha", 2, "Thunorsday", 61, 28, 5, 0],
+    ])("reckons %s through the complete calendar", (input, month, night, weekday, since, until, intoWeek, remaining) => {
+        const result = Calendar.reckon(new Date(input), location);
+        const weekStart = new Date("2026-06-26T00:00:00+02:00");
+
+        expect(result.germanicYear).toBe(2026);
+        expect(result.leapYear).toBe(false);
+        expect(result.germanicMonth.name).toBe(month);
+        expect(result.germanicNightNumber).toBe(night);
+        expect(result.germanicWeekday.name).toBe(weekday);
+        expect(result.sunrise).toBeNull();
+        expect(result.sunset).toBeNull();
+
+        expect(result.adjacentHolytides.previous.name).toBe("Easter");
+        expect(result.adjacentHolytides.previous.start.date)
+            .toEqual(new Date("2026-05-01T20:06:03.178Z"));
+        expect(result.adjacentHolytides.next.name).toBe("Midsummer");
+        expect(result.adjacentHolytides.next.start.date)
+            .toEqual(new Date("2026-07-29T21:37:59.238Z"));
+        expect(result.nightsSincePreviousHolytide).toBe(since);
+        expect(result.nightsUntilNextHolytide).toBe(until);
+        expect(result.germanicWeek).toMatchObject({
+            completeWeeks: 8,
+            nightsIntoWeek: intoWeek,
+            start: { name: "Midnight", date: weekStart },
+        });
+        expect(result.germanicWeekPhase).toMatchObject({
+            phase: "countdown",
+            reckoningAnchor: { type: "holytide", name: "Midsummer" },
+            weeksUntil: 4,
+            remainingNights: remaining,
+            weekStart: { name: "Midnight", date: weekStart },
+        });
+    });
+});
+
+describe("Calendar.reckon() across a polar winter month opening", () => {
+    const location = { latitude: 69.6492, longitude: 18.9553, timeZone: "Europe/Oslo" };
+
+    // December's Full Moon is Dec 24 at 02:28 local: Dec 24 midnight
+    // is closer than Dec 25 midnight. Blotemonth opens Nov 24, so Dec 23
+    // is Night 30. Winter Nights opens Oct 26; Yule opens Jan 22.
+    // Calendar-date differences give 58/59/60 since and 30/29/28 until.
+    it.each([
+        ["2026-12-23T23:59:59.999+01:00", "Blotemonth", 30, "Thunorsday", 58, 30, 2],
+        ["2026-12-24T00:00:00+01:00", "Ereryule", 1, "Frigesday", 59, 29, 3],
+        ["2026-12-25T00:00:00+01:00", "Ereryule", 2, "Washday", 60, 28, 4],
+    ])("reckons %s during polar winter", (input, month, night, weekday, since, until, intoWeek) => {
+        const result = Calendar.reckon(new Date(input), location);
+        expect(result.germanicMonth.name).toBe(month);
+        expect(result.germanicNightNumber).toBe(night);
+        expect(result.germanicWeekday.name).toBe(weekday);
+        expect(result.sunrise).toBeNull();
+        expect(result.sunset).toBeNull();
+        expect(result.adjacentHolytides.previous.name).toBe("Winter Nights");
+        expect(result.adjacentHolytides.next.name).toBe("Yule");
+        expect(result.nightsSincePreviousHolytide).toBe(since);
+        expect(result.nightsUntilNextHolytide).toBe(until);
+        expect(result.germanicWeek).toMatchObject({
+            completeWeeks: 8,
+            nightsIntoWeek: intoWeek,
+            start: { name: "Midnight", date: new Date("2026-12-21T00:00:00+01:00") },
+        });
+        expect(result.germanicWeekPhase).toMatchObject({
+            phase: "countdown",
+            reckoningAnchor: { type: "holytide", name: "Yule" },
+            weeksUntil: 4,
+            remainingNights: until - 28,
+        });
+    });
+});
+
+describe("Real polar sunset and midnight transitions", () => {
+    const location = { latitude: 69.6492, longitude: 18.9553, timeZone: "Europe/Oslo" };
+
+    // Fixed astronomy-engine sunset fixtures, not independently measured
+    // sunset times. Midnight fixtures follow the agreed local-day rule.
+    // Include the brief May gap as sunsets cross local midnight, as well
+    // as sustained polar summer/winter disappearance and return.
+    it.each([
+        ["2026-05-15T22:00:00.000Z", "Midnight", "2026-05-15T21:48:27.373Z", "Sunset"],
+        ["2026-05-16T22:02:56.697Z", "Sunset", "2026-05-15T22:00:00.000Z", "Midnight"],
+        ["2026-05-18T22:00:00.000Z", "Midnight", "2026-05-17T22:28:31.065Z", "Sunset"],
+        ["2026-07-26T22:13:16.205Z", "Sunset", "2026-07-25T22:00:00.000Z", "Midnight"],
+        ["2026-11-27T23:00:00.000Z", "Midnight", "2026-11-27T10:42:07.889Z", "Sunset"],
+        ["2027-01-15T11:12:47.451Z", "Sunset", "2027-01-13T23:00:00.000Z", "Midnight"],
+    ])("counts exactly once at %s (%s)", (input, name, previousInput, previousName) => {
+        const date = new Date(input);
+        const previousDate = new Date(previousInput);
+        const beforeDate = new Date(date.getTime() - 1);
+        const afterDate = new Date(date.getTime() + 1);
+
+        expect(Calendar.getGermanicNightStart(beforeDate, location))
+            .toMatchObject({ name: previousName, date: previousDate });
+        expect(Calendar.getNextGermanicNightStart(previousDate, location))
+            .toMatchObject({ name, date });
+        expect(Calendar.getGermanicNightStart(date, location)).toMatchObject({ name, date });
+        expect(Calendar.getGermanicNightStart(afterDate, location)).toMatchObject({ name, date });
+        expect(Calendar.getNextGermanicNightStart(date, location).date.getTime())
+            .toBeGreaterThan(date.getTime());
+
+        const before = Calendar.reckon(beforeDate, location);
+        const at = Calendar.reckon(date, location);
+        const after = Calendar.reckon(afterDate, location);
+
+        // The UI receives the already-calculated current night boundary,
+        // including whether the transition selected sunset or midnight.
+        expect(before.germanicNightStart).toMatchObject({ name: previousName, date: previousDate });
+        expect(at.germanicNightStart).toMatchObject({
+            name, date, julianDay: Astronomy.getJulianDay(date),
+        });
+        expect(after.germanicNightStart).toEqual(at.germanicNightStart);
+
+        // None of these fixtures is a month or Holytide opening. Switching
+        // boundary type must add one night, independent of elapsed hours.
+        expect(at.germanicMonth.name).toBe(before.germanicMonth.name);
+        expect(at.germanicNightNumber).toBe(before.germanicNightNumber + 1);
+        expect(at.nightsSincePreviousHolytide).toBe(before.nightsSincePreviousHolytide + 1);
+        expect(at.nightsUntilNextHolytide).toBe(before.nightsUntilNextHolytide - 1);
+        expect(at.germanicWeek.completeWeeks * 7 + at.germanicWeek.nightsIntoWeek)
+            .toBe(before.germanicWeek.completeWeeks * 7 + before.germanicWeek.nightsIntoWeek + 1);
+        expect(after.germanicNightNumber).toBe(at.germanicNightNumber);
+        expect(after.nightsSincePreviousHolytide).toBe(at.nightsSincePreviousHolytide);
+        expect(after.nightsUntilNextHolytide).toBe(at.nightsUntilNextHolytide);
+        expect(after.germanicWeek).toEqual(at.germanicWeek);
     });
 });
 

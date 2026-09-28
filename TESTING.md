@@ -2,9 +2,11 @@
 
 ## Version 1 scope
 
-The calendar must support any location in the Northern Hemisphere, including
-polar regions without a daily sunset. Passing tests at the default location (Los Angeles)
-alone does not establish that this requirement is met.
+The current agreed validation scope is the existing ordinary-location tests
+plus Tromso (69.6492, 18.9553, Europe/Oslo). Wider Northern Hemisphere,
+International Date Line, and geographic-pole coverage is deferred at Justin's
+request. Astronomy.js is treated as already tested; this work validates calendar
+interpretation rather than independently revalidating astronomy.
 
 Southern Hemisphere seasonal interpretation is deferred to a later version.
 Astronomy.js is treated as the established astronomical foundation. Our current
@@ -76,50 +78,43 @@ independent astronomical accuracy.
 - [x] Moon names change with lunations, independently of month boundaries.
 - [x] Week 8 changes to countdown without resetting the seven-night rhythm.
 - [x] Holytide boundaries, previous/next anchors, and night counts (including leap years).
-- [ ] Wider date-range consistency checks, after agreeing on the range and rules.
+- [x] Tromso: every local date in 2025 and 2026, every counted night in the
+      2025 leap and 2026 normal Germanic years, and their surrounding year openings.
 
-## Northern Hemisphere location cases required for version 1
+## Tromso validation completed
 
-Choose specific coordinates, dates, and expected answers together for each item.
+`Calendar.tromso.test.js` builds expected daily boundaries from explicit Oslo
+DST-date fixtures and Astronomy's sunset lookup, independently of Calendar's
+local-day and boundary helpers. It checks all 730 local dates in 2025–2026,
+forward/backward lookups, every counted night of the 13-month and 12-month
+Germanic years, closest-boundary month selection, and three year transitions.
 
-- [ ] Polar day: no daily sunset while the sun stays above the horizon.
-- [ ] Polar night: no daily sunset while the sun stays below the horizon.
-- [ ] Entering periods without sunset: transition from the last ordinary sunset
-      to the agreed fallback boundaries.
-- [ ] Leaving periods without sunset: transition back to real sunsets without
-      skipping or double-counting Germanic nights.
-- [ ] Month openings during periods without sunset.
-- [ ] Year openings during periods without sunset.
-- [ ] Night numbers, weekdays, weeks, and Holytide night counts during those periods.
-- [ ] High-latitude locations with very short nights and nearby solar events.
-- [ ] Northern locations on both sides of the International Date Line: local dates
-      and UTC instants are interpreted consistently.
-- [ ] Daylight-saving changes in both directions: clock changes do not introduce
-      extra or repeated Germanic nights.
-- [ ] Geographic North Pole: explicitly agree on longitude/time-zone conventions
-      and the meaning of a calendar night there.
+`Calendar.test.js` additionally covers full summer/winter reckon outputs,
+Holytide and week counting, and actual sunset-disappearance/return fixtures.
+Those fixtures include the brief May gap as sunsets cross local midnight.
 
-## Open design decision: night boundaries without sunset
+- [x] Polar summer and winter midnight fallbacks.
+- [x] Boundary transitions, with no skipped or double-counted nights in tested cases.
+- [x] Month/year openings, normal and leap-year sequences, and month night counts.
+- [x] Daily weekday continuity throughout both years, including boundary-type changes.
+- [x] Local-day boundaries across both Oslo daylight-saving transitions.
+- [x] Full suite: 93 tests passed after these updates.
 
-**Status: UNDECIDED. No fallback rule is selected by this document.**
+## Accepted night-boundary rule
 
-Before writing expected polar results, agree on:
+Each local date contributes one boundary: its sunset if available, otherwise
+midnight at the beginning of that local date. Month/year openings select the
+boundary closest to the identifying Full Moon, choosing earlier on a tie.
 
-- [ ] What event or convention marks each Germanic night when sunset is absent.
-- [ ] When the fallback begins and ends, including transition-day behavior.
-- [ ] How to choose month/year openings near Full Moon when sunset is absent.
-- [ ] How that rule supports continuous night, week, and Holytide counting.
-- [ ] How reckon() represents absent solar events and any fallback boundary so
-      the UI can explain the result accurately.
-- [ ] How the rule applies at the geographic North Pole.
+Weekday names advance exactly once per counted boundary. The existing sunset
+convention (the following local weekday) also applies to midnight fallbacks.
+For example, Tuesday June 30, 2026 at midnight begins Wodensday. This deliberately
+supersedes the earlier rule that named fallback nights after the same local day;
+that earlier rule repeated/skipped labels when the boundary type changed.
 
-Any cultural fallback belongs in Calendar.js. Astronomy.js should continue to
-report physical astronomical conditions rather than inventing a sunset.
-Inspect the current behavior before proposing changes; this checklist does not
-claim that polar handling has been implemented or verified.
-
-Northern Hemisphere readiness requires resolving this decision and implementing
-and passing the agreed specialized tests before release.
+Fallback boundary objects are named `Midnight`. Astronomy continues to report
+physical events, and reckon returns null sunrise/sunset when absent. These tests
+establish the stated Tromso scope, not all-location correctness or UI handling.
 
 ## Template for the next agreed case
 

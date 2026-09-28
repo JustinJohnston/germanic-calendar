@@ -1,7 +1,31 @@
 # Germanic Calendar Project --- Architecture and AI Handoff
 
-**Status:** Updated September 14, 2026\
-**Current source basis:** `Astronomy(20260915-021628).js`,
+## Accepted boundary rules and validation scope
+
+Each local date contributes one boundary: sunset if present on that date,
+otherwise local midnight in `location.timeZone`. Month/year openings choose
+the boundary closest to the Full Moon, with earlier winning an exact tie.
+`getGermanicNightStart()` is inclusive; `getNextGermanicNightStart()` is
+strictly later than its input.
+
+Weekday names advance once per boundary. Both sunset and midnight use the
+following local weekday label, preserving continuity across transitions.
+For example, Tuesday midnight begins Wodensday under this convention.
+
+`reckon()` returns `germanicNightStart` with `name`, `date`, and `julianDay`.
+The name identifies `Sunset` or `Midnight`. Physical sunrise/sunset outputs
+remain null when absent. Legacy `startSunset`/`endSunset` fields may contain
+midnight boundaries; retain these public names for compatibility.
+
+Agreed validation covers existing ordinary-location cases and Tromso
+(69.6492, 18.9553, Europe/Oslo), including 2025-2026 local dates, normal/leap
+Germanic years, polar summer/winter, and transitions. Broader locations and
+independent astronomical validation are outside this agreed update. See
+`TESTING.md` and `Calendar.tromso.test.js` for coverage.
+
+
+**Status:** Boundary rules updated September 27, 2026\
+**Original source basis:** `Astronomy(20260915-021628).js`,
 `Calendar(20260915-021618).js`, `GermanicCalendarUI(2).js`
 
 ## 1. Purpose
@@ -276,17 +300,17 @@ Never hard-code Afteryule to January.
 A critical distinction must be preserved:
 
 -   the Full Moon astronomically identifies the month;
--   the actual Germanic month begins at the **sunset closest in time to
+-   the actual Germanic month begins at the **night boundary closest in time to
     that Full Moon**.
 
 `Calendar.getGermanicMonthStart(fullMoon, location)` compares the
-previous and next sunsets surrounding the Full Moon and selects
+previous and next night boundaries surrounding the Full Moon and selects
 whichever is temporally closer.
 
-Therefore a month/year boundary is not midnight and is not necessarily
-the exact Full Moon instant or always the previous sunset.
+Each local day uses its sunset when available, otherwise its starting local
+midnight. The closest boundary wins; a tie selects the earlier boundary.
 
-`getGermanicYearBoundaries()` returns both astronomical and sunset
+`getGermanicYearBoundaries()` returns both astronomical and night
 boundaries:
 
 ``` text
@@ -351,9 +375,9 @@ between Ererlitha and Afterlitha.
 
 `getGermanicYearMonths()` maps the year's chronological Full Moons to
 the selected month-name array and stores the Full Moon and calculated
-sunset start with each month.
+night-boundary start with each month.
 
-`getGermanicMonth()` selects the current month using half-open sunset
+`getGermanicMonth()` selects the current month using half-open night-boundary
 boundaries:
 
 ``` text
@@ -372,7 +396,7 @@ The current code deliberately separates **moon/lunation names** from
 
 This distinction exists because a lunation begins at New Moon, reaches
 Full Moon later, and continues until the next New Moon, while a Germanic
-month begins at the sunset closest to the Full Moon.
+month begins at the night boundary closest to the Full Moon.
 
 Consequently, a named moon can begin during one Germanic month and reach
 its Full Moon near the beginning of the next Germanic month. Do not
@@ -414,17 +438,17 @@ boundaries and Germanic month boundaries.
 The calendar follows night-first reckoning.
 
 ``` text
-sunset → beginning of the new Germanic night
+sunset (or local midnight when absent) → beginning of the new Germanic night
 ```
 
-`getGermanicNightStart(date, location)` uses the most recent sunset at
+`getGermanicNightStart(date, location)` uses the most recent night boundary at
 or before the requested moment.
 
-Night 1 of a month begins at the same sunset selected as that month's
+Night 1 of a month begins at the same night boundary selected as that month's
 start.
 
-`getGermanicNightNumber()` counts backward through actual sunsets until
-it reaches the current month's opening sunset.
+`getGermanicNightNumber()` counts backward through night boundaries until
+it reaches the current month's opening boundary.
 
 Do not replace this with a simple civil-date subtraction: sunset timing
 is location-dependent and can cross UTC date boundaries.
@@ -435,7 +459,7 @@ The calendar contains Germanic weekday metadata and maps the requested
 Germanic night to its weekday.
 
 `getGermanicWeekday(date, location, nightStart)` can reuse a previously
-calculated `nightStart`, avoiding unnecessary repeated sunset work
+calculated `nightStart`, avoiding unnecessary repeated boundary work
 inside `reckon()`.
 
 The weekday label is associated with the night-first calendar reckoning.
@@ -453,18 +477,18 @@ Midsummer     → Afterlitha
 Winter Nights → Winterfull
 ```
 
-Each Holytide begins at the opening sunset of its associated Germanic
+Each Holytide begins at the opening boundary of its associated Germanic
 month.
 
 A Holytide object contains calendar-relevant information including its
-name, associated month, Full Moon, and opening sunset.
+name, associated month, Full Moon, and opening boundary.
 
 `getAdjacentHolytides()` determines the previous and next Holytide for a
 requested date. At the end of the current Germanic year, the next Yule
 is represented using the ending Germanic-year boundary.
 
 The calendar can count actual Germanic nights since the previous
-Holytide and until the next Holytide using previous/next sunset
+Holytide and until the next Holytide using previous/next night-boundary
 traversal.
 
 ## 16. Germanic Week Reckoning
@@ -604,6 +628,7 @@ The current return object is:
     boundaries,
     germanicYearMonths,
     germanicMonth,
+    germanicNightStart,
     germanicNightNumber,
     germanicWeekday,
     germanicWeek,
@@ -644,7 +669,7 @@ Examples include reusing:
 -   the current week.
 
 Continue this pattern. Do not make every helper recalculate the entire
-year, month set, or sunset chain when the caller already has the
+year, month set, or boundary chain when the caller already has the
 required object.
 
 At the same time, helper defaults that calculate missing optional inputs
@@ -657,7 +682,7 @@ for the planned current-date display:
 
 -   requested modern `date`;
 -   Germanic year;
--   astronomical and sunset year boundaries;
+-   astronomical and night year boundaries;
 -   leap-year status;
 -   all Germanic months for the year;
 -   current Germanic month;
@@ -695,7 +720,7 @@ Implemented in the current source basis:
 -   corrected Germanic year boundaries;
 -   current leap-year rule;
 -   12/13 month mapping;
--   sunset-based month boundaries;
+-   sunset-or-midnight month boundaries;
 -   current month lookup;
 -   separate lunation-based moon-name system;
 -   night-first reckoning;
@@ -953,7 +978,7 @@ GERMANIC YEAR
 - Find first Full Moon after that New Moon.
 - That identifies Afteryule.
 - Afteryule may be January or early February.
-- Actual year/month boundary is sunset closest to the relevant Full Moon.
+- Actual year/month boundary is the night boundary closest to the relevant Full Moon.
 - Boundary correction protects 12/13-lunation consistency.
 
 LEAP YEAR
@@ -966,7 +991,7 @@ MONTHS
 - Leap = 13.
 - Threelitha inserted between Ererlitha and Afterlitha.
 - Full Moons identify months.
-- Closest sunset starts the month.
+- Closest night boundary starts the month.
 
 MOON NAMES
 - Belong to lunations, not months.
@@ -977,15 +1002,15 @@ MOON NAMES
 
 NIGHTS
 - Night precedes day.
-- Sunset begins the Germanic night.
-- Night 1 begins at the month's opening sunset.
+- Sunset begins the Germanic night; local midnight substitutes on days without sunset.
+- Night 1 begins at the month's opening boundary.
 
 HOLYTIDES
 - Yule → Afteryule.
 - Easter → Eastermonth.
 - Midsummer → Afterlitha.
 - Winter Nights → Winterfull.
-- Holytide starts at its month's opening sunset.
+- Holytide starts at its month's opening boundary.
 
 WEEKS
 - Seven-night rhythm.
