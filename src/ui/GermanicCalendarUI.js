@@ -3,6 +3,28 @@ import { Calendar } from "../calendar/Calendar.js";
 
 class GermanicCalendarUI {
 
+    static getDisplay(date, location) {
+        const result = Calendar.reckon(date, location);
+        const formatDate = (value) => new Intl.DateTimeFormat("en-US", {
+            timeZone: location.timeZone, dateStyle: "medium", timeStyle: "short",
+        }).format(value);
+        const formatEvent = (event) => event ? formatDate(event.date) : "No event on this local date";
+
+        return {
+            date: formatDate(result.date),
+            weekday: result.germanicWeekday.name,
+            night: `Night ${result.germanicNightNumber} of ${result.germanicMonth.name}`,
+            year: `Germanic year ${result.germanicYear}`,
+            yearType: result.leapYear ? "Leap year · 13 months" : "Normal year · 12 months",
+            week: this.formatWeekPhase(result.germanicWeekPhase),
+            moon: result.moonName.name,
+            illumination: `${Math.round(result.moon.illumination * 100)}% illuminated`,
+            nightStart: `${result.germanicNightStart.name} · ${formatEvent(result.germanicNightStart)}`,
+            sunrise: formatEvent(result.sunrise),
+            sunset: formatEvent(result.sunset),
+        };
+    }
+
     static formatWeekPhase(weekPhase) {
 
         const reckoningAnchor = weekPhase.reckoningAnchor;
