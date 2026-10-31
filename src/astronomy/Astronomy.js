@@ -720,6 +720,198 @@ class Astronomy {
      * @returns {Sun}
      */
 
+    /** Equatorial conversion, degrees throughout (Meeus chapter 13). */
+    static eclipticToEquatorial(longitude, latitude, obliquity) {
+        const l = this.toRadians(longitude), b = this.toRadians(latitude);
+        const e = this.toRadians(obliquity);
+        return {
+            rightAscension: this.normalizeAngle(this.toDegrees(Math.atan2(
+                Math.sin(l) * Math.cos(e) - Math.tan(b) * Math.sin(e), Math.cos(l)))),
+            declination: this.toDegrees(Math.asin(Math.sin(b) * Math.cos(e)
+                + Math.cos(b) * Math.sin(e) * Math.sin(l)))
+        };
+    }
+
+    /**
+     * UT approximates UTC; TT = UT + Delta T. Sea-level ellipsoidal observer.
+     * Apparent equatorial positions and apparent sidereal time share the same
+     * short nutation model as calculateSun. Altitudes are NEVER refracted.
+     * Meeus chapters 12, 13, 25, 40 and 47. Distances in km, angles in degrees.
+     */
+    static calculateHorizontalCoordinates(date, latitude, longitude) {
+        const jd = this.getJulianDay(date);
+        const T = this.getJulianCenturies(jd + this.calculateDeltaT(date) / 86400);
+        const sun = this.calculateSun(T);
+        const moon = this.calculateMoon(T, sun);
+        // The lunar series returns geometric longitude; add nutation before
+        // rotating into the apparent equatorial frame used by the Sun.
+        const lunarEquatorial = this.eclipticToEquatorial(
+            moon.eclipticLongitude + sun.nutationLongitude,
+            moon.eclipticLatitude, sun.trueObliquity);
+        const uT = this.getJulianCenturies(jd);
+        const sidereal = this.normalizeAngle(280.46061837 + 360.98564736629 * (jd - this.J2000)
+            + 0.000387933 * uT ** 2 - uT ** 3 / 38710000
+            + sun.nutationLongitude * Math.cos(this.toRadians(sun.trueObliquity)) + longitude);
+        const phi = this.toRadians(latitude);
+        const u = Math.atan(0.99664719 * Math.tan(phi));
+        const rhoCos = Math.cos(u), rhoSin = 0.99664719 * Math.sin(u);
+        const horizontal = (body) => {
+            const H = this.toRadians(this.normalizeAngle(sidereal - body.rightAscension));
+            const d = this.toRadians(body.declination);
+            const parallax = Math.asin(6378.14 / body.distance);
+            const deltaRA = Math.atan2(-rhoCos * Math.sin(parallax) * Math.sin(H),
+                Math.cos(d) - rhoCos * Math.sin(parallax) * Math.cos(H));
+            const dt = Math.atan2((Math.sin(d) - rhoSin * Math.sin(parallax)) * Math.cos(deltaRA),
+                Math.cos(d) - rhoCos * Math.sin(parallax) * Math.cos(H));
+            const altitude = (h, dec) => this.toDegrees(Math.asin(
+                Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(h)));
+            const azimuth = (h, dec) => this.normalizeAngle(180 + this.toDegrees(Math.atan2(
+                Math.sin(h), Math.cos(h) * Math.sin(phi) - Math.tan(dec) * Math.cos(phi))));
+            return {
+                geocentricAltitudeDeg: altitude(H, d), altitudeDeg: altitude(H - deltaRA, dt),
+                geocentricAzimuthDeg: azimuth(H, d), azimuthDeg: azimuth(H - deltaRA, dt),
+                horizontalParallaxDeg: this.toDegrees(parallax), distanceKm: body.distance
+            };
+        };
+        return { sun: horizontal(sun), moon: horizontal({ ...moon, ...lunarEquatorial }),
+            arclDeg: this.toDegrees(Math.acos(Math.max(-1, Math.min(1,
+                Math.cos(this.toRadians(moon.eclipticLatitude)) * Math.cos(this.toRadians(
+                    moon.eclipticLongitude + sun.nutationLongitude - sun.apparentLongitude)))))),
+            cycleAngleDeg: this.normalizeAngle(moon.eclipticLongitude + sun.nutationLongitude - sun.apparentLongitude),
+            illumination: moon.illumination, localSiderealTimeDeg: sidereal };
+    }
+
+    /**
+     * Descending upper-limb crossing of a level sea horizon. Standard 34 arcmin
+     * horizon refraction is applied ONLY to the event, never to Yallop ARCV.
+     * Five-minute brackets, bisection to <0.1 seconds; no polar fallback.
+     */
+    static findBodySet(start, end, latitude, longitude, body) {
+        const height = (ms) => {
+            const p = this.calculateHorizontalCoordinates(new Date(ms), latitude, longitude)[body];
+            const sd = body === 'moon' ? 0.27245 * p.horizontalParallaxDeg : 959.63 / 3600 * 149597870.7 / p.distanceKm;
+            return p.altitudeDeg + sd + 34 / 60;
+        };
+        const events = [];
+        let left = start.getTime(), previous = height(left);
+        for (let right = Math.min(left + 300000, +end); left < +end; right = Math.min(left + 300000, +end)) {
+            const next = height(right);
+            if (previous >= 0 && next < 0) {
+                let lo = left, hi = right;
+                while (hi - lo > 100) {
+                    const mid = (lo + hi) / 2;
+                    if (height(mid) >= 0) lo = mid; else hi = mid;
+                }
+                events.push(new Date((lo + hi) / 2));
+            }
+            left = right; previous = next;
+        }
+        return events;
+    }
+
+    /**
+     * B. D. Yallop, NAO Technical Note 69 (1997, updated 1998), sections
+     * 3, 4 and 6, equations 3.8–3.10, 4.1 and 6.1:
+     * https://astronomycenter.net/pdf/yallop_1997.pdf
+     * ARCV is GEOCENTRIC, unrefracted. W' is in ARCMINUTES, not degrees.
+     * SD = 0.27245 pi; SD' = SD (1 + sin(h) sin(pi)).
+     * q = (ARCV - (11.8371 - 6.3226 W' + .7319 W'^2 - .1018 W'^3))/10.
+     * Strict lower thresholds belong to the next category (Table 5).
+     */
+    static calculateYallopCriterion(arcvDeg, arclDeg, moonAltitudeDeg, parallaxDeg) {
+        const semidiameterArcMin = 60 * 0.27245 * parallaxDeg;
+        const topocentricSemidiameterArcMin = semidiameterArcMin * (1
+            + Math.sin(this.toRadians(moonAltitudeDeg)) * Math.sin(this.toRadians(parallaxDeg)));
+        const crescentWidthArcMin = topocentricSemidiameterArcMin * (1 - Math.cos(this.toRadians(arclDeg)));
+        const w = crescentWidthArcMin;
+        const expectedArcvDeg = 11.8371 - 6.3226 * w + 0.7319 * w ** 2 - 0.1018 * w ** 3;
+        const q = (arcvDeg - expectedArcvDeg) / 10;
+        return { q, ...this.classifyYallop(q), expectedArcvDeg, crescentWidthArcMin,
+            semidiameterArcMin, topocentricSemidiameterArcMin };
+    }
+
+    static classifyYallop(q) {
+        if (!Number.isFinite(q)) return { category: null, description: null };
+        const categories = [
+            [0.216, 'A', 'Easily visible to the unaided eye'],
+            [-0.014, 'B', 'Visible under perfect atmospheric conditions'],
+            [-0.160, 'C', 'May need optical aid to find the crescent before unaided-eye sighting'],
+            [-0.232, 'D', 'Can only be seen with binoculars or a telescope'],
+            [-0.293, 'E', 'Below the normal limit for detection with a telescope'],
+            [-Infinity, 'F', 'Not visible, below the Danjon limit']
+        ];
+        const [, category, description] = categories.find(([threshold]) => q > threshold);
+        return { category, description };
+    }
+
+    /** date selects a LOCAL MEAN SOLAR date (east-positive longitude).
+     * options reserved; no calendar policy, elevation or weather model.
+     * Conservative supported ephemeris interval: years 1600–2200 inclusive.
+     * Earlier dates require independent validation and historical Delta T.
+     */
+    static yallopVisibility(date, latitude, longitude) {
+        const result = { method: 'Yallop', valid: false, reason: null, category: null,
+            description: null, q: null, sunset: null, moonset: null, bestTime: null, lagMinutes: null };
+        const fail = (reason) => ({ ...result, reason });
+        if (!(date instanceof Date) || !Number.isFinite(+date)) return fail('INVALID_DATE');
+        if (!Number.isFinite(latitude) || Math.abs(latitude) > 90 || !Number.isFinite(longitude)
+            || Math.abs(longitude) > 180) return fail('INVALID_COORDINATES');
+        if (date.getUTCFullYear() < 1600 || date.getUTCFullYear() > 2200) return fail('OUTSIDE_RELIABLE_RANGE');
+        const day = 86400000;
+        const start = Math.floor((+date + longitude * day / 360) / day) * day - longitude * day / 360;
+        const sunsets = this.findBodySet(new Date(start), new Date(start + day), latitude, longitude, 'sun');
+        if (!sunsets.length) return fail('NO_SUNSET');
+        result.sunset = sunsets[0];
+        const atSunset = this.calculateHorizontalCoordinates(result.sunset, latitude, longitude);
+        const sets = this.findBodySet(new Date(+result.sunset - day / 2), new Date(+result.sunset + day), latitude, longitude, 'moon');
+        if (!sets.length) return fail('NO_MOONSET');
+        if (atSunset.moon.altitudeDeg + 0.27245 * atSunset.moon.horizontalParallaxDeg + 34 / 60 <= 0) {
+            result.moonset = sets.filter(d => d <= result.sunset).at(-1) ?? null;
+            if (result.moonset) result.lagMinutes = (result.moonset - result.sunset) / 60000;
+            return fail(result.moonset ? 'MOONSET_BEFORE_SUNSET' : 'MOON_BELOW_HORIZON');
+        }
+        result.moonset = sets.find(d => d > result.sunset) ?? null;
+        if (!result.moonset) return fail('NO_MOONSET');
+        result.lagMinutes = (result.moonset - result.sunset) / 60000;
+        // Root resolution sets the numerical coincidence tolerance, not a visibility rule.
+        if (result.lagMinutes <= 1 / 60) return fail('LAG_TOO_SHORT');
+        result.bestTime = new Date(+result.sunset + (result.moonset - result.sunset) * 4 / 9);
+        const p = this.calculateHorizontalCoordinates(result.bestTime, latitude, longitude);
+        if (p.cycleAngleDeg >= 90) return fail('NOT_EARLY_WAXING_CRESCENT');
+        if (p.moon.altitudeDeg <= 0) return fail('MOON_BELOW_HORIZON_AT_BEST_TIME');
+        const arcvDeg = p.moon.geocentricAltitudeDeg - p.sun.geocentricAltitudeDeg;
+        const criterion = this.calculateYallopCriterion(arcvDeg, p.arclDeg,
+            p.moon.geocentricAltitudeDeg, p.moon.horizontalParallaxDeg);
+        if (!Number.isFinite(criterion.q)) return fail('NUMERICAL_FAILURE');
+        return { ...result, ...criterion, valid: true, arcvDeg, arclDeg: p.arclDeg,
+            dazDeg: this.normalizeAngle(p.sun.geocentricAzimuthDeg - p.moon.geocentricAzimuthDeg + 180) - 180,
+            moonAltitudeDeg: p.moon.altitudeDeg, sunAltitudeDeg: p.sun.altitudeDeg,
+            moonGeocentricAltitudeDeg: p.moon.geocentricAltitudeDeg,
+            sunGeocentricAltitudeDeg: p.sun.geocentricAltitudeDeg,
+            lunarHorizontalParallaxDeg: p.moon.horizontalParallaxDeg,
+            illumination: p.illumination,
+            lunarAgeDays: this.calculateCurrentLunation(this.getJulianDay(result.bestTime)).age };
+    }
+
+    /** Evaluate successive local solar evenings after a supplied conjunction.
+     * Caller supplies the conjunction instant (e.g. calculateNewMoonJulianDay).
+     * Returns every evaluation, including invalid evenings; never selects a category.
+     */
+    static findWaxingCrescentCandidates(conjunction, latitude, longitude, { evenings = 5 } = {}) {
+        if (!(conjunction instanceof Date) || !Number.isFinite(+conjunction)
+            || !Number.isInteger(evenings) || evenings < 1 || evenings > 15) {
+            throw new RangeError('Valid conjunction Date and evenings from 1 to 15 required');
+        }
+        const candidates = [];
+        for (let offset = 0; candidates.length < evenings; offset++) {
+            const date = new Date(+conjunction + offset * 86400000);
+            const result = this.yallopVisibility(date, latitude, longitude);
+            if (result.sunset && result.sunset < conjunction) continue;
+            candidates.push({ date, ...result });
+        }
+        return candidates;
+    }
+
     static calculateSun(T) {
 
       const sun = new Sun();
