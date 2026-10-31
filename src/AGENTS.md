@@ -2,20 +2,20 @@
 
 ## Accepted boundary rules and validation scope
 
-Each local date contributes one boundary: sunset if present on that date,
-otherwise local midnight in `location.timeZone`. Month/year openings choose
+Each solar cycle contributes one boundary: descending solar-center altitude
+-18 degrees, otherwise post-noon solar azimuth 225 degrees (reconstructed
+nattmal). There is no sunset prerequisite or midnight fallback. Month/year openings choose
 the boundary closest to the Full Moon, with earlier winning an exact tie.
 `getGermanicNightStart()` is inclusive; `getNextGermanicNightStart()` is
 strictly later than its input.
 
-Weekday names advance once per boundary. Both sunset and midnight use the
-following local weekday label, preserving continuity across transitions.
-For example, Tuesday midnight begins Wodensday under this convention.
+Weekday names advance once per boundary using the following weekday of the
+owning solar noon, even when twilight ends after civil midnight.
 
 `reckon()` returns `germanicNightStart` with `name`, `date`, and `julianDay`.
-The name identifies `Sunset` or `Midnight`. Physical sunrise/sunset outputs
+The name identifies `Astronomical Darkness` or `Nattmal`. Physical sunrise/sunset outputs
 remain null when absent. Legacy `startSunset`/`endSunset` fields may contain
-midnight boundaries; retain these public names for compatibility.
+generic night boundaries; retain these public names for compatibility.
 
 Agreed validation covers existing ordinary-location cases and Tromso
 (69.6492, 18.9553, Europe/Oslo), including 2025-2026 local dates, normal/leap
@@ -105,7 +105,7 @@ A Full Moon identifies a Germanic month, but the actual month begins at
 the **night boundary closest to that Full Moon**.
 
 Year boundaries therefore carry both Full Moon events and their
-associated night boundaries (sunset or local midnight).
+associated night boundaries (astronomical darkness or nattmal).
 
 ## Leap year
 
@@ -183,7 +183,7 @@ Do not tie moon-name changes directly to Germanic month boundaries.
 The calendar uses night-first reckoning:
 
 ``` text
-sunset (or local midnight when absent) → beginning of a new Germanic night
+astronomical darkness (or nattmal when absent) → beginning of a new Germanic night
 ```
 
 Night 1 begins at the night boundary that opens the month.

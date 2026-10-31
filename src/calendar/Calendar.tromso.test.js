@@ -30,6 +30,7 @@ function midnight(day) {
     return new Date(`${day}T00:00:00${offset}`);
 }
 
+const noonFor = day => new Date(`${day}T12:00:00Z`);
 let days;
 
 beforeAll(() => {
@@ -40,12 +41,12 @@ beforeAll(() => {
         const nextDay = new Date(time + DAY).toISOString().slice(0, 10);
         const start = midnight(day);
         const end = midnight(nextDay);
-        const sunset = Astronomy.getNextSunset(start, LOCATION);
-        // Astronomy is the trusted physical foundation. Expected boundaries
-        // are chosen without calling any Calendar boundary-selection helper.
-        const boundary = sunset && sunset.date >= start && sunset.date < end
-            ? { name: "Sunset", date: sunset.date }
-            : { name: "Midnight", date: start };
+        // Astronomy is the physical oracle; Calendar alone assigns priority.
+        const events = Astronomy.calculateSolarEveningEvents(noonFor(day), LOCATION.latitude,
+            LOCATION.longitude, -18, 225);
+        const boundary = events.altitudeCrossing
+            ? { name: "Astronomical Darkness", date: events.altitudeCrossing }
+            : { name: "Nattmal", date: events.azimuthCrossing };
         days.push({ day, start, end, boundary });
     }
 }, 30000);
@@ -67,8 +68,8 @@ describe("Tromso complete-year boundary consistency", () => {
                 .toBe(currentName);
             if (previous.name !== current.name) typeChanges++;
         }
-        // Includes both sustained polar seasons and the short May gap.
-        expect(typeChanges).toBeGreaterThanOrEqual(4);
+        // One sustained fallback season, with one departure and one return.
+        expect(typeChanges).toBe(2);
     }, 120000);
 
     it.each([2025, 2026])("assigns and traverses every local-day boundary in %i", year => {
@@ -100,8 +101,8 @@ describe("Tromso complete-year boundary consistency", () => {
 
 describe("Tromso complete Germanic years", () => {
     it.each([
-        [2025, true, "2025-01-13T23:00:00.000Z", "2026-02-01T13:32:35.310Z"],
-        [2026, false, "2026-02-01T13:32:35.310Z", "2027-01-22T12:28:45.608Z"],
+        [2025, true, "2025-01-13T16:30:04.636Z", "2026-02-01T17:22:21.644Z"],
+        [2026, false, "2026-02-01T17:22:21.644Z", "2027-01-22T16:51:41.924Z"],
     ])("checks every month and counted night in Germanic year %i", (year, leap, start, end) => {
         const probe = new Date(`${year}-06-15T12:00:00Z`);
         const boundaries = Calendar.getGermanicYearBoundaries(probe, LOCATION);
@@ -143,9 +144,9 @@ describe("Tromso complete Germanic years", () => {
     }, 120000);
 
     it.each([
-        ["2025-01-13T23:00:00.000Z", 2025],
-        ["2026-02-01T13:32:35.310Z", 2026],
-        ["2027-01-22T12:28:45.608Z", 2027],
+        ["2025-01-13T16:30:04.636Z", 2025],
+        ["2026-02-01T17:22:21.644Z", 2026],
+        ["2027-01-22T16:51:41.924Z", 2027],
     ])("changes Germanic year exactly at %s", (input, year) => {
         const opening = new Date(input);
         const before = Calendar.reckon(new Date(opening.getTime() - 1), LOCATION);

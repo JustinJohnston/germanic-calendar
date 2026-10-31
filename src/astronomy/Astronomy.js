@@ -738,16 +738,10 @@ class Astronomy {
      * short nutation model as calculateSun. Altitudes are NEVER refracted.
      * Meeus chapters 12, 13, 25, 40 and 47. Distances in km, angles in degrees.
      */
-    static calculateHorizontalCoordinates(date, latitude, longitude) {
+    static calculateHorizontalCoordinates(date, latitude, longitude, { includeMoon = true } = {}) {
         const jd = this.getJulianDay(date);
         const T = this.getJulianCenturies(jd + this.calculateDeltaT(date) / 86400);
         const sun = this.calculateSun(T);
-        const moon = this.calculateMoon(T, sun);
-        // The lunar series returns geometric longitude; add nutation before
-        // rotating into the apparent equatorial frame used by the Sun.
-        const lunarEquatorial = this.eclipticToEquatorial(
-            moon.eclipticLongitude + sun.nutationLongitude,
-            moon.eclipticLatitude, sun.trueObliquity);
         const uT = this.getJulianCenturies(jd);
         const sidereal = this.normalizeAngle(280.46061837 + 360.98564736629 * (jd - this.J2000)
             + 0.000387933 * uT ** 2 - uT ** 3 / 38710000
@@ -768,17 +762,106 @@ class Astronomy {
             const azimuth = (h, dec) => this.normalizeAngle(180 + this.toDegrees(Math.atan2(
                 Math.sin(h), Math.cos(h) * Math.sin(phi) - Math.tan(dec) * Math.cos(phi))));
             return {
+                hourAngleDeg: this.normalizeAngle(this.toDegrees(H) + 180) - 180,
                 geocentricAltitudeDeg: altitude(H, d), altitudeDeg: altitude(H - deltaRA, dt),
                 geocentricAzimuthDeg: azimuth(H, d), azimuthDeg: azimuth(H - deltaRA, dt),
                 horizontalParallaxDeg: this.toDegrees(parallax), distanceKm: body.distance
             };
         };
+        if (!includeMoon) return { sun: horizontal(sun), localSiderealTimeDeg: sidereal };
+        const moon = this.calculateMoon(T, sun);
+        // Rotate geometric lunar longitude into the apparent equatorial frame.
+        const lunarEquatorial = this.eclipticToEquatorial(
+            moon.eclipticLongitude + sun.nutationLongitude,
+            moon.eclipticLatitude, sun.trueObliquity);
         return { sun: horizontal(sun), moon: horizontal({ ...moon, ...lunarEquatorial }),
             arclDeg: this.toDegrees(Math.acos(Math.max(-1, Math.min(1,
                 Math.cos(this.toRadians(moon.eclipticLatitude)) * Math.cos(this.toRadians(
                     moon.eclipticLongitude + sun.nutationLongitude - sun.apparentLongitude)))))),
             cycleAngleDeg: this.normalizeAngle(moon.eclipticLongitude + sun.nutationLongitude - sun.apparentLongitude),
             illumination: moon.illumination, localSiderealTimeDeg: sidereal };
+    }
+
+    /** Bracketed continuous scalar crossing; returns an integer-millisecond Date.
+     * Millisecond termination makes repeated exact-boundary lookups stable.
+     */
+    static bisectEventTime(left, right, value) {
+        let lo = Math.floor(+left), hi = Math.floor(+right);
+        const positive = value(lo) >= 0;
+        while (hi - lo > 1) {
+            const mid = Math.floor((lo + hi) / 2);
+            if ((value(mid) >= 0) === positive) lo = mid; else hi = mid;
+        }
+        return new Date(hi);
+    }
+
+    /**
+     * Solar events on the post-upper-transit limb of the cycle nearest date.
+     * Targets are arbitrary degrees: no calendar policy, refraction or limb SD.
+     * Uses the same TT positions, UT rotation and sea-level topocentric solar
+     * center as calculateHorizontalCoordinates. A true polar observer has no
+     * unique north/south azimuth and is explicitly unsupported.
+     */
+    static calculateSolarEveningEvents(date, latitude, longitude, altitudeDeg, azimuthDeg) {
+        const invalid = reason => ({ valid: false, reason, altitudeCrossing: null, azimuthCrossing: null });
+        if (!(date instanceof Date) || !Number.isFinite(+date)) return invalid('INVALID_DATE');
+        if (!Number.isFinite(latitude) || Math.abs(latitude) > 90 || !Number.isFinite(longitude)
+            || Math.abs(longitude) > 180) return invalid('INVALID_COORDINATES');
+        if (!Number.isFinite(altitudeDeg) || Math.abs(altitudeDeg) > 90
+            || !Number.isFinite(azimuthDeg)) return invalid('INVALID_TARGET');
+        if (Math.abs(latitude) === 90) return invalid('UNDEFINED_POLAR_AZIMUTH');
+        // Same conservative support interval as the horizontal/Yallop engine.
+        if (date.getUTCFullYear() < 1600 || date.getUTCFullYear() > 2200) return invalid('OUTSIDE_RELIABLE_RANGE');
+        const day = 86400000, hour = day / 24;
+        const position = ms => this.calculateHorizontalCoordinates(new Date(ms), latitude, longitude,
+            { includeMoon: false }).sun;
+        const meanNoon = Math.round((+date - day / 2 + longitude * day / 360) / day)
+            * day + day / 2 - longitude * day / 360;
+        const transit = estimate => this.bisectEventTime(estimate - 3 * hour, estimate + 3 * hour,
+            ms => position(ms).hourAngleDeg);
+        const solarNoon = transit(meanNoon);
+        const nextSolarNoon = transit(meanNoon + day);
+        // Minimize actual altitude near lower transit. This avoids a fixed-step
+        // scan missing the narrow pair of crossings near a grazing minimum.
+        let lo = (+solarNoon + +nextSolarNoon) / 2 - 3 * hour;
+        let hi = lo + 6 * hour;
+        const ratio = (Math.sqrt(5) - 1) / 2;
+        let x = hi - ratio * (hi - lo), y = lo + ratio * (hi - lo);
+        let fx = position(x).altitudeDeg, fy = position(y).altitudeDeg;
+        while (hi - lo > 1) {
+            if (fx < fy) {
+                hi = y; y = x; fy = fx; x = hi - ratio * (hi - lo); fx = position(x).altitudeDeg;
+            } else {
+                lo = x; x = y; fx = fy; y = lo + ratio * (hi - lo); fy = position(y).altitudeDeg;
+            }
+        }
+        const solarMidnight = new Date(Math.round((lo + hi) / 2));
+        const minimumAltitudeDeg = position(+solarMidnight).altitudeDeg;
+        // 1e-7 deg (~0.00036 arcsec) distinguishes a crossing from a numerical
+        // tangent; tangency alone is not a descending crossing.
+        const tangentToleranceDeg = 1e-7;
+        const height = ms => position(ms).altitudeDeg - altitudeDeg;
+        const altitudeCrossing = height(+solarNoon) > tangentToleranceDeg
+            && minimumAltitudeDeg < altitudeDeg - tangentToleranceDeg
+            ? this.bisectEventTime(solarNoon, solarMidnight, height) : null;
+        const azimuthDifference = ms => this.normalizeAngle(position(ms).azimuthDeg - azimuthDeg + 180) - 180;
+        let azimuthCrossing = null;
+        let left = +solarNoon, previous = azimuthDifference(left);
+        // Search only after upper transit, accepting either azimuth direction.
+        // Reject the discontinuity opposite the requested bearing.
+        while (left < +solarMidnight) {
+            const right = Math.min(left + 15 * 60000, +solarMidnight);
+            const next = azimuthDifference(right);
+            if (previous === 0 || (previous * next <= 0 && Math.abs(next - previous) < 180)) {
+                azimuthCrossing = previous === 0 ? new Date(left)
+                    : this.bisectEventTime(left, right, azimuthDifference);
+                break;
+            }
+            left = right; previous = next;
+        }
+        if (!Number.isFinite(minimumAltitudeDeg)) return invalid('NUMERICAL_FAILURE');
+        return { valid: true, reason: null, solarNoon, nextSolarNoon, solarMidnight,
+            minimumAltitudeDeg, tangentToleranceDeg, altitudeCrossing, azimuthCrossing };
     }
 
     /**

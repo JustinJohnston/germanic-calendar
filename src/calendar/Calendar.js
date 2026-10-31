@@ -18,7 +18,7 @@
  * REFERENCE GUIDE
  * =====================================
  * Months begin at the night boundary closest to the full moon:
- * sunset when available on that local day, otherwise local midnight.
+ * descending astronomical darkness, otherwise reconstructed nattmal.
  * 
  * Two seasons are reckoned: winter and summer
  * 
@@ -164,6 +164,11 @@ const LEAP_MOON_NAMES = [
 
 class Calendar {
 
+    static ASTRONOMICAL_DARKNESS_ALTITUDE_DEG = -18;
+    // Conventional north-zero, clockwise azimuth: 225 degrees = southwest.
+    static NATTMAL_SOLAR_AZIMUTH_DEG = 225;
+    static #nightBoundaryCache = new Map();
+
     static observe(date, location) {
 
         const sky = Astronomy.observe(date, location);
@@ -307,7 +312,7 @@ class Calendar {
     //
     // A Germanic month is marked by its full moon.
     // It begins at the closest night boundary:
-    // sunset when available, otherwise local midnight.
+    // astronomical darkness when available, otherwise reconstructed nattmal.
     //
     // Equal distances select the earlier boundary.
     //
@@ -342,7 +347,7 @@ class Calendar {
     //
     ================================*/
 
-    // Legacy field names startSunset/endSunset also hold Midnight boundaries.
+    // Legacy field names startSunset/endSunset hold generic night boundaries.
     static getGermanicYearBoundaries(date, location) {
 
         const modernYear = date.getUTCFullYear();
@@ -732,8 +737,8 @@ class Calendar {
     // This calendar follows traditional reckoning
     // in which the night precedes the day.
     //
-    // Each local day contributes one boundary: sunset when available,
-    // otherwise midnight at the start of that day. Night 1 begins at
+    // Each solar cycle contributes one boundary: descending -18 degrees,
+    // otherwise southwest solar azimuth (reconstructed nattmal). Night 1 begins at
     // the boundary closest to that month's full moon.
     //
     ==================================*/
@@ -792,55 +797,77 @@ class Calendar {
     }
 
     static getGermanicDayBoundary(date, location) {
+        return this.getNightBoundary(date, location);
+    }
 
-        const { start, end } = this.getLocalDayBounds(date, location);
-        const sunset = Astronomy.getNextSunset(start, location);
-
-        // Astronomy may find a sunset on a later day. Only a sunset
-        // inside this local day can serve as this day's boundary.
-        if (sunset && sunset.date >= start && sunset.date < end) {
-            return sunset;
+    /** Select the solar cycle nearest the middle of the requested local date.
+     * A post-noon event may spill past civil midnight; it still belongs to
+     * that solar cycle. No sunset prerequisite and no clock-time fallback.
+     */
+    static getNightBoundary(date, location) {
+        const invalid = reason => ({ valid: false, reason, method: null,
+            name: null, date: null, julianDay: null });
+        if (!(date instanceof Date) || !Number.isFinite(+date)) return invalid('INVALID_DATE');
+        if (!location || !Number.isFinite(location.latitude) || Math.abs(location.latitude) > 90
+            || !Number.isFinite(location.longitude) || Math.abs(location.longitude) > 180) {
+            return invalid('INVALID_COORDINATES');
         }
+        let bounds;
+        try { bounds = this.getLocalDayBounds(date, location); }
+        catch { return invalid('INVALID_TIME_ZONE'); }
+        const { start, end } = bounds;
+        const key = [location.latitude, location.longitude, location.timeZone, +start,
+            this.ASTRONOMICAL_DARKNESS_ALTITUDE_DEG, this.NATTMAL_SOLAR_AZIMUTH_DEG].join('|');
+        if (this.#nightBoundaryCache.has(key)) return structuredClone(this.#nightBoundaryCache.get(key));
+        const events = Astronomy.calculateSolarEveningEvents(new Date((+start + +end) / 2),
+            location.latitude, location.longitude, this.ASTRONOMICAL_DARKNESS_ALTITUDE_DEG,
+            this.NATTMAL_SOLAR_AZIMUTH_DEG);
+        if (!events.valid) return invalid(events.reason);
+        const boundaryDate = events.altitudeCrossing ?? events.azimuthCrossing;
+        if (!boundaryDate) return invalid('NO_NIGHT_BOUNDARY');
+        const method = events.altitudeCrossing ? 'astronomical_darkness' : 'nattmal';
+        const sun = Astronomy.calculateHorizontalCoordinates(boundaryDate,
+            location.latitude, location.longitude, { includeMoon: false }).sun;
+        const result = { valid: true, reason: null, method,
+            name: method === 'astronomical_darkness' ? 'Astronomical Darkness' : 'Nattmal',
+            date: boundaryDate, julianDay: Astronomy.getJulianDay(boundaryDate),
+            solarAltitudeDeg: sun.altitudeDeg, solarAzimuthDeg: sun.azimuthDeg,
+            solarNoon: events.solarNoon, solarMidnight: events.solarMidnight,
+            minimumSolarAltitudeDeg: events.minimumAltitudeDeg,
+            localDayStart: start };
+        // Bound memory when exploring historical years. Return copies so callers
+        // cannot mutate a cached Date and corrupt subsequent boundary lookups.
+        if (this.#nightBoundaryCache.size >= 4096) this.#nightBoundaryCache.clear();
+        this.#nightBoundaryCache.set(key, result);
+        return structuredClone(result);
+    }
 
-        return {
-            name: "Midnight",
-            date: start,
-            julianDay: Astronomy.getJulianDay(start)
-        };
-
+    /** Chronological lookup, including cycles whose boundary is after midnight.
+     * A missing cycle is an explicit error for counting callers, never a skipped
+     * night or a fabricated midnight. getNightBoundary exposes structured failure.
+     */
+    static findGermanicNightBoundary(date, location, next = false) {
+        const { start, end } = this.getLocalDayBounds(date, location);
+        const previous = this.getLocalDayBounds(new Date(+start - 1), location);
+        const probes = [new Date(+previous.start - 1), new Date(+start - 1), date, end];
+        const boundaries = probes.map(probe => this.getNightBoundary(probe, location));
+        const invalid = boundaries.find(boundary => !boundary.valid);
+        if (invalid) {
+            throw new RangeError(`Cannot assign Germanic night: ${invalid.reason}`);
+        }
+        const matches = boundaries.filter(boundary => next ? boundary.date > date : boundary.date <= date)
+            .sort((a, b) => a.date - b.date);
+        const result = next ? matches[0] : matches.at(-1);
+        if (!result) throw new RangeError('Cannot assign Germanic night: NO_NIGHT_BOUNDARY');
+        return result;
     }
 
     static getGermanicNightStart(date, location) {
-
-        const boundary = this.getGermanicDayBoundary(date, location);
-
-        if (boundary.date <= date) {
-            return boundary;
-        }
-
-        // Today's sunset is still ahead. Use the preceding local day's
-        // boundary, which may be either a sunset or a midnight fallback.
-        const { start } = this.getLocalDayBounds(date, location);
-        const previousDay = new Date(start.getTime() - 1);
-
-        return this.getGermanicDayBoundary(previousDay, location);
-
+        return this.findGermanicNightBoundary(date, location);
     }
 
     static getNextGermanicNightStart(date, location) {
-
-        const boundary = this.getGermanicDayBoundary(date, location);
-
-        if (boundary.date.getTime() > date.getTime()) {
-            return boundary;
-        }
-
-        // Today's boundary has already occurred.
-        // end is the first instant of the next local day.
-        const { end } = this.getLocalDayBounds(date, location);
-
-        return this.getGermanicDayBoundary(end, location);
-
+        return this.findGermanicNightBoundary(date, location, true);
     }
 
     static getGermanicMonthNightStart(date, location, boundaries = null, months = null) {
@@ -1249,7 +1276,8 @@ class Calendar {
                 }
             );
 
-        const weekdayName = formatter.format(nightStart.date);
+        // Label by the owning solar cycle, even if twilight ends after midnight.
+        const weekdayName = formatter.format(nightStart.solarNoon ?? nightStart.date);
 
         const weekdayIndexes = {
             Sun: 0,
@@ -1263,9 +1291,7 @@ class Calendar {
 
         const nightStartWeekdayIndex =  weekdayIndexes[weekdayName];
 
-        // Each local date contributes one boundary. Keep the sunset weekday
-        // convention for midnight fallbacks too, so names advance once per
-        // boundary without repeating or skipping when its type changes.
+        // Retain the following-weekday convention, advancing once per cycle.
         const germanicWeekdayIndex = (nightStartWeekdayIndex + 1) % 7;
 
         return WEEKDAYS[germanicWeekdayIndex];

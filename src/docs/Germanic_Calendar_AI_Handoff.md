@@ -2,20 +2,20 @@
 
 ## Accepted boundary rules and validation scope
 
-Each local date contributes one boundary: sunset if present on that date,
-otherwise local midnight in `location.timeZone`. Month/year openings choose
+Each solar cycle contributes one boundary: descending solar-center altitude
+-18 degrees, otherwise post-noon southwest solar azimuth 225 degrees (nattmal).
+No sunset prerequisite or midnight fallback applies. Month/year openings choose
 the boundary closest to the Full Moon, with earlier winning an exact tie.
 `getGermanicNightStart()` is inclusive; `getNextGermanicNightStart()` is
 strictly later than its input.
 
-Weekday names advance once per boundary. Both sunset and midnight use the
-following local weekday label, preserving continuity across transitions.
-For example, Tuesday midnight begins Wodensday under this convention.
+Weekday names advance once per boundary, using the following local weekday
+of the owning solar noon, including boundaries after civil midnight.
 
 `reckon()` returns `germanicNightStart` with `name`, `date`, and `julianDay`.
-The name identifies `Sunset` or `Midnight`. Physical sunrise/sunset outputs
+The name identifies `Astronomical Darkness` or `Nattmal`. Physical sunrise/sunset outputs
 remain null when absent. Legacy `startSunset`/`endSunset` fields may contain
-midnight boundaries; retain these public names for compatibility.
+generic night boundaries; retain these public names for compatibility.
 
 Agreed validation covers existing ordinary-location cases and Tromso
 (69.6492, 18.9553, Europe/Oslo), including 2025-2026 local dates, normal/leap
@@ -266,9 +266,9 @@ Solar events are location-sensitive. `Astronomy.observe()` calculates
 the solar events relevant to the requested date/location, including
 sunrise, solar noon, and sunset under normal conditions.
 
-The astronomy engine also exposes previous/next sunset lookup. These
-functions are critical to the calendar because Germanic boundaries are
-sunset-based.
+The astronomy engine also exposes previous/next sunset lookup for physical
+events, and generic solar evening altitude/azimuth crossings for Calendar's
+darkness/nattmal interpretation. See `Night_Boundaries.md` for the current rule.
 
 Location is therefore a domain input, not merely UI metadata.
 
@@ -307,8 +307,9 @@ A critical distinction must be preserved:
 previous and next night boundaries surrounding the Full Moon and selects
 whichever is temporally closer.
 
-Each local day uses its sunset when available, otherwise its starting local
-midnight. The closest boundary wins; a tie selects the earlier boundary.
+Each solar cycle uses descending -18-degree darkness when available,
+otherwise post-noon 225-degree azimuth (nattmal). The closest boundary wins;
+a tie selects the earlier boundary. Lunar anchors and month selection are unchanged.
 
 `getGermanicYearBoundaries()` returns both astronomical and night
 boundaries:
@@ -438,7 +439,7 @@ boundaries and Germanic month boundaries.
 The calendar follows night-first reckoning.
 
 ``` text
-sunset (or local midnight when absent) → beginning of the new Germanic night
+astronomical darkness (or nattmal when absent) → beginning of the new Germanic night
 ```
 
 `getGermanicNightStart(date, location)` uses the most recent night boundary at
@@ -720,7 +721,7 @@ Implemented in the current source basis:
 -   corrected Germanic year boundaries;
 -   current leap-year rule;
 -   12/13 month mapping;
--   sunset-or-midnight month boundaries;
+-   darkness-or-nattmal night boundaries and closest-boundary month openings;
 -   current month lookup;
 -   separate lunation-based moon-name system;
 -   night-first reckoning;
@@ -1002,7 +1003,7 @@ MOON NAMES
 
 NIGHTS
 - Night precedes day.
-- Sunset begins the Germanic night; local midnight substitutes on days without sunset.
+- Descending -18-degree solar altitude begins the Germanic night; post-noon 225-degree solar azimuth substitutes when that crossing is absent.
 - Night 1 begins at the month's opening boundary.
 
 HOLYTIDES

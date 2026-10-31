@@ -1,144 +1,67 @@
-# Calendar testing checklist
+# Calendar testing
 
-## Version 1 scope
+Run `npm run test:run`, `npm run lint`, and `npm run build` before saving a
+meaningful change. `npm test` starts watch mode. Executable assertions, rather
+than this document, establish which behavior is passing.
 
-The current agreed validation scope is the existing ordinary-location tests
-plus Tromso (69.6492, 18.9553, Europe/Oslo). Wider Northern Hemisphere,
-International Date Line, and geographic-pole coverage is deferred at Justin's
-request. Astronomy.js is treated as already tested; this work validates calendar
-interpretation rather than independently revalidating astronomy.
+## Current boundary rule
 
-Southern Hemisphere seasonal interpretation is deferred to a later version.
-Astronomy.js is treated as the established astronomical foundation. Our current
-focus is Calendar.js, particularly the combined output of Calendar.reckon().
+Each solar cycle contributes one boundary: descending unrefracted solar-center
+altitude −18°, otherwise post-noon southwest azimuth 225° (reconstructed
+náttmál). There is no sunset prerequisite or midnight fallback. The boundary
+may occur after civil midnight and remains associated with its owning solar
+noon. Assignment is inclusive at the boundary; the next-boundary lookup is
+strictly later. Weekday names advance once per cycle.
 
-## How we design tests
+Month/year openings retain the existing nearest-Full-Moon-boundary algorithm,
+with earlier winning ties. Crescent interpretation and 29/30-night lunar
+months have not been implemented. Physical sunrise/sunset remain separate
+events, including nulls during polar absence.
 
-1. Discuss one behavior or related group of cases.
-2. Agree on coordinates, time zone, dates, and exact times.
-3. Establish expected answers from the calendar rules and offline calculations.
-4. Agree whether Justin will enter the test with guidance or the assistant will
-   edit the file.
-5. Run the tests and discuss the results before moving on.
+## Coverage
 
-Do not copy reckon() output into expected answers without independently
-establishing why those answers are correct. A test failure is a reason to
-investigate, not automatically a reason to change the expectation.
+- `Astronomy.yallop.test.js`: width units, q and exact A–F thresholds,
+  wrapping/parallax, physical and pathological cases, eight published Yallop
+  cases spanning every category. These tests remain unchanged by the new
+  night-boundary rule.
+- `Calendar.test.js`: DST day bounds, mocked closest-boundary month selection,
+  ordinary month/year transitions, normal/leap month sequences, moon names at
+  conjunction, Week 8/countdown rhythm, and Holytide anchors/counting.
+  Event fixtures now target darkness rather than sunset. Existing default
+  location: 34.2257, −117.1890, America/Los_Angeles.
+- `Calendar.tromso.test.js`: every cycle in 2025 and 2026, independent Oslo
+  midnight/DST fixtures, expected event selection from Astronomy primitives,
+  previous/next traversal, weekday continuity, all months and counted nights
+  of the 2025 leap and 2026 normal Germanic years, and three year openings.
+- `Calendar.night-boundary.test.js`: Tromsø polar winter darkness without
+  sunrise/sunset, summer náttmál, darkness priority, actual event coordinates,
+  exact-boundary assignment, annual continuity and transition discovery,
+  near-tangent roots, invalid/unresolved results, polar counting, and reckon
+  integration. Includes Los Angeles (34.0522, −118.2437), Uppsala (59.8586,
+  17.6389), historical Uppsala (1700), distant longitudes/civil offsets, and
+  weekday continuity when twilight ends after civil midnight.
 
-Use `[x]` only for agreed cases implemented and verified as passing. An unchecked
-item is planned work, not evidence of an existing bug. Broad checklist items may
-need several concrete test cases before they can be marked complete.
+Tromsø is 69.6492, 18.9553, Europe/Oslo. Both tested years yield 191 darkness
+and 174 náttmál boundaries with none unresolved. Tests discover seasonal
+switches from geometry rather than hard-coding counts or switch dates.
 
-## Default location
+## Interpreting failures
 
-```js
-const DEFAULT_LOCATION = {
-    latitude: 34.2257,
-    longitude: -117.1890,
-    timeZone: "America/Los_Angeles",
-};
-```
+Establish expected answers from the rule and astronomical geometry; do not
+copy reckon output merely to make a failing test pass. Check event coordinates
+and direction, owning cycle, and exact before/at/after instants. Count cycles
+rather than elapsed multiples of 24 hours. Preserve lunar anchors, names, leap
+policy and seven-night week formulas when migrating a boundary fixture.
 
-Use these coordinates unless a specialized location is agreed for a case.
-Record both the time zone and an explicit UTC offset or UTC timestamp for inputs.
+The first unchanged suite after replacing sunset boundaries had 67 obsolete
+boundary expectations and 10 expected output changes. Every failure and the
+migrated ordinary-location fixture timestamps are recorded in
+[the regression audit](src/docs/Night_Boundary_Regression_Audit.md).
+Obsolete polar test matrices were replaced by solar-position matrices and
+annual enumeration, with no skipped tests.
 
-## Existing reckon() coverage
-
-These cases exist in src/calendar/Calendar.test.js and were reported passing
-by Justin. They establish behavior for these specific dates and this location;
-they do not establish all-date or all-location correctness.
-
-- [x] September 18, 2026, 5:40 p.m. local: Weedmonth, Night 22.
-- [x] September 18 sunset, one minute before: Weedmonth, Night 22.
-- [x] September 18 sunset, one minute after: Weedmonth, Night 23.
-- [x] September 26 sunset, one minute before: Weedmonth, Night 30.
-- [x] September 26 sunset, exactly at: Holymonth, Night 1.
-- [x] September 26 sunset, one minute after: Holymonth, Night 1.
-
-The calculated sunset timestamps used by these tests are:
-
-| Local date and time (America/Los_Angeles) | UTC |
-| --- | --- |
-| 2026-09-18 18:50:53.927 -07:00 | 2026-09-19 01:50:53.927Z |
-| 2026-09-26 18:39:37.815 -07:00 | 2026-09-27 01:39:37.815Z |
-
-Other existing tests cover helper behavior, including closest-sunset selection
-and a month transition using real astronomy. The fixed sunset timestamps above
-come from the astronomy engine; these tests check calendar interpretation, not
-independent astronomical accuracy.
-
-## Further calendar cases to discuss
-
-- [x] Germanic year boundary: Ereryule's final night becomes Afteryule, Night 1,
-      with the year and its boundaries changing consistently.
-- [x] An Afteryule opening in February.
-- [x] Normal year: 12 months with the agreed sequence.
-- [x] Leap year: 13 months, with Threelitha between Ererlitha and Afterlitha.
-- [x] Transitions into and out of the leap month.
-- [x] Moon names change with lunations, independently of month boundaries.
-- [x] Week 8 changes to countdown without resetting the seven-night rhythm.
-- [x] Holytide boundaries, previous/next anchors, and night counts (including leap years).
-- [x] Tromso: every local date in 2025 and 2026, every counted night in the
-      2025 leap and 2026 normal Germanic years, and their surrounding year openings.
-
-## Tromso validation completed
-
-`Calendar.tromso.test.js` builds expected daily boundaries from explicit Oslo
-DST-date fixtures and Astronomy's sunset lookup, independently of Calendar's
-local-day and boundary helpers. It checks all 730 local dates in 2025–2026,
-forward/backward lookups, every counted night of the 13-month and 12-month
-Germanic years, closest-boundary month selection, and three year transitions.
-
-`Calendar.test.js` additionally covers full summer/winter reckon outputs,
-Holytide and week counting, and actual sunset-disappearance/return fixtures.
-Those fixtures include the brief May gap as sunsets cross local midnight.
-
-- [x] Polar summer and winter midnight fallbacks.
-- [x] Boundary transitions, with no skipped or double-counted nights in tested cases.
-- [x] Month/year openings, normal and leap-year sequences, and month night counts.
-- [x] Daily weekday continuity throughout both years, including boundary-type changes.
-- [x] Local-day boundaries across both Oslo daylight-saving transitions.
-- [x] Full suite: 93 tests passed after these updates.
-
-## Accepted night-boundary rule
-
-Each local date contributes one boundary: its sunset if available, otherwise
-midnight at the beginning of that local date. Month/year openings select the
-boundary closest to the identifying Full Moon, choosing earlier on a tie.
-
-Weekday names advance exactly once per counted boundary. The existing sunset
-convention (the following local weekday) also applies to midnight fallbacks.
-For example, Tuesday June 30, 2026 at midnight begins Wodensday. This deliberately
-supersedes the earlier rule that named fallback nights after the same local day;
-that earlier rule repeated/skipped labels when the boundary type changed.
-
-Fallback boundary objects are named `Midnight`. Astronomy continues to report
-physical events, and reckon returns null sunrise/sunset when absent. These tests
-establish the stated Tromso scope, not all-location correctness or UI handling.
-
-## Template for the next agreed case
-
-Copy this section when recording a concrete case:
-
-```text
-Behavior:
-Location (latitude, longitude, time zone):
-Input instants (local time with offset, and/or UTC):
-Expected reckon() fields and values:
-Reason/source for those expectations:
-Boundary checks (before / exactly at / after, if applicable):
-Who will add the test:
-Test name or file:
-Result and unresolved questions:
-```
-
-## Running and saving the work
-
-- `npm test`: watch mode during development.
-- `npm run test:run`: run the complete suite once.
-- Review a coherent change, run the relevant tests, then commit and push when
-  ready. Check the GitHub Actions result after pushing.
-- Update this checklist as agreed cases pass or new questions arise.
-
-This document is a manual planning record. It does not run tests or update its
-checkboxes automatically; executable assertions live in the test files.
+See [Night_Boundaries.md](src/docs/Night_Boundaries.md) for numerical tolerances,
+annual intervals, transition dates, output changes and implementation limits.
+Supported boundary epochs are 1600–2200. True geographic poles and extreme
+civil-date skips/repeats are not established all-location support. Southern
+Hemisphere seasonal calendar interpretation remains outside this change.
