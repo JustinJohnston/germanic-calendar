@@ -1,0 +1,212 @@
+[
+  {
+    "input": "2026-09-18T17:40:00-07:00",
+    "previous": {
+      "year": 2026,
+      "month": "Weedmonth",
+      "night": 22,
+      "leap": false,
+      "yearOpening": "2026-02-02T02:44:56.140Z",
+      "festivals": [
+        {
+          "name": "Afteryule",
+          "instant": "2026-02-01T22:09:11.029Z",
+          "opening": "2026-02-02T02:44:56.140Z"
+        },
+        {
+          "name": "Afterlitha",
+          "instant": "2026-07-29T14:35:36.765Z",
+          "opening": "2026-07-29T04:30:09.217Z"
+        }
+      ]
+    },
+    "production": {
+      "year": 2026,
+      "month": "Holymonth",
+      "night": 6,
+      "leap": false,
+      "yearOpening": "2026-01-19T02:32:59.170Z",
+      "festivals": [
+        {
+          "name": "Afteryule",
+          "instant": "2026-02-01T22:09:11.029Z",
+          "opening": "2026-02-02T02:44:56.140Z"
+        },
+        {
+          "name": "Afterlitha",
+          "instant": "2026-07-29T14:35:36.765Z",
+          "opening": "2026-07-29T04:30:09.217Z"
+        }
+      ]
+    },
+    "cause": "Accepted observational month openings, nearest-opening astronomical ownership, calibrated year naming and Ereryule-19 leap classification; astronomy unchanged."
+  },
+  {
+    "input": "2026-09-27T03:02:59.137Z",
+    "previous": {
+      "year": 2026,
+      "month": "Holymonth",
+      "night": 1,
+      "leap": false,
+      "yearOpening": "2026-02-02T02:44:56.140Z",
+      "festivals": [
+        {
+          "name": "Afteryule",
+          "instant": "2026-02-01T22:09:11.029Z",
+          "opening": "2026-02-02T02:44:56.140Z"
+        },
+        {
+          "name": "Afterlitha",
+          "instant": "2026-07-29T14:35:36.765Z",
+          "opening": "2026-07-29T04:30:09.217Z"
+        }
+      ]
+    },
+    "production": {
+      "year": 2026,
+      "month": "Holymonth",
+      "night": 15,
+      "leap": false,
+      "yearOpening": "2026-01-19T02:32:59.170Z",
+      "festivals": [
+        {
+          "name": "Afteryule",
+          "instant": "2026-02-01T22:09:11.029Z",
+          "opening": "2026-02-02T02:44:56.140Z"
+        },
+        {
+          "name": "Afterlitha",
+          "instant": "2026-07-29T14:35:36.765Z",
+          "opening": "2026-07-29T04:30:09.217Z"
+        }
+      ]
+    },
+    "cause": "Accepted observational month openings, nearest-opening astronomical ownership, calibrated year naming and Ereryule-19 leap classification; astronomy unchanged."
+  },
+  {
+    "input": "2027-01-22T02:35:18.707Z",
+    "previous": {
+      "year": 2027,
+      "month": "Afteryule",
+      "night": 1,
+      "leap": false,
+      "yearOpening": "2027-01-22T02:35:18.707Z",
+      "festivals": [
+        {
+          "name": "Afteryule",
+          "instant": "2027-01-22T12:17:13.959Z",
+          "opening": "2027-01-22T02:35:18.707Z"
+        },
+        {
+          "name": "Afterlitha",
+          "instant": "2027-07-18T15:44:49.948Z",
+          "opening": "2027-07-18T04:40:56.233Z"
+        }
+      ]
+    },
+    "production": {
+      "year": 2027,
+      "month": "Afteryule",
+      "night": 14,
+      "leap": false,
+      "yearOpening": "2027-01-09T02:24:41.632Z",
+      "festivals": [
+        {
+          "name": "Afteryule",
+          "instant": "2027-01-22T12:17:13.959Z",
+          "opening": "2027-01-22T02:35:18.707Z"
+        },
+        {
+          "name": "Afterlitha",
+          "instant": "2027-07-18T15:44:49.948Z",
+          "opening": "2027-07-18T04:40:56.233Z"
+        }
+      ]
+    },
+    "cause": "Accepted observational month openings, nearest-opening astronomical ownership, calibrated year naming and Ereryule-19 leap classification; astronomy unchanged."
+  },
+  {
+    "input": "2033-06-01T12:00:00Z",
+    "previous": {
+      "year": 2033,
+      "month": "Threemilkmonth",
+      "night": 19,
+      "leap": true,
+      "yearOpening": "2033-01-15T02:29:54.529Z",
+      "festivals": [
+        {
+          "name": "Afteryule",
+          "instant": "2033-01-15T13:07:00.646Z",
+          "opening": "2033-01-15T02:29:54.529Z"
+        },
+        {
+          "name": "Afterlitha",
+          "instant": "2033-08-10T18:07:34.365Z",
+          "opening": "2033-08-11T04:13:28.286Z"
+        }
+      ]
+    },
+    "production": {
+      "year": 2033,
+      "month": "Ererlitha",
+      "night": 3,
+      "leap": true,
+      "yearOpening": "2033-01-02T02:19:56.029Z",
+      "festivals": [
+        {
+          "name": "Afteryule",
+          "instant": "2033-01-15T13:07:00.646Z",
+          "opening": "2033-01-15T02:29:54.529Z"
+        },
+        {
+          "name": "Afterlitha",
+          "instant": "2033-08-10T18:07:34.365Z",
+          "opening": "2033-08-11T04:13:28.286Z"
+        }
+      ]
+    },
+    "cause": "Accepted observational month openings, nearest-opening astronomical ownership, calibrated year naming and Ereryule-19 leap classification; astronomy unchanged."
+  },
+  {
+    "input": "2034-02-03T10:04:33.887Z",
+    "previous": {
+      "year": 2034,
+      "month": "Afteryule",
+      "night": 1,
+      "leap": false,
+      "yearOpening": "2034-02-03T02:45:49.862Z",
+      "festivals": [
+        {
+          "name": "Afteryule",
+          "instant": "2034-02-03T10:04:33.887Z",
+          "opening": "2034-02-03T02:45:49.862Z"
+        },
+        {
+          "name": "Afterlitha",
+          "instant": "2034-07-31T05:54:23.729Z",
+          "opening": "2034-07-31T04:27:47.918Z"
+        }
+      ]
+    },
+    "production": {
+      "year": 2034,
+      "month": "Afteryule",
+      "night": 14,
+      "leap": false,
+      "yearOpening": "2034-01-21T02:34:42.537Z",
+      "festivals": [
+        {
+          "name": "Afteryule",
+          "instant": "2034-02-03T10:04:33.887Z",
+          "opening": "2034-02-03T02:45:49.862Z"
+        },
+        {
+          "name": "Afterlitha",
+          "instant": "2034-07-31T05:54:23.729Z",
+          "opening": "2034-07-31T04:27:47.918Z"
+        }
+      ]
+    },
+    "cause": "Accepted observational month openings, nearest-opening astronomical ownership, calibrated year naming and Ereryule-19 leap classification; astronomy unchanged."
+  }
+]

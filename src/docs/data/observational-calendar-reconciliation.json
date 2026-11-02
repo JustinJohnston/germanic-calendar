@@ -1,0 +1,1874 @@
+[
+  {
+    "targetK": -4920,
+    "seedK": -4932,
+    "seedOpening": "1601-04-03T03:36:06.531Z",
+    "establishedBoundarySource": "Accepted month CSV, twelve lunations earlier",
+    "divergence": null,
+    "reconstructionReason": null,
+    "candidates": [
+      {
+        "start": "1602-03-24T03:27:01.428Z",
+        "end": "1602-04-22T03:54:31.375Z"
+      }
+    ],
+    "checks": [
+      {
+        "instant": "1602-03-24T03:27:01.428Z",
+        "continuousNight": 1,
+        "reconstructedNight": 1,
+        "matches": true
+      },
+      {
+        "instant": "1602-03-25T03:27:53.151Z",
+        "continuousNight": 1,
+        "reconstructedNight": 1,
+        "matches": true
+      },
+      {
+        "instant": "1602-03-25T03:27:53.152Z",
+        "continuousNight": 2,
+        "reconstructedNight": 2,
+        "matches": true
+      },
+      {
+        "instant": "1602-03-26T03:28:45.168Z",
+        "continuousNight": 2,
+        "reconstructedNight": 2,
+        "matches": true
+      },
+      {
+        "instant": "1602-03-26T03:28:45.169Z",
+        "continuousNight": 3,
+        "reconstructedNight": 3,
+        "matches": true
+      },
+      {
+        "instant": "1602-03-27T03:29:37.489Z",
+        "continuousNight": 3,
+        "reconstructedNight": 3,
+        "matches": true
+      },
+      {
+        "instant": "1602-03-27T03:29:37.490Z",
+        "continuousNight": 4,
+        "reconstructedNight": 4,
+        "matches": true
+      },
+      {
+        "instant": "1602-03-28T03:30:30.126Z",
+        "continuousNight": 4,
+        "reconstructedNight": 4,
+        "matches": true
+      },
+      {
+        "instant": "1602-03-28T03:30:30.127Z",
+        "continuousNight": 5,
+        "reconstructedNight": 5,
+        "matches": true
+      },
+      {
+        "instant": "1602-03-29T03:31:23.091Z",
+        "continuousNight": 5,
+        "reconstructedNight": 5,
+        "matches": true
+      },
+      {
+        "instant": "1602-03-29T03:31:23.092Z",
+        "continuousNight": 6,
+        "reconstructedNight": 6,
+        "matches": true
+      },
+      {
+        "instant": "1602-03-30T03:32:16.394Z",
+        "continuousNight": 6,
+        "reconstructedNight": 6,
+        "matches": true
+      },
+      {
+        "instant": "1602-03-30T03:32:16.395Z",
+        "continuousNight": 7,
+        "reconstructedNight": 7,
+        "matches": true
+      },
+      {
+        "instant": "1602-03-31T03:33:10.046Z",
+        "continuousNight": 7,
+        "reconstructedNight": 7,
+        "matches": true
+      },
+      {
+        "instant": "1602-03-31T03:33:10.047Z",
+        "continuousNight": 8,
+        "reconstructedNight": 8,
+        "matches": true
+      },
+      {
+        "instant": "1602-04-01T03:34:04.056Z",
+        "continuousNight": 8,
+        "reconstructedNight": 8,
+        "matches": true
+      },
+      {
+        "instant": "1602-04-01T03:34:04.057Z",
+        "continuousNight": 9,
+        "reconstructedNight": 9,
+        "matches": true
+      },
+      {
+        "instant": "1602-04-02T03:34:58.434Z",
+        "continuousNight": 9,
+        "reconstructedNight": 9,
+        "matches": true
+      },
+      {
+        "instant": "1602-04-02T03:34:58.435Z",
+        "continuousNight": 10,
+        "reconstructedNight": 10,
+        "matches": true
+      },
+      {
+        "instant": "1602-04-03T03:35:53.189Z",
+        "continuousNight": 10,
+        "reconstructedNight": 10,
+        "matches": true
+      },
+      {
+        "instant": "1602-04-03T03:35:53.190Z",
+        "continuousNight": 11,
+        "reconstructedNight": 11,
+        "matches": true
+      },
+      {
+        "instant": "1602-04-04T03:36:48.328Z",
+        "continuousNight": 11,
+        "reconstructedNight": 11,
+        "matches": true
+      },
+      {
+        "instant": "1602-04-04T03:36:48.329Z",
+        "continuousNight": 12,
+        "reconstructedNight": 12,
+        "matches": true
+      },
+      {
+        "instant": "1602-04-05T03:37:43.860Z",
+        "continuousNight": 12,
+        "reconstructedNight": 12,
+        "matches": true
+      },
+      {
+        "instant": "1602-04-05T03:37:43.861Z",
+        "continuousNight": 13,
+        "reconstructedNight": 13,
+        "matches": true
+      },
+      {
+        "instant": "1602-04-06T03:38:39.791Z",
+        "continuousNight": 13,
+        "reconstructedNight": 13,
+        "matches": true
+      },
+      {
+        "instant": "1602-04-06T03:38:39.792Z",
+        "continuousNight": 14,
+        "reconstructedNight": 14,
+        "matches": true
+      },
+      {
+        "instant": "1602-04-07T03:39:36.127Z",
+        "continuousNight": 14,
+        "reconstructedNight": 14,
+        "matches": true
+      },
+      {
+        "instant": "1602-04-07T03:39:36.128Z",
+        "continuousNight": 15,
+        "reconstructedNight": 15,
+        "matches": true
+      },
+      {
+        "instant": "1602-04-08T03:40:32.874Z",
+        "continuousNight": 15,
+        "reconstructedNight": 15,
+        "matches": true
+      },
+      {
+        "instant": "1602-04-08T03:40:32.875Z",
+        "continuousNight": 16,
+        "reconstructedNight": 16,
+        "matches": true
+      },
+      {
+        "instant": "1602-04-09T03:41:30.036Z",
+        "continuousNight": 16,
+        "reconstructedNight": 16,
+        "matches": true
+      },
+      {
+        "instant": "1602-04-09T03:41:30.037Z",
+        "continuousNight": 17,
+        "reconstructedNight": 17,
+        "matches": true
+      },
+      {
+        "instant": "1602-04-10T03:42:27.618Z",
+        "continuousNight": 17,
+        "reconstructedNight": 17,
+        "matches": true
+      },
+      {
+        "instant": "1602-04-10T03:42:27.619Z",
+        "continuousNight": 18,
+        "reconstructedNight": 18,
+        "matches": true
+      },
+      {
+        "instant": "1602-04-11T03:43:25.621Z",
+        "continuousNight": 18,
+        "reconstructedNight": 18,
+        "matches": true
+      },
+      {
+        "instant": "1602-04-11T03:43:25.622Z",
+        "continuousNight": 19,
+        "reconstructedNight": 19,
+        "matches": true
+      },
+      {
+        "instant": "1602-04-12T03:44:24.049Z",
+        "continuousNight": 19,
+        "reconstructedNight": 19,
+        "matches": true
+      },
+      {
+        "instant": "1602-04-12T03:44:24.050Z",
+        "continuousNight": 20,
+        "reconstructedNight": 20,
+        "matches": true
+      },
+      {
+        "instant": "1602-04-13T03:45:22.902Z",
+        "continuousNight": 20,
+        "reconstructedNight": 20,
+        "matches": true
+      },
+      {
+        "instant": "1602-04-13T03:45:22.903Z",
+        "continuousNight": 21,
+        "reconstructedNight": 21,
+        "matches": true
+      },
+      {
+        "instant": "1602-04-14T03:46:22.180Z",
+        "continuousNight": 21,
+        "reconstructedNight": 21,
+        "matches": true
+      },
+      {
+        "instant": "1602-04-14T03:46:22.181Z",
+        "continuousNight": 22,
+        "reconstructedNight": 22,
+        "matches": true
+      },
+      {
+        "instant": "1602-04-15T03:47:21.883Z",
+        "continuousNight": 22,
+        "reconstructedNight": 22,
+        "matches": true
+      },
+      {
+        "instant": "1602-04-15T03:47:21.884Z",
+        "continuousNight": 23,
+        "reconstructedNight": 23,
+        "matches": true
+      },
+      {
+        "instant": "1602-04-16T03:48:22.008Z",
+        "continuousNight": 23,
+        "reconstructedNight": 23,
+        "matches": true
+      },
+      {
+        "instant": "1602-04-16T03:48:22.009Z",
+        "continuousNight": 24,
+        "reconstructedNight": 24,
+        "matches": true
+      },
+      {
+        "instant": "1602-04-17T03:49:22.552Z",
+        "continuousNight": 24,
+        "reconstructedNight": 24,
+        "matches": true
+      },
+      {
+        "instant": "1602-04-17T03:49:22.553Z",
+        "continuousNight": 25,
+        "reconstructedNight": 25,
+        "matches": true
+      },
+      {
+        "instant": "1602-04-18T03:50:23.512Z",
+        "continuousNight": 25,
+        "reconstructedNight": 25,
+        "matches": true
+      },
+      {
+        "instant": "1602-04-18T03:50:23.513Z",
+        "continuousNight": 26,
+        "reconstructedNight": 26,
+        "matches": true
+      },
+      {
+        "instant": "1602-04-19T03:51:24.881Z",
+        "continuousNight": 26,
+        "reconstructedNight": 26,
+        "matches": true
+      },
+      {
+        "instant": "1602-04-19T03:51:24.882Z",
+        "continuousNight": 27,
+        "reconstructedNight": 27,
+        "matches": true
+      },
+      {
+        "instant": "1602-04-20T03:52:26.653Z",
+        "continuousNight": 27,
+        "reconstructedNight": 27,
+        "matches": true
+      },
+      {
+        "instant": "1602-04-20T03:52:26.654Z",
+        "continuousNight": 28,
+        "reconstructedNight": 28,
+        "matches": true
+      },
+      {
+        "instant": "1602-04-21T03:53:28.821Z",
+        "continuousNight": 28,
+        "reconstructedNight": 28,
+        "matches": true
+      },
+      {
+        "instant": "1602-04-21T03:53:28.822Z",
+        "continuousNight": 29,
+        "reconstructedNight": 29,
+        "matches": true
+      },
+      {
+        "instant": "1602-04-22T03:54:31.374Z",
+        "continuousNight": 29,
+        "reconstructedNight": 29,
+        "matches": true
+      },
+      {
+        "instant": "1602-04-06T14:58:45.786Z",
+        "kind": "fullMoon",
+        "continuousNight": 14,
+        "reconstructedNight": 14,
+        "matches": true
+      }
+    ],
+    "matches": true
+  },
+  {
+    "targetK": -2760,
+    "seedK": -2772,
+    "seedOpening": "1775-11-23T02:09:06.892Z",
+    "establishedBoundarySource": "Accepted month CSV, twelve lunations earlier",
+    "divergence": null,
+    "reconstructionReason": null,
+    "candidates": [
+      {
+        "start": "1776-11-12T02:13:11.736Z",
+        "end": "1776-12-11T02:09:21.852Z"
+      }
+    ],
+    "checks": [
+      {
+        "instant": "1776-11-12T02:13:11.736Z",
+        "continuousNight": 1,
+        "reconstructedNight": 1,
+        "matches": true
+      },
+      {
+        "instant": "1776-11-13T02:12:39.991Z",
+        "continuousNight": 1,
+        "reconstructedNight": 1,
+        "matches": true
+      },
+      {
+        "instant": "1776-11-13T02:12:39.992Z",
+        "continuousNight": 2,
+        "reconstructedNight": 2,
+        "matches": true
+      },
+      {
+        "instant": "1776-11-14T02:12:09.915Z",
+        "continuousNight": 2,
+        "reconstructedNight": 2,
+        "matches": true
+      },
+      {
+        "instant": "1776-11-14T02:12:09.916Z",
+        "continuousNight": 3,
+        "reconstructedNight": 3,
+        "matches": true
+      },
+      {
+        "instant": "1776-11-15T02:11:41.516Z",
+        "continuousNight": 3,
+        "reconstructedNight": 3,
+        "matches": true
+      },
+      {
+        "instant": "1776-11-15T02:11:41.517Z",
+        "continuousNight": 4,
+        "reconstructedNight": 4,
+        "matches": true
+      },
+      {
+        "instant": "1776-11-16T02:11:14.805Z",
+        "continuousNight": 4,
+        "reconstructedNight": 4,
+        "matches": true
+      },
+      {
+        "instant": "1776-11-16T02:11:14.806Z",
+        "continuousNight": 5,
+        "reconstructedNight": 5,
+        "matches": true
+      },
+      {
+        "instant": "1776-11-17T02:10:49.791Z",
+        "continuousNight": 5,
+        "reconstructedNight": 5,
+        "matches": true
+      },
+      {
+        "instant": "1776-11-17T02:10:49.792Z",
+        "continuousNight": 6,
+        "reconstructedNight": 6,
+        "matches": true
+      },
+      {
+        "instant": "1776-11-18T02:10:26.482Z",
+        "continuousNight": 6,
+        "reconstructedNight": 6,
+        "matches": true
+      },
+      {
+        "instant": "1776-11-18T02:10:26.483Z",
+        "continuousNight": 7,
+        "reconstructedNight": 7,
+        "matches": true
+      },
+      {
+        "instant": "1776-11-19T02:10:04.885Z",
+        "continuousNight": 7,
+        "reconstructedNight": 7,
+        "matches": true
+      },
+      {
+        "instant": "1776-11-19T02:10:04.886Z",
+        "continuousNight": 8,
+        "reconstructedNight": 8,
+        "matches": true
+      },
+      {
+        "instant": "1776-11-20T02:09:45.007Z",
+        "continuousNight": 8,
+        "reconstructedNight": 8,
+        "matches": true
+      },
+      {
+        "instant": "1776-11-20T02:09:45.008Z",
+        "continuousNight": 9,
+        "reconstructedNight": 9,
+        "matches": true
+      },
+      {
+        "instant": "1776-11-21T02:09:26.852Z",
+        "continuousNight": 9,
+        "reconstructedNight": 9,
+        "matches": true
+      },
+      {
+        "instant": "1776-11-21T02:09:26.853Z",
+        "continuousNight": 10,
+        "reconstructedNight": 10,
+        "matches": true
+      },
+      {
+        "instant": "1776-11-22T02:09:10.424Z",
+        "continuousNight": 10,
+        "reconstructedNight": 10,
+        "matches": true
+      },
+      {
+        "instant": "1776-11-22T02:09:10.425Z",
+        "continuousNight": 11,
+        "reconstructedNight": 11,
+        "matches": true
+      },
+      {
+        "instant": "1776-11-23T02:08:55.724Z",
+        "continuousNight": 11,
+        "reconstructedNight": 11,
+        "matches": true
+      },
+      {
+        "instant": "1776-11-23T02:08:55.725Z",
+        "continuousNight": 12,
+        "reconstructedNight": 12,
+        "matches": true
+      },
+      {
+        "instant": "1776-11-24T02:08:42.756Z",
+        "continuousNight": 12,
+        "reconstructedNight": 12,
+        "matches": true
+      },
+      {
+        "instant": "1776-11-24T02:08:42.757Z",
+        "continuousNight": 13,
+        "reconstructedNight": 13,
+        "matches": true
+      },
+      {
+        "instant": "1776-11-25T02:08:31.517Z",
+        "continuousNight": 13,
+        "reconstructedNight": 13,
+        "matches": true
+      },
+      {
+        "instant": "1776-11-25T02:08:31.518Z",
+        "continuousNight": 14,
+        "reconstructedNight": 14,
+        "matches": true
+      },
+      {
+        "instant": "1776-11-26T02:08:22.008Z",
+        "continuousNight": 14,
+        "reconstructedNight": 14,
+        "matches": true
+      },
+      {
+        "instant": "1776-11-26T02:08:22.009Z",
+        "continuousNight": 15,
+        "reconstructedNight": 15,
+        "matches": true
+      },
+      {
+        "instant": "1776-11-27T02:08:14.225Z",
+        "continuousNight": 15,
+        "reconstructedNight": 15,
+        "matches": true
+      },
+      {
+        "instant": "1776-11-27T02:08:14.226Z",
+        "continuousNight": 16,
+        "reconstructedNight": 16,
+        "matches": true
+      },
+      {
+        "instant": "1776-11-28T02:08:08.165Z",
+        "continuousNight": 16,
+        "reconstructedNight": 16,
+        "matches": true
+      },
+      {
+        "instant": "1776-11-28T02:08:08.166Z",
+        "continuousNight": 17,
+        "reconstructedNight": 17,
+        "matches": true
+      },
+      {
+        "instant": "1776-11-29T02:08:03.823Z",
+        "continuousNight": 17,
+        "reconstructedNight": 17,
+        "matches": true
+      },
+      {
+        "instant": "1776-11-29T02:08:03.824Z",
+        "continuousNight": 18,
+        "reconstructedNight": 18,
+        "matches": true
+      },
+      {
+        "instant": "1776-11-30T02:08:01.191Z",
+        "continuousNight": 18,
+        "reconstructedNight": 18,
+        "matches": true
+      },
+      {
+        "instant": "1776-11-30T02:08:01.192Z",
+        "continuousNight": 19,
+        "reconstructedNight": 19,
+        "matches": true
+      },
+      {
+        "instant": "1776-12-01T02:08:00.261Z",
+        "continuousNight": 19,
+        "reconstructedNight": 19,
+        "matches": true
+      },
+      {
+        "instant": "1776-12-01T02:08:00.262Z",
+        "continuousNight": 20,
+        "reconstructedNight": 20,
+        "matches": true
+      },
+      {
+        "instant": "1776-12-02T02:08:01.025Z",
+        "continuousNight": 20,
+        "reconstructedNight": 20,
+        "matches": true
+      },
+      {
+        "instant": "1776-12-02T02:08:01.026Z",
+        "continuousNight": 21,
+        "reconstructedNight": 21,
+        "matches": true
+      },
+      {
+        "instant": "1776-12-03T02:08:03.471Z",
+        "continuousNight": 21,
+        "reconstructedNight": 21,
+        "matches": true
+      },
+      {
+        "instant": "1776-12-03T02:08:03.472Z",
+        "continuousNight": 22,
+        "reconstructedNight": 22,
+        "matches": true
+      },
+      {
+        "instant": "1776-12-04T02:08:07.587Z",
+        "continuousNight": 22,
+        "reconstructedNight": 22,
+        "matches": true
+      },
+      {
+        "instant": "1776-12-04T02:08:07.588Z",
+        "continuousNight": 23,
+        "reconstructedNight": 23,
+        "matches": true
+      },
+      {
+        "instant": "1776-12-05T02:08:13.360Z",
+        "continuousNight": 23,
+        "reconstructedNight": 23,
+        "matches": true
+      },
+      {
+        "instant": "1776-12-05T02:08:13.361Z",
+        "continuousNight": 24,
+        "reconstructedNight": 24,
+        "matches": true
+      },
+      {
+        "instant": "1776-12-06T02:08:20.775Z",
+        "continuousNight": 24,
+        "reconstructedNight": 24,
+        "matches": true
+      },
+      {
+        "instant": "1776-12-06T02:08:20.776Z",
+        "continuousNight": 25,
+        "reconstructedNight": 25,
+        "matches": true
+      },
+      {
+        "instant": "1776-12-07T02:08:29.815Z",
+        "continuousNight": 25,
+        "reconstructedNight": 25,
+        "matches": true
+      },
+      {
+        "instant": "1776-12-07T02:08:29.816Z",
+        "continuousNight": 26,
+        "reconstructedNight": 26,
+        "matches": true
+      },
+      {
+        "instant": "1776-12-08T02:08:40.462Z",
+        "continuousNight": 26,
+        "reconstructedNight": 26,
+        "matches": true
+      },
+      {
+        "instant": "1776-12-08T02:08:40.463Z",
+        "continuousNight": 27,
+        "reconstructedNight": 27,
+        "matches": true
+      },
+      {
+        "instant": "1776-12-09T02:08:52.698Z",
+        "continuousNight": 27,
+        "reconstructedNight": 27,
+        "matches": true
+      },
+      {
+        "instant": "1776-12-09T02:08:52.699Z",
+        "continuousNight": 28,
+        "reconstructedNight": 28,
+        "matches": true
+      },
+      {
+        "instant": "1776-12-10T02:09:06.501Z",
+        "continuousNight": 28,
+        "reconstructedNight": 28,
+        "matches": true
+      },
+      {
+        "instant": "1776-12-10T02:09:06.502Z",
+        "continuousNight": 29,
+        "reconstructedNight": 29,
+        "matches": true
+      },
+      {
+        "instant": "1776-12-11T02:09:21.851Z",
+        "continuousNight": 29,
+        "reconstructedNight": 29,
+        "matches": true
+      },
+      {
+        "instant": "1776-11-25T11:57:41.944Z",
+        "kind": "fullMoon",
+        "continuousNight": 14,
+        "reconstructedNight": 14,
+        "matches": true
+      }
+    ],
+    "matches": true
+  },
+  {
+    "targetK": 309,
+    "seedK": 297,
+    "seedOpening": "2024-01-11T02:26:02.484Z",
+    "establishedBoundarySource": "Accepted month CSV, twelve lunations earlier",
+    "divergence": null,
+    "reconstructionReason": null,
+    "candidates": [
+      {
+        "start": "2024-12-31T02:18:31.833Z",
+        "end": "2025-01-30T02:42:34.134Z"
+      }
+    ],
+    "checks": [
+      {
+        "instant": "2024-12-31T02:18:31.833Z",
+        "continuousNight": 1,
+        "reconstructedNight": 1,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-01T02:19:12.405Z",
+        "continuousNight": 1,
+        "reconstructedNight": 1,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-01T02:19:12.406Z",
+        "continuousNight": 2,
+        "reconstructedNight": 2,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-02T02:19:53.820Z",
+        "continuousNight": 2,
+        "reconstructedNight": 2,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-02T02:19:53.821Z",
+        "continuousNight": 3,
+        "reconstructedNight": 3,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-03T02:20:36.041Z",
+        "continuousNight": 3,
+        "reconstructedNight": 3,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-03T02:20:36.042Z",
+        "continuousNight": 4,
+        "reconstructedNight": 4,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-04T02:21:19.030Z",
+        "continuousNight": 4,
+        "reconstructedNight": 4,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-04T02:21:19.031Z",
+        "continuousNight": 5,
+        "reconstructedNight": 5,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-05T02:22:02.748Z",
+        "continuousNight": 5,
+        "reconstructedNight": 5,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-05T02:22:02.749Z",
+        "continuousNight": 6,
+        "reconstructedNight": 6,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-06T02:22:47.159Z",
+        "continuousNight": 6,
+        "reconstructedNight": 6,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-06T02:22:47.160Z",
+        "continuousNight": 7,
+        "reconstructedNight": 7,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-07T02:23:32.225Z",
+        "continuousNight": 7,
+        "reconstructedNight": 7,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-07T02:23:32.226Z",
+        "continuousNight": 8,
+        "reconstructedNight": 8,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-08T02:24:17.910Z",
+        "continuousNight": 8,
+        "reconstructedNight": 8,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-08T02:24:17.911Z",
+        "continuousNight": 9,
+        "reconstructedNight": 9,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-09T02:25:04.178Z",
+        "continuousNight": 9,
+        "reconstructedNight": 9,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-09T02:25:04.179Z",
+        "continuousNight": 10,
+        "reconstructedNight": 10,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-10T02:25:50.993Z",
+        "continuousNight": 10,
+        "reconstructedNight": 10,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-10T02:25:50.994Z",
+        "continuousNight": 11,
+        "reconstructedNight": 11,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-11T02:26:38.320Z",
+        "continuousNight": 11,
+        "reconstructedNight": 11,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-11T02:26:38.321Z",
+        "continuousNight": 12,
+        "reconstructedNight": 12,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-12T02:27:26.125Z",
+        "continuousNight": 12,
+        "reconstructedNight": 12,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-12T02:27:26.126Z",
+        "continuousNight": 13,
+        "reconstructedNight": 13,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-13T02:28:14.374Z",
+        "continuousNight": 13,
+        "reconstructedNight": 13,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-13T02:28:14.375Z",
+        "continuousNight": 14,
+        "reconstructedNight": 14,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-14T02:29:03.034Z",
+        "continuousNight": 14,
+        "reconstructedNight": 14,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-14T02:29:03.035Z",
+        "continuousNight": 15,
+        "reconstructedNight": 15,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-15T02:29:52.073Z",
+        "continuousNight": 15,
+        "reconstructedNight": 15,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-15T02:29:52.074Z",
+        "continuousNight": 16,
+        "reconstructedNight": 16,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-16T02:30:41.459Z",
+        "continuousNight": 16,
+        "reconstructedNight": 16,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-16T02:30:41.460Z",
+        "continuousNight": 17,
+        "reconstructedNight": 17,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-17T02:31:31.163Z",
+        "continuousNight": 17,
+        "reconstructedNight": 17,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-17T02:31:31.164Z",
+        "continuousNight": 18,
+        "reconstructedNight": 18,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-18T02:32:21.153Z",
+        "continuousNight": 18,
+        "reconstructedNight": 18,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-18T02:32:21.154Z",
+        "continuousNight": 19,
+        "reconstructedNight": 19,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-19T02:33:11.403Z",
+        "continuousNight": 19,
+        "reconstructedNight": 19,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-19T02:33:11.404Z",
+        "continuousNight": 20,
+        "reconstructedNight": 20,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-20T02:34:01.884Z",
+        "continuousNight": 20,
+        "reconstructedNight": 20,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-20T02:34:01.885Z",
+        "continuousNight": 21,
+        "reconstructedNight": 21,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-21T02:34:52.571Z",
+        "continuousNight": 21,
+        "reconstructedNight": 21,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-21T02:34:52.572Z",
+        "continuousNight": 22,
+        "reconstructedNight": 22,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-22T02:35:43.436Z",
+        "continuousNight": 22,
+        "reconstructedNight": 22,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-22T02:35:43.437Z",
+        "continuousNight": 23,
+        "reconstructedNight": 23,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-23T02:36:34.457Z",
+        "continuousNight": 23,
+        "reconstructedNight": 23,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-23T02:36:34.458Z",
+        "continuousNight": 24,
+        "reconstructedNight": 24,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-24T02:37:25.610Z",
+        "continuousNight": 24,
+        "reconstructedNight": 24,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-24T02:37:25.611Z",
+        "continuousNight": 25,
+        "reconstructedNight": 25,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-25T02:38:16.872Z",
+        "continuousNight": 25,
+        "reconstructedNight": 25,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-25T02:38:16.873Z",
+        "continuousNight": 26,
+        "reconstructedNight": 26,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-26T02:39:08.223Z",
+        "continuousNight": 26,
+        "reconstructedNight": 26,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-26T02:39:08.224Z",
+        "continuousNight": 27,
+        "reconstructedNight": 27,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-27T02:39:59.643Z",
+        "continuousNight": 27,
+        "reconstructedNight": 27,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-27T02:39:59.644Z",
+        "continuousNight": 28,
+        "reconstructedNight": 28,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-28T02:40:51.113Z",
+        "continuousNight": 28,
+        "reconstructedNight": 28,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-28T02:40:51.114Z",
+        "continuousNight": 29,
+        "reconstructedNight": 29,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-29T02:41:42.615Z",
+        "continuousNight": 29,
+        "reconstructedNight": 29,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-29T02:41:42.616Z",
+        "continuousNight": 30,
+        "reconstructedNight": 30,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-30T02:42:34.133Z",
+        "continuousNight": 30,
+        "reconstructedNight": 30,
+        "matches": true
+      },
+      {
+        "instant": "2025-01-13T22:26:49.458Z",
+        "kind": "fullMoon",
+        "continuousNight": 15,
+        "reconstructedNight": 15,
+        "matches": true
+      }
+    ],
+    "matches": true
+  },
+  {
+    "targetK": 419,
+    "seedK": 407,
+    "seedOpening": "2032-12-03T02:07:40.340Z",
+    "establishedBoundarySource": "Accepted month CSV, twelve lunations earlier",
+    "divergence": null,
+    "reconstructionReason": null,
+    "candidates": [
+      {
+        "start": "2033-11-23T02:08:41.746Z",
+        "end": "2033-12-22T02:13:04.973Z"
+      }
+    ],
+    "checks": [
+      {
+        "instant": "2033-11-23T02:08:41.746Z",
+        "continuousNight": 1,
+        "reconstructedNight": 1,
+        "matches": true
+      },
+      {
+        "instant": "2033-11-24T02:08:27.794Z",
+        "continuousNight": 1,
+        "reconstructedNight": 1,
+        "matches": true
+      },
+      {
+        "instant": "2033-11-24T02:08:27.795Z",
+        "continuousNight": 2,
+        "reconstructedNight": 2,
+        "matches": true
+      },
+      {
+        "instant": "2033-11-25T02:08:15.572Z",
+        "continuousNight": 2,
+        "reconstructedNight": 2,
+        "matches": true
+      },
+      {
+        "instant": "2033-11-25T02:08:15.573Z",
+        "continuousNight": 3,
+        "reconstructedNight": 3,
+        "matches": true
+      },
+      {
+        "instant": "2033-11-26T02:08:05.077Z",
+        "continuousNight": 3,
+        "reconstructedNight": 3,
+        "matches": true
+      },
+      {
+        "instant": "2033-11-26T02:08:05.078Z",
+        "continuousNight": 4,
+        "reconstructedNight": 4,
+        "matches": true
+      },
+      {
+        "instant": "2033-11-27T02:07:56.309Z",
+        "continuousNight": 4,
+        "reconstructedNight": 4,
+        "matches": true
+      },
+      {
+        "instant": "2033-11-27T02:07:56.310Z",
+        "continuousNight": 5,
+        "reconstructedNight": 5,
+        "matches": true
+      },
+      {
+        "instant": "2033-11-28T02:07:49.262Z",
+        "continuousNight": 5,
+        "reconstructedNight": 5,
+        "matches": true
+      },
+      {
+        "instant": "2033-11-28T02:07:49.263Z",
+        "continuousNight": 6,
+        "reconstructedNight": 6,
+        "matches": true
+      },
+      {
+        "instant": "2033-11-29T02:07:43.934Z",
+        "continuousNight": 6,
+        "reconstructedNight": 6,
+        "matches": true
+      },
+      {
+        "instant": "2033-11-29T02:07:43.935Z",
+        "continuousNight": 7,
+        "reconstructedNight": 7,
+        "matches": true
+      },
+      {
+        "instant": "2033-11-30T02:07:40.319Z",
+        "continuousNight": 7,
+        "reconstructedNight": 7,
+        "matches": true
+      },
+      {
+        "instant": "2033-11-30T02:07:40.320Z",
+        "continuousNight": 8,
+        "reconstructedNight": 8,
+        "matches": true
+      },
+      {
+        "instant": "2033-12-01T02:07:38.409Z",
+        "continuousNight": 8,
+        "reconstructedNight": 8,
+        "matches": true
+      },
+      {
+        "instant": "2033-12-01T02:07:38.410Z",
+        "continuousNight": 9,
+        "reconstructedNight": 9,
+        "matches": true
+      },
+      {
+        "instant": "2033-12-02T02:07:38.195Z",
+        "continuousNight": 9,
+        "reconstructedNight": 9,
+        "matches": true
+      },
+      {
+        "instant": "2033-12-02T02:07:38.196Z",
+        "continuousNight": 10,
+        "reconstructedNight": 10,
+        "matches": true
+      },
+      {
+        "instant": "2033-12-03T02:07:39.667Z",
+        "continuousNight": 10,
+        "reconstructedNight": 10,
+        "matches": true
+      },
+      {
+        "instant": "2033-12-03T02:07:39.668Z",
+        "continuousNight": 11,
+        "reconstructedNight": 11,
+        "matches": true
+      },
+      {
+        "instant": "2033-12-04T02:07:42.815Z",
+        "continuousNight": 11,
+        "reconstructedNight": 11,
+        "matches": true
+      },
+      {
+        "instant": "2033-12-04T02:07:42.816Z",
+        "continuousNight": 12,
+        "reconstructedNight": 12,
+        "matches": true
+      },
+      {
+        "instant": "2033-12-05T02:07:47.626Z",
+        "continuousNight": 12,
+        "reconstructedNight": 12,
+        "matches": true
+      },
+      {
+        "instant": "2033-12-05T02:07:47.627Z",
+        "continuousNight": 13,
+        "reconstructedNight": 13,
+        "matches": true
+      },
+      {
+        "instant": "2033-12-06T02:07:54.085Z",
+        "continuousNight": 13,
+        "reconstructedNight": 13,
+        "matches": true
+      },
+      {
+        "instant": "2033-12-06T02:07:54.086Z",
+        "continuousNight": 14,
+        "reconstructedNight": 14,
+        "matches": true
+      },
+      {
+        "instant": "2033-12-07T02:08:02.177Z",
+        "continuousNight": 14,
+        "reconstructedNight": 14,
+        "matches": true
+      },
+      {
+        "instant": "2033-12-07T02:08:02.178Z",
+        "continuousNight": 15,
+        "reconstructedNight": 15,
+        "matches": true
+      },
+      {
+        "instant": "2033-12-08T02:08:11.886Z",
+        "continuousNight": 15,
+        "reconstructedNight": 15,
+        "matches": true
+      },
+      {
+        "instant": "2033-12-08T02:08:11.887Z",
+        "continuousNight": 16,
+        "reconstructedNight": 16,
+        "matches": true
+      },
+      {
+        "instant": "2033-12-09T02:08:23.192Z",
+        "continuousNight": 16,
+        "reconstructedNight": 16,
+        "matches": true
+      },
+      {
+        "instant": "2033-12-09T02:08:23.193Z",
+        "continuousNight": 17,
+        "reconstructedNight": 17,
+        "matches": true
+      },
+      {
+        "instant": "2033-12-10T02:08:36.077Z",
+        "continuousNight": 17,
+        "reconstructedNight": 17,
+        "matches": true
+      },
+      {
+        "instant": "2033-12-10T02:08:36.078Z",
+        "continuousNight": 18,
+        "reconstructedNight": 18,
+        "matches": true
+      },
+      {
+        "instant": "2033-12-11T02:08:50.519Z",
+        "continuousNight": 18,
+        "reconstructedNight": 18,
+        "matches": true
+      },
+      {
+        "instant": "2033-12-11T02:08:50.520Z",
+        "continuousNight": 19,
+        "reconstructedNight": 19,
+        "matches": true
+      },
+      {
+        "instant": "2033-12-12T02:09:06.496Z",
+        "continuousNight": 19,
+        "reconstructedNight": 19,
+        "matches": true
+      },
+      {
+        "instant": "2033-12-12T02:09:06.497Z",
+        "continuousNight": 20,
+        "reconstructedNight": 20,
+        "matches": true
+      },
+      {
+        "instant": "2033-12-13T02:09:23.986Z",
+        "continuousNight": 20,
+        "reconstructedNight": 20,
+        "matches": true
+      },
+      {
+        "instant": "2033-12-13T02:09:23.987Z",
+        "continuousNight": 21,
+        "reconstructedNight": 21,
+        "matches": true
+      },
+      {
+        "instant": "2033-12-14T02:09:42.962Z",
+        "continuousNight": 21,
+        "reconstructedNight": 21,
+        "matches": true
+      },
+      {
+        "instant": "2033-12-14T02:09:42.963Z",
+        "continuousNight": 22,
+        "reconstructedNight": 22,
+        "matches": true
+      },
+      {
+        "instant": "2033-12-15T02:10:03.400Z",
+        "continuousNight": 22,
+        "reconstructedNight": 22,
+        "matches": true
+      },
+      {
+        "instant": "2033-12-15T02:10:03.401Z",
+        "continuousNight": 23,
+        "reconstructedNight": 23,
+        "matches": true
+      },
+      {
+        "instant": "2033-12-16T02:10:25.272Z",
+        "continuousNight": 23,
+        "reconstructedNight": 23,
+        "matches": true
+      },
+      {
+        "instant": "2033-12-16T02:10:25.273Z",
+        "continuousNight": 24,
+        "reconstructedNight": 24,
+        "matches": true
+      },
+      {
+        "instant": "2033-12-17T02:10:48.550Z",
+        "continuousNight": 24,
+        "reconstructedNight": 24,
+        "matches": true
+      },
+      {
+        "instant": "2033-12-17T02:10:48.551Z",
+        "continuousNight": 25,
+        "reconstructedNight": 25,
+        "matches": true
+      },
+      {
+        "instant": "2033-12-18T02:11:13.205Z",
+        "continuousNight": 25,
+        "reconstructedNight": 25,
+        "matches": true
+      },
+      {
+        "instant": "2033-12-18T02:11:13.206Z",
+        "continuousNight": 26,
+        "reconstructedNight": 26,
+        "matches": true
+      },
+      {
+        "instant": "2033-12-19T02:11:39.206Z",
+        "continuousNight": 26,
+        "reconstructedNight": 26,
+        "matches": true
+      },
+      {
+        "instant": "2033-12-19T02:11:39.207Z",
+        "continuousNight": 27,
+        "reconstructedNight": 27,
+        "matches": true
+      },
+      {
+        "instant": "2033-12-20T02:12:06.523Z",
+        "continuousNight": 27,
+        "reconstructedNight": 27,
+        "matches": true
+      },
+      {
+        "instant": "2033-12-20T02:12:06.524Z",
+        "continuousNight": 28,
+        "reconstructedNight": 28,
+        "matches": true
+      },
+      {
+        "instant": "2033-12-21T02:12:35.122Z",
+        "continuousNight": 28,
+        "reconstructedNight": 28,
+        "matches": true
+      },
+      {
+        "instant": "2033-12-21T02:12:35.123Z",
+        "continuousNight": 29,
+        "reconstructedNight": 29,
+        "matches": true
+      },
+      {
+        "instant": "2033-12-22T02:13:04.972Z",
+        "continuousNight": 29,
+        "reconstructedNight": 29,
+        "matches": true
+      },
+      {
+        "instant": "2033-12-06T07:22:00.790Z",
+        "kind": "fullMoon",
+        "continuousNight": 14,
+        "reconstructedNight": 14,
+        "matches": true
+      }
+    ],
+    "matches": true
+  },
+  {
+    "targetK": 2460,
+    "seedK": 2448,
+    "seedOpening": "2197-12-10T02:08:23.922Z",
+    "establishedBoundarySource": "Accepted month CSV, twelve lunations earlier",
+    "divergence": null,
+    "reconstructionReason": null,
+    "candidates": [
+      {
+        "start": "2198-11-30T02:07:27.877Z",
+        "end": "2198-12-29T02:16:45.868Z"
+      }
+    ],
+    "checks": [
+      {
+        "instant": "2198-11-30T02:07:27.877Z",
+        "continuousNight": 1,
+        "reconstructedNight": 1,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-01T02:07:25.666Z",
+        "continuousNight": 1,
+        "reconstructedNight": 1,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-01T02:07:25.667Z",
+        "continuousNight": 2,
+        "reconstructedNight": 2,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-02T02:07:25.152Z",
+        "continuousNight": 2,
+        "reconstructedNight": 2,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-02T02:07:25.153Z",
+        "continuousNight": 3,
+        "reconstructedNight": 3,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-03T02:07:26.325Z",
+        "continuousNight": 3,
+        "reconstructedNight": 3,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-03T02:07:26.326Z",
+        "continuousNight": 4,
+        "reconstructedNight": 4,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-04T02:07:29.174Z",
+        "continuousNight": 4,
+        "reconstructedNight": 4,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-04T02:07:29.175Z",
+        "continuousNight": 5,
+        "reconstructedNight": 5,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-05T02:07:33.685Z",
+        "continuousNight": 5,
+        "reconstructedNight": 5,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-05T02:07:33.686Z",
+        "continuousNight": 6,
+        "reconstructedNight": 6,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-06T02:07:39.846Z",
+        "continuousNight": 6,
+        "reconstructedNight": 6,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-06T02:07:39.847Z",
+        "continuousNight": 7,
+        "reconstructedNight": 7,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-07T02:07:47.642Z",
+        "continuousNight": 7,
+        "reconstructedNight": 7,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-07T02:07:47.643Z",
+        "continuousNight": 8,
+        "reconstructedNight": 8,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-08T02:07:57.054Z",
+        "continuousNight": 8,
+        "reconstructedNight": 8,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-08T02:07:57.055Z",
+        "continuousNight": 9,
+        "reconstructedNight": 9,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-09T02:08:08.067Z",
+        "continuousNight": 9,
+        "reconstructedNight": 9,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-09T02:08:08.068Z",
+        "continuousNight": 10,
+        "reconstructedNight": 10,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-10T02:08:20.660Z",
+        "continuousNight": 10,
+        "reconstructedNight": 10,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-10T02:08:20.661Z",
+        "continuousNight": 11,
+        "reconstructedNight": 11,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-11T02:08:34.813Z",
+        "continuousNight": 11,
+        "reconstructedNight": 11,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-11T02:08:34.814Z",
+        "continuousNight": 12,
+        "reconstructedNight": 12,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-12T02:08:50.505Z",
+        "continuousNight": 12,
+        "reconstructedNight": 12,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-12T02:08:50.506Z",
+        "continuousNight": 13,
+        "reconstructedNight": 13,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-13T02:09:07.711Z",
+        "continuousNight": 13,
+        "reconstructedNight": 13,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-13T02:09:07.712Z",
+        "continuousNight": 14,
+        "reconstructedNight": 14,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-14T02:09:26.407Z",
+        "continuousNight": 14,
+        "reconstructedNight": 14,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-14T02:09:26.408Z",
+        "continuousNight": 15,
+        "reconstructedNight": 15,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-15T02:09:46.569Z",
+        "continuousNight": 15,
+        "reconstructedNight": 15,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-15T02:09:46.570Z",
+        "continuousNight": 16,
+        "reconstructedNight": 16,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-16T02:10:08.169Z",
+        "continuousNight": 16,
+        "reconstructedNight": 16,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-16T02:10:08.170Z",
+        "continuousNight": 17,
+        "reconstructedNight": 17,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-17T02:10:31.179Z",
+        "continuousNight": 17,
+        "reconstructedNight": 17,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-17T02:10:31.180Z",
+        "continuousNight": 18,
+        "reconstructedNight": 18,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-18T02:10:55.571Z",
+        "continuousNight": 18,
+        "reconstructedNight": 18,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-18T02:10:55.572Z",
+        "continuousNight": 19,
+        "reconstructedNight": 19,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-19T02:11:21.314Z",
+        "continuousNight": 19,
+        "reconstructedNight": 19,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-19T02:11:21.315Z",
+        "continuousNight": 20,
+        "reconstructedNight": 20,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-20T02:11:48.378Z",
+        "continuousNight": 20,
+        "reconstructedNight": 20,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-20T02:11:48.379Z",
+        "continuousNight": 21,
+        "reconstructedNight": 21,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-21T02:12:16.730Z",
+        "continuousNight": 21,
+        "reconstructedNight": 21,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-21T02:12:16.731Z",
+        "continuousNight": 22,
+        "reconstructedNight": 22,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-22T02:12:46.338Z",
+        "continuousNight": 22,
+        "reconstructedNight": 22,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-22T02:12:46.339Z",
+        "continuousNight": 23,
+        "reconstructedNight": 23,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-23T02:13:17.169Z",
+        "continuousNight": 23,
+        "reconstructedNight": 23,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-23T02:13:17.170Z",
+        "continuousNight": 24,
+        "reconstructedNight": 24,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-24T02:13:49.188Z",
+        "continuousNight": 24,
+        "reconstructedNight": 24,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-24T02:13:49.189Z",
+        "continuousNight": 25,
+        "reconstructedNight": 25,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-25T02:14:22.361Z",
+        "continuousNight": 25,
+        "reconstructedNight": 25,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-25T02:14:22.362Z",
+        "continuousNight": 26,
+        "reconstructedNight": 26,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-26T02:14:56.651Z",
+        "continuousNight": 26,
+        "reconstructedNight": 26,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-26T02:14:56.652Z",
+        "continuousNight": 27,
+        "reconstructedNight": 27,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-27T02:15:32.023Z",
+        "continuousNight": 27,
+        "reconstructedNight": 27,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-27T02:15:32.024Z",
+        "continuousNight": 28,
+        "reconstructedNight": 28,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-28T02:16:08.441Z",
+        "continuousNight": 28,
+        "reconstructedNight": 28,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-28T02:16:08.442Z",
+        "continuousNight": 29,
+        "reconstructedNight": 29,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-29T02:16:45.867Z",
+        "continuousNight": 29,
+        "reconstructedNight": 29,
+        "matches": true
+      },
+      {
+        "instant": "2198-12-13T13:40:40.951Z",
+        "kind": "fullMoon",
+        "continuousNight": 14,
+        "reconstructedNight": 14,
+        "matches": true
+      }
+    ],
+    "matches": true
+  }
+]

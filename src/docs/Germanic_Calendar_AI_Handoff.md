@@ -1,11 +1,20 @@
 # Germanic Calendar Project --- Architecture and AI Handoff
 
+## Proposed -12-degree boundary review
+
+A separate NauticalCalendar candidate recalculates night openings at -12 degrees,
+retaining the 225-degree fallback and nearest-opening event ownership. Production
+context remains on the accepted -18-degree sequence pending acceptance. See
+[Nautical boundary review](Nautical_Boundary_Review.md) for the complete comparison.
+
+
 ## Accepted boundary rules and validation scope
 
 Each solar cycle contributes one boundary: descending solar-center altitude
 -18 degrees, otherwise post-noon southwest solar azimuth 225 degrees (nattmal).
-No sunset prerequisite or midnight fallback applies. Month/year openings choose
-the boundary closest to the Full Moon, with earlier winning an exact tie.
+No sunset prerequisite or midnight fallback applies. Astronomical instants belong
+to the closest opening (earlier on an exact tie). Months follow the accepted
+29/30-night observational policy; full moons fall on Nights 14-16.
 `getGermanicNightStart()` is inclusive; `getNextGermanicNightStart()` is
 strictly later than its input.
 
@@ -27,6 +36,29 @@ independent astronomical validation are outside this agreed update. See
 **Status:** Boundary rules updated September 27, 2026\
 **Original source basis:** `Astronomy(20260915-021628).js`,
 `Calendar(20260915-021618).js`, `GermanicCalendarUI(2).js`
+
+## Production policy accepted November 1, 2026
+
+This section supersedes older month-opening, solstice-angle and festival rules below.
+`Calendar.js` is the production facade over `ObservationalCalendar.js`.
+`CalendarCore.js` contains shared physical-boundary/counting helpers and archived
+legacy algorithms used only by baseline tests. Production year/month APIs override
+those archived algorithms; do not import the core as the application calendar.
+
+Astronomical event ownership uses the closest opening with earlier ties; ordinary
+clock queries use their containing night. Classify the following year only after
+assigning the winter solstice: Ereryule Night 19 or later, or any Afteryule night,
+is intercalary. Earlier assignments, including Blotemonth, are normal. Months
+retain audited full-moon/crescent regulation and reconstruction diagnostics.
+Holytides use the assigned full moon opening of their named month, rather than Night 1.
+
+Generated calibrated context covers Germanic years 1900-2199 at 34.2257,
+-117.189, America/Los_Angeles. Runtime reconstruction checks established month
+endpoints; conflicts produce diagnostics. Names and leap status are withheld when
+that context is unavailable, including other locations. Bounded independent
+reconstruction remains available outside this scope. This does not claim every
+historical lunation has a unique reconstruction. See
+[production integration](Observational_Production_Integration.md).
 
 ## 1. Purpose
 

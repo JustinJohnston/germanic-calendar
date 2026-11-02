@@ -1,6 +1,8 @@
+// Archived pre-integration expectations for the legacy/experimental core only.
+// Production policy is covered by Calendar.production.test.js.
 import { beforeAll, describe, expect, it } from "vitest";
 import { Astronomy } from "../astronomy/Astronomy.js";
-import { Calendar } from "./Calendar.js";
+import { CalendarCore as Calendar } from "./CalendarCore.js";
 
 const LOCATION = {
     latitude: 69.6492,

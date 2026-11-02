@@ -191,22 +191,13 @@ describe('boundary counting without changing month or week policy', () => {
         expect(week.start.method).toBe('nattmal');
     });
 
-    it.each(['2026-06-30', '2026-12-24'])('integrates exact month openings and physical solar events on %s', day => {
-        const probe = noon(day);
-        const year = C.getGermanicYearBoundaries(probe, TROMSO);
-        const months = C.getGermanicYearMonths(probe, TROMSO, year);
-        const month = months.find(m => m.name === (day.includes('06-') ? 'Ererlitha' : 'Ereryule'));
-        const before = C.reckon(new Date(+month.start.date - 1), TROMSO);
-        const at = C.reckon(month.start.date, TROMSO);
-        const after = C.reckon(new Date(+month.start.date + 1), TROMSO);
-        expect(before.germanicMonth.name).not.toBe(month.name);
-        expect(at.germanicMonth.name).toBe(month.name);
-        expect(at.germanicNightNumber).toBe(1);
-        expect(after.germanicNightStart).toEqual(at.germanicNightStart);
-        expect(after.germanicNightNumber).toBe(1);
-        expect(at.sunrise).toBeNull();
-        expect(at.sunset).toBeNull();
-        expect(at.leapYear).toBe(false);
-        expect(at.germanicYearMonths).toHaveLength(12);
-    });
+    it.each(['2026-06-30', '2026-12-24'])('preserves physical solar events without inventing Tromso names on %s', day => {
+        const result = C.reckon(noon(day), TROMSO);
+        expect(result.namingDiagnostic).toBe('ESTABLISHED_YEAR_NAMING_REQUIRED');
+        expect(result.germanicYear).toBeNull();
+        expect(result.leapYear).toBeNull();
+        expect(result.sunrise).toBeNull();
+        expect(result.sunset).toBeNull();
+        expect(result.germanicNightStart.valid).toBe(true);
+    }, 30000);
 });

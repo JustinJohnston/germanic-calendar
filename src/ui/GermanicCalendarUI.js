@@ -3,12 +3,31 @@ import { Calendar } from "../calendar/Calendar.js";
 
 class GermanicCalendarUI {
 
-    static getDisplay(date, location) {
-        const result = Calendar.reckon(date, location);
+    static getDisplay(date, location, calendar = Calendar) {
+        const result = calendar.reckon(date, location);
         const formatDate = (value) => new Intl.DateTimeFormat("en-US", {
             timeZone: location.timeZone, dateStyle: "medium", timeStyle: "short",
         }).format(value);
         const formatEvent = (event) => event ? formatDate(event.date) : "No event on this local date";
+
+        if (result.namingDiagnostic || !result.valid) {
+            return {
+                date: formatDate(result.date),
+                weekday: result.germanicWeekday.name,
+                night: result.germanicNightNumber
+                    ? `Night ${result.germanicNightNumber} (month name undetermined)`
+                    : 'Night reconstruction unresolved',
+                year: 'Named year undetermined',
+                yearType: 'Year type undetermined',
+                week: 'Named calendar context unavailable',
+                moon: 'Moon name undetermined',
+                illumination: `${Math.round(result.moon.illumination * 100)}% illuminated`,
+                nightStart: `${result.germanicNightStart.name} · ${formatEvent(result.germanicNightStart)}`,
+                sunrise: formatEvent(result.sunrise),
+                sunset: formatEvent(result.sunset),
+                diagnostic: result.namingDiagnostic ?? result.reason,
+            };
+        }
 
         return {
             date: formatDate(result.date),
@@ -27,6 +46,7 @@ class GermanicCalendarUI {
 
     static formatWeekPhase(weekPhase) {
 
+        if (!weekPhase) return 'Earlier week context unavailable';
         const reckoningAnchor = weekPhase.reckoningAnchor;
 
         if (weekPhase.phase === "forward") {

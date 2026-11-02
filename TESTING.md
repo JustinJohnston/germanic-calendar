@@ -20,6 +20,14 @@ events, including nulls during polar absence.
 
 ## Coverage
 
+- `Calendar.lunar-month.test.js`: opt-in 29/30-night engine, approved 1601
+  Afteryule/Night-15 seed, full-moon correction, A/2%/waxing override,
+  exact best-time assignment, forward continuity, backward ambiguity and
+  production isolation. See [the experiment report](src/docs/Experimental_Lunar_Months.md).
+  `node scripts/experimental-lunar-months.mjs` reproduces the multi-century
+  default-location sample and matched location comparisons; it does not call
+  the experimental engine from production `reckon()`.
+
 - `Astronomy.yallop.test.js`: width units, q and exact A–F thresholds,
   wrapping/parallax, physical and pathological cases, eight published Yallop
   cases spanning every category. These tests remain unchanged by the new
@@ -65,3 +73,21 @@ annual intervals, transition dates, output changes and implementation limits.
 Supported boundary epochs are 1600–2200. True geographic poles and extreme
 civil-date skips/repeats are not established all-location support. Southern
 Hemisphere seasonal calendar interpretation remains outside this change.
+
+## Observational production integration (November 2026)
+
+Production coverage is now in `Calendar.production.test.js`: accepted 2033/2034
+classification, historical/current UI queries, calibrated year/month transitions,
+and unavailable naming-context diagnostics. The earlier fixed full-moon openings
+and containment-based experimental fixtures remain as `*.legacy.test.js` against
+`CalendarCore`; they do not define current production behavior.
+
+Run `scripts/reconcile-production-calendar.mjs` after the observational audit to
+compare all 300 calibrated years, every night opening and closing minus 1ms,
+summer assignments and Yule/Midsummer against accepted audit output. See
+`src/docs/Observational_Production_Integration.md` for reproduction and scope.
+
+The proposed -12-degree policy is covered by `NauticalCalendar.test.js`. Its
+artifacts and production facade are separate from the accepted -18-degree
+context until review: see `src/docs/Nautical_Boundary_Review.md` for reproduction,
+all changed assignments/openings, and the promotion boundary.

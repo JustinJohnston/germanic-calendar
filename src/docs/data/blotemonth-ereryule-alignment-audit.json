@@ -1,0 +1,3472 @@
+{
+  "location": {
+    "latitude": 34.2257,
+    "longitude": -117.189,
+    "timeZone": "America/Los_Angeles"
+  },
+  "calibration": {
+    "followingYear": 2034,
+    "independentlyVerifiedClassification": "NORMAL",
+    "source": "USER INDEPENDENTLY VERIFIED CALENDAR CASE",
+    "suppliedConjunction": "December21,2033 approximately10:48AM; timezone unspecified",
+    "blotemonthK": 419,
+    "ereryuleK": 420,
+    "ereryuleOpening": "2033-12-22T02:13:04.973Z",
+    "basis": "user identifies solstice/end-month as Blotemonth and the following renewal as Ereryule; names are a supplied local alignment, not inferred from phase or anchors"
+  },
+  "solsticeEvent": {
+    "instant": "2033-12-21T13:45:32.404Z",
+    "k": 419,
+    "rawExperimentalNight": 30,
+    "containingBoundary": "2033-12-21T02:12:35.123Z"
+  },
+  "conjunctionEvent": {
+    "instant": "2033-12-21T18:46:31.760Z",
+    "k": 419,
+    "rawExperimentalNight": 30,
+    "containingBoundary": "2033-12-21T02:12:35.123Z"
+  },
+  "solsticeToConjunctionMs": 18059356,
+  "solsticeToEreryuleOpeningMs": 44852569,
+  "localEngineConjunction": "Wednesday, December 21, 2033 at 10:46:31 AM PST",
+  "cases": [
+    {
+      "followingYear": 1612,
+      "classification": "INTERCALARY",
+      "classificationEvidence": "USER-SUPPLIED INDEPENDENT EXPECTATION",
+      "instant": "1611-12-22T03:05:45.029Z",
+      "k": -4800,
+      "rawExperimentalNight": 18,
+      "containingBoundary": "1611-12-22T02:13:35.170Z",
+      "namedMonth": "UNRESOLVED",
+      "namedNight": null,
+      "ereryuleRelativeNightCoordinate": null,
+      "namingEvidence": "Earlier Ereryule wording inherited production Afteryule/full-moon adjacency; no independent local identity supplied."
+    },
+    {
+      "followingYear": 1756,
+      "classification": "INTERCALARY",
+      "classificationEvidence": "USER-SUPPLIED INDEPENDENT EXPECTATION",
+      "instant": "1755-12-22T02:05:39.240Z",
+      "k": -3019,
+      "rawExperimentalNight": 18,
+      "containingBoundary": "1755-12-21T02:12:50.849Z",
+      "namedMonth": "UNRESOLVED",
+      "namedNight": null,
+      "ereryuleRelativeNightCoordinate": null,
+      "namingEvidence": "Earlier Ereryule wording inherited production Afteryule/full-moon adjacency; no independent local identity supplied."
+    },
+    {
+      "followingYear": 1966,
+      "classification": "INTERCALARY",
+      "classificationEvidence": "USER-SUPPLIED INDEPENDENT EXPECTATION",
+      "instant": "1965-12-22T01:40:39.439Z",
+      "k": -422,
+      "rawExperimentalNight": 28,
+      "containingBoundary": "1965-12-21T02:12:27.426Z",
+      "namedMonth": "UNRESOLVED",
+      "namedNight": null,
+      "ereryuleRelativeNightCoordinate": null,
+      "namingEvidence": "Earlier Ereryule wording inherited production Afteryule/full-moon adjacency; no independent local identity supplied."
+    },
+    {
+      "followingYear": 2003,
+      "classification": "INTERCALARY",
+      "classificationEvidence": "USER-SUPPLIED INDEPENDENT EXPECTATION",
+      "instant": "2002-12-22T01:14:46.020Z",
+      "k": 36,
+      "rawExperimentalNight": 17,
+      "containingBoundary": "2002-12-21T02:12:23.986Z",
+      "namedMonth": "UNRESOLVED",
+      "namedNight": null,
+      "ereryuleRelativeNightCoordinate": null,
+      "namingEvidence": "Earlier Ereryule wording inherited production Afteryule/full-moon adjacency; no independent local identity supplied."
+    },
+    {
+      "followingYear": 2015,
+      "classification": "INTERCALARY",
+      "classificationEvidence": "USER-SUPPLIED INDEPENDENT EXPECTATION",
+      "instant": "2014-12-21T23:03:05.916Z",
+      "k": 184,
+      "rawExperimentalNight": 30,
+      "containingBoundary": "2014-12-21T02:12:25.943Z",
+      "namedMonth": "UNRESOLVED",
+      "namedNight": null,
+      "ereryuleRelativeNightCoordinate": null,
+      "namingEvidence": "Earlier Ereryule wording inherited production Afteryule/full-moon adjacency; no independent local identity supplied."
+    },
+    {
+      "followingYear": 2033,
+      "classification": "INTERCALARY",
+      "classificationEvidence": "PRIOR PROJECT EXPECTATION (not external historical validation)",
+      "instant": "2032-12-21T07:56:02.560Z",
+      "k": 407,
+      "rawExperimentalNight": 19,
+      "containingBoundary": "2032-12-21T02:12:42.386Z",
+      "namedMonth": "UNRESOLVED",
+      "namedNight": null,
+      "ereryuleRelativeNightCoordinate": null,
+      "namingEvidence": "Earlier Ereryule wording inherited production Afteryule/full-moon adjacency; no independent local identity supplied."
+    },
+    {
+      "followingYear": 2034,
+      "classification": "NORMAL",
+      "classificationEvidence": "USER INDEPENDENTLY VERIFIED",
+      "instant": "2033-12-21T13:45:32.404Z",
+      "k": 419,
+      "rawExperimentalNight": 30,
+      "containingBoundary": "2033-12-21T02:12:35.123Z",
+      "namedMonth": "Blotemonth",
+      "namedNight": 30,
+      "ereryuleRelativeNightCoordinate": -1,
+      "namingEvidence": "USER INDEPENDENTLY VERIFIED CALENDAR CASE"
+    }
+  ],
+  "surroundingMonths": [
+    {
+      "k": 418,
+      "start": "2033-10-24T02:28:22.698Z",
+      "end": "2033-11-22T02:08:57.424Z",
+      "length": 29,
+      "identifyingFullMoon": "2033-11-06T20:32:01.445Z",
+      "fullMoonNight": 14,
+      "conjunctionStartingIdentifyingLunation": "2033-10-23T07:28:26.255Z",
+      "conjunctionEndingIdentifyingLunation": "2033-11-22T01:39:10.114Z",
+      "decision": {
+        "normalLength": 29,
+        "finalLength": 29,
+        "reason": "FULL_MOON_EARLY",
+        "regulationReason": "FULL_MOON_EARLY"
+      },
+      "nights": [
+        {
+          "night": 1,
+          "opening": "2033-10-24T02:28:22.698Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 2,
+          "opening": "2033-10-25T02:27:21.727Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 3,
+          "opening": "2033-10-26T02:26:22.062Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 4,
+          "opening": "2033-10-27T02:25:23.726Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 5,
+          "opening": "2033-10-28T02:24:26.741Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 6,
+          "opening": "2033-10-29T02:23:31.131Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 7,
+          "opening": "2033-10-30T02:22:36.917Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 8,
+          "opening": "2033-10-31T02:21:44.120Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 9,
+          "opening": "2033-11-01T02:20:52.761Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 10,
+          "opening": "2033-11-02T02:20:02.861Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 11,
+          "opening": "2033-11-03T02:19:14.439Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 12,
+          "opening": "2033-11-04T02:18:27.517Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 13,
+          "opening": "2033-11-05T02:17:42.111Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 14,
+          "opening": "2033-11-06T02:16:58.242Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 15,
+          "opening": "2033-11-07T02:16:15.926Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 16,
+          "opening": "2033-11-08T02:15:35.181Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 17,
+          "opening": "2033-11-09T02:14:56.023Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 18,
+          "opening": "2033-11-10T02:14:18.468Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 19,
+          "opening": "2033-11-11T02:13:42.531Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 20,
+          "opening": "2033-11-12T02:13:08.226Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 21,
+          "opening": "2033-11-13T02:12:35.566Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 22,
+          "opening": "2033-11-14T02:12:04.565Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 23,
+          "opening": "2033-11-15T02:11:35.233Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 24,
+          "opening": "2033-11-16T02:11:07.581Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 25,
+          "opening": "2033-11-17T02:10:41.619Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 26,
+          "opening": "2033-11-18T02:10:17.356Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 27,
+          "opening": "2033-11-19T02:09:54.798Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 28,
+          "opening": "2033-11-20T02:09:33.954Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 29,
+          "opening": "2033-11-21T02:09:14.828Z",
+          "method": "astronomical_darkness"
+        }
+      ]
+    },
+    {
+      "k": 419,
+      "start": "2033-11-22T02:08:57.424Z",
+      "end": "2033-12-22T02:13:04.973Z",
+      "length": 30,
+      "identifyingFullMoon": "2033-12-06T07:22:00.790Z",
+      "fullMoonNight": 15,
+      "conjunctionStartingIdentifyingLunation": "2033-11-22T01:39:10.114Z",
+      "conjunctionEndingIdentifyingLunation": "2033-12-21T18:46:31.760Z",
+      "decision": {
+        "normalLength": 30,
+        "finalLength": 30,
+        "reason": "FULL_MOON_LATE",
+        "regulationReason": "FULL_MOON_LATE"
+      },
+      "nights": [
+        {
+          "night": 1,
+          "opening": "2033-11-22T02:08:57.424Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 2,
+          "opening": "2033-11-23T02:08:41.746Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 3,
+          "opening": "2033-11-24T02:08:27.795Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 4,
+          "opening": "2033-11-25T02:08:15.573Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 5,
+          "opening": "2033-11-26T02:08:05.078Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 6,
+          "opening": "2033-11-27T02:07:56.310Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 7,
+          "opening": "2033-11-28T02:07:49.263Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 8,
+          "opening": "2033-11-29T02:07:43.935Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 9,
+          "opening": "2033-11-30T02:07:40.320Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 10,
+          "opening": "2033-12-01T02:07:38.410Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 11,
+          "opening": "2033-12-02T02:07:38.196Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 12,
+          "opening": "2033-12-03T02:07:39.668Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 13,
+          "opening": "2033-12-04T02:07:42.816Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 14,
+          "opening": "2033-12-05T02:07:47.627Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 15,
+          "opening": "2033-12-06T02:07:54.086Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 16,
+          "opening": "2033-12-07T02:08:02.178Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 17,
+          "opening": "2033-12-08T02:08:11.887Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 18,
+          "opening": "2033-12-09T02:08:23.193Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 19,
+          "opening": "2033-12-10T02:08:36.078Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 20,
+          "opening": "2033-12-11T02:08:50.520Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 21,
+          "opening": "2033-12-12T02:09:06.497Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 22,
+          "opening": "2033-12-13T02:09:23.987Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 23,
+          "opening": "2033-12-14T02:09:42.963Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 24,
+          "opening": "2033-12-15T02:10:03.401Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 25,
+          "opening": "2033-12-16T02:10:25.273Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 26,
+          "opening": "2033-12-17T02:10:48.551Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 27,
+          "opening": "2033-12-18T02:11:13.206Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 28,
+          "opening": "2033-12-19T02:11:39.207Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 29,
+          "opening": "2033-12-20T02:12:06.524Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 30,
+          "opening": "2033-12-21T02:12:35.123Z",
+          "method": "astronomical_darkness"
+        }
+      ]
+    },
+    {
+      "k": 420,
+      "start": "2033-12-22T02:13:04.973Z",
+      "end": "2034-01-20T02:33:51.896Z",
+      "length": 29,
+      "identifyingFullMoon": "2034-01-04T19:47:04.816Z",
+      "fullMoonNight": 14,
+      "conjunctionStartingIdentifyingLunation": "2033-12-21T18:46:31.760Z",
+      "conjunctionEndingIdentifyingLunation": "2034-01-20T10:01:34.490Z",
+      "decision": {
+        "normalLength": 29,
+        "finalLength": 29,
+        "reason": "FULL_MOON_EARLY",
+        "regulationReason": "FULL_MOON_EARLY"
+      },
+      "nights": [
+        {
+          "night": 1,
+          "opening": "2033-12-22T02:13:04.973Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 2,
+          "opening": "2033-12-23T02:13:36.038Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 3,
+          "opening": "2033-12-24T02:14:08.286Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 4,
+          "opening": "2033-12-25T02:14:41.680Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 5,
+          "opening": "2033-12-26T02:15:16.184Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 6,
+          "opening": "2033-12-27T02:15:51.764Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 7,
+          "opening": "2033-12-28T02:16:28.381Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 8,
+          "opening": "2033-12-29T02:17:05.998Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 9,
+          "opening": "2033-12-30T02:17:44.579Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 10,
+          "opening": "2033-12-31T02:18:24.085Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 11,
+          "opening": "2034-01-01T02:19:04.480Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 12,
+          "opening": "2034-01-02T02:19:45.725Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 13,
+          "opening": "2034-01-03T02:20:27.781Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 14,
+          "opening": "2034-01-04T02:21:10.613Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 15,
+          "opening": "2034-01-05T02:21:54.181Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 16,
+          "opening": "2034-01-06T02:22:38.450Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 17,
+          "opening": "2034-01-07T02:23:23.381Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 18,
+          "opening": "2034-01-08T02:24:08.938Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 19,
+          "opening": "2034-01-09T02:24:55.085Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 20,
+          "opening": "2034-01-10T02:25:41.786Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 21,
+          "opening": "2034-01-11T02:26:29.006Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 22,
+          "opening": "2034-01-12T02:27:16.711Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 23,
+          "opening": "2034-01-13T02:28:04.866Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 24,
+          "opening": "2034-01-14T02:28:53.439Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 25,
+          "opening": "2034-01-15T02:29:42.397Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 26,
+          "opening": "2034-01-16T02:30:31.709Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 27,
+          "opening": "2034-01-17T02:31:21.344Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 28,
+          "opening": "2034-01-18T02:32:11.272Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 29,
+          "opening": "2034-01-19T02:33:01.466Z",
+          "method": "astronomical_darkness"
+        }
+      ]
+    }
+  ],
+  "timeline": [
+    {
+      "k": 407,
+      "start": "2032-12-03T02:07:40.340Z",
+      "end": "2033-01-01T02:19:14.581Z",
+      "length": 29,
+      "identifyingFullMoon": "2032-12-16T20:48:55.504Z",
+      "fullMoonNight": 14,
+      "conjunctionStartingIdentifyingLunation": "2032-12-02T20:52:50.792Z",
+      "conjunctionEndingIdentifyingLunation": "2033-01-01T10:16:57.525Z",
+      "decision": {
+        "normalLength": 29,
+        "finalLength": 29,
+        "reason": "FULL_MOON_EARLY",
+        "regulationReason": "FULL_MOON_EARLY"
+      },
+      "nights": [
+        {
+          "night": 1,
+          "opening": "2032-12-03T02:07:40.340Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 2,
+          "opening": "2032-12-04T02:07:43.897Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 3,
+          "opening": "2032-12-05T02:07:49.113Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 4,
+          "opening": "2032-12-06T02:07:55.974Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 5,
+          "opening": "2032-12-07T02:08:04.464Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 6,
+          "opening": "2032-12-08T02:08:14.566Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 7,
+          "opening": "2032-12-09T02:08:26.262Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 8,
+          "opening": "2032-12-10T02:08:39.530Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 9,
+          "opening": "2032-12-11T02:08:54.351Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 10,
+          "opening": "2032-12-12T02:09:10.702Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 11,
+          "opening": "2032-12-13T02:09:28.559Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 12,
+          "opening": "2032-12-14T02:09:47.896Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 13,
+          "opening": "2032-12-15T02:10:08.688Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 14,
+          "opening": "2032-12-16T02:10:30.908Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 15,
+          "opening": "2032-12-17T02:10:54.527Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 16,
+          "opening": "2032-12-18T02:11:19.515Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 17,
+          "opening": "2032-12-19T02:11:45.842Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 18,
+          "opening": "2032-12-20T02:12:13.477Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 19,
+          "opening": "2032-12-21T02:12:42.386Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 20,
+          "opening": "2032-12-22T02:13:12.538Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 21,
+          "opening": "2032-12-23T02:13:43.897Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 22,
+          "opening": "2032-12-24T02:14:16.429Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 23,
+          "opening": "2032-12-25T02:14:50.100Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 24,
+          "opening": "2032-12-26T02:15:24.872Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 25,
+          "opening": "2032-12-27T02:16:00.709Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 26,
+          "opening": "2032-12-28T02:16:37.576Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 27,
+          "opening": "2032-12-29T02:17:15.433Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 28,
+          "opening": "2032-12-30T02:17:54.245Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 29,
+          "opening": "2032-12-31T02:18:33.974Z",
+          "method": "astronomical_darkness"
+        }
+      ]
+    },
+    {
+      "k": 408,
+      "start": "2033-01-01T02:19:14.581Z",
+      "end": "2033-01-31T02:43:28.127Z",
+      "length": 30,
+      "identifyingFullMoon": "2033-01-15T13:07:00.646Z",
+      "fullMoonNight": 15,
+      "conjunctionStartingIdentifyingLunation": "2033-01-01T10:16:57.525Z",
+      "conjunctionEndingIdentifyingLunation": "2033-01-30T21:59:42.192Z",
+      "decision": {
+        "normalLength": 30,
+        "finalLength": 30,
+        "reason": "FULL_MOON_LATE",
+        "regulationReason": "FULL_MOON_LATE"
+      },
+      "nights": [
+        {
+          "night": 1,
+          "opening": "2033-01-01T02:19:14.581Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 2,
+          "opening": "2033-01-02T02:19:56.029Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 3,
+          "opening": "2033-01-03T02:20:38.280Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 4,
+          "opening": "2033-01-04T02:21:21.296Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 5,
+          "opening": "2033-01-05T02:22:05.040Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 6,
+          "opening": "2033-01-06T02:22:49.475Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 7,
+          "opening": "2033-01-07T02:23:34.563Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 8,
+          "opening": "2033-01-08T02:24:20.269Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 9,
+          "opening": "2033-01-09T02:25:06.556Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 10,
+          "opening": "2033-01-10T02:25:53.388Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 11,
+          "opening": "2033-01-11T02:26:40.730Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 12,
+          "opening": "2033-01-12T02:27:28.549Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 13,
+          "opening": "2033-01-13T02:28:16.810Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 14,
+          "opening": "2033-01-14T02:29:05.481Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 15,
+          "opening": "2033-01-15T02:29:54.529Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 16,
+          "opening": "2033-01-16T02:30:43.923Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 17,
+          "opening": "2033-01-17T02:31:33.634Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 18,
+          "opening": "2033-01-18T02:32:23.630Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 19,
+          "opening": "2033-01-19T02:33:13.884Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 20,
+          "opening": "2033-01-20T02:34:04.369Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 21,
+          "opening": "2033-01-21T02:34:55.058Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 22,
+          "opening": "2033-01-22T02:35:45.925Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 23,
+          "opening": "2033-01-23T02:36:36.947Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 24,
+          "opening": "2033-01-24T02:37:28.099Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 25,
+          "opening": "2033-01-25T02:38:19.361Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 26,
+          "opening": "2033-01-26T02:39:10.710Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 27,
+          "opening": "2033-01-27T02:40:02.128Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 28,
+          "opening": "2033-01-28T02:40:53.596Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 29,
+          "opening": "2033-01-29T02:41:45.096Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 30,
+          "opening": "2033-01-30T02:42:36.611Z",
+          "method": "astronomical_darkness"
+        }
+      ]
+    },
+    {
+      "k": 409,
+      "start": "2033-01-31T02:43:28.127Z",
+      "end": "2033-03-02T03:08:42.130Z",
+      "length": 30,
+      "identifyingFullMoon": "2033-02-14T07:04:01.409Z",
+      "fullMoonNight": 15,
+      "conjunctionStartingIdentifyingLunation": "2033-01-30T21:59:42.192Z",
+      "conjunctionEndingIdentifyingLunation": "2033-03-01T08:23:18.736Z",
+      "decision": {
+        "normalLength": 30,
+        "finalLength": 30,
+        "reason": "FULL_MOON_LATE",
+        "regulationReason": "FULL_MOON_LATE"
+      },
+      "nights": [
+        {
+          "night": 1,
+          "opening": "2033-01-31T02:43:28.127Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 2,
+          "opening": "2033-02-01T02:44:19.629Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 3,
+          "opening": "2033-02-02T02:45:11.105Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 4,
+          "opening": "2033-02-03T02:46:02.543Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 5,
+          "opening": "2033-02-04T02:46:53.933Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 6,
+          "opening": "2033-02-05T02:47:45.264Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 7,
+          "opening": "2033-02-06T02:48:36.528Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 8,
+          "opening": "2033-02-07T02:49:27.718Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 9,
+          "opening": "2033-02-08T02:50:18.828Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 10,
+          "opening": "2033-02-09T02:51:09.852Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 11,
+          "opening": "2033-02-10T02:52:00.787Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 12,
+          "opening": "2033-02-11T02:52:51.629Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 13,
+          "opening": "2033-02-12T02:53:42.376Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 14,
+          "opening": "2033-02-13T02:54:33.026Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 15,
+          "opening": "2033-02-14T02:55:23.579Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 16,
+          "opening": "2033-02-15T02:56:14.037Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 17,
+          "opening": "2033-02-16T02:57:04.399Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 18,
+          "opening": "2033-02-17T02:57:54.669Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 19,
+          "opening": "2033-02-18T02:58:44.849Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 20,
+          "opening": "2033-02-19T02:59:34.944Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 21,
+          "opening": "2033-02-20T03:00:24.957Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 22,
+          "opening": "2033-02-21T03:01:14.895Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 23,
+          "opening": "2033-02-22T03:02:04.763Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 24,
+          "opening": "2033-02-23T03:02:54.569Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 25,
+          "opening": "2033-02-24T03:03:44.318Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 26,
+          "opening": "2033-02-25T03:04:34.020Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 27,
+          "opening": "2033-02-26T03:05:23.683Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 28,
+          "opening": "2033-02-27T03:06:13.315Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 29,
+          "opening": "2033-02-28T03:07:02.927Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 30,
+          "opening": "2033-03-01T03:07:52.529Z",
+          "method": "astronomical_darkness"
+        }
+      ]
+    },
+    {
+      "k": 410,
+      "start": "2033-03-02T03:08:42.130Z",
+      "end": "2033-03-31T03:33:36.146Z",
+      "length": 29,
+      "identifyingFullMoon": "2033-03-16T01:37:14.033Z",
+      "fullMoonNight": 14,
+      "conjunctionStartingIdentifyingLunation": "2033-03-01T08:23:18.736Z",
+      "conjunctionEndingIdentifyingLunation": "2033-03-30T17:51:29.416Z",
+      "decision": {
+        "normalLength": 29,
+        "finalLength": 29,
+        "reason": "FULL_MOON_EARLY",
+        "regulationReason": "FULL_MOON_EARLY"
+      },
+      "nights": [
+        {
+          "night": 1,
+          "opening": "2033-03-02T03:08:42.130Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 2,
+          "opening": "2033-03-03T03:09:31.741Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 3,
+          "opening": "2033-03-04T03:10:21.375Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 4,
+          "opening": "2033-03-05T03:11:11.042Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 5,
+          "opening": "2033-03-06T03:12:00.755Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 6,
+          "opening": "2033-03-07T03:12:50.526Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 7,
+          "opening": "2033-03-08T03:13:40.367Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 8,
+          "opening": "2033-03-09T03:14:30.290Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 9,
+          "opening": "2033-03-10T03:15:20.310Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 10,
+          "opening": "2033-03-11T03:16:10.439Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 11,
+          "opening": "2033-03-12T03:17:00.689Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 12,
+          "opening": "2033-03-13T03:17:51.075Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 13,
+          "opening": "2033-03-14T03:18:41.610Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 14,
+          "opening": "2033-03-15T03:19:32.307Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 15,
+          "opening": "2033-03-16T03:20:23.180Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 16,
+          "opening": "2033-03-17T03:21:14.242Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 17,
+          "opening": "2033-03-18T03:22:05.506Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 18,
+          "opening": "2033-03-19T03:22:56.986Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 19,
+          "opening": "2033-03-20T03:23:48.695Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 20,
+          "opening": "2033-03-21T03:24:40.646Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 21,
+          "opening": "2033-03-22T03:25:32.851Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 22,
+          "opening": "2033-03-23T03:26:25.324Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 23,
+          "opening": "2033-03-24T03:27:18.076Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 24,
+          "opening": "2033-03-25T03:28:11.120Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 25,
+          "opening": "2033-03-26T03:29:04.468Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 26,
+          "opening": "2033-03-27T03:29:58.131Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 27,
+          "opening": "2033-03-28T03:30:52.119Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 28,
+          "opening": "2033-03-29T03:31:46.445Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 29,
+          "opening": "2033-03-30T03:32:41.117Z",
+          "method": "astronomical_darkness"
+        }
+      ]
+    },
+    {
+      "k": 411,
+      "start": "2033-03-31T03:33:36.146Z",
+      "end": "2033-04-30T04:04:10.576Z",
+      "length": 30,
+      "identifyingFullMoon": "2033-04-14T19:17:18.277Z",
+      "fullMoonNight": 15,
+      "conjunctionStartingIdentifyingLunation": "2033-03-30T17:51:29.416Z",
+      "conjunctionEndingIdentifyingLunation": "2033-04-29T02:46:03.685Z",
+      "decision": {
+        "normalLength": 30,
+        "finalLength": 30,
+        "reason": "FULL_MOON_LATE",
+        "regulationReason": "FULL_MOON_LATE"
+      },
+      "nights": [
+        {
+          "night": 1,
+          "opening": "2033-03-31T03:33:36.146Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 2,
+          "opening": "2033-04-01T03:34:31.540Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 3,
+          "opening": "2033-04-02T03:35:27.309Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 4,
+          "opening": "2033-04-03T03:36:23.460Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 5,
+          "opening": "2033-04-04T03:37:20.001Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 6,
+          "opening": "2033-04-05T03:38:16.939Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 7,
+          "opening": "2033-04-06T03:39:14.279Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 8,
+          "opening": "2033-04-07T03:40:12.026Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 9,
+          "opening": "2033-04-08T03:41:10.187Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 10,
+          "opening": "2033-04-09T03:42:08.763Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 11,
+          "opening": "2033-04-10T03:43:07.758Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 12,
+          "opening": "2033-04-11T03:44:07.173Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 13,
+          "opening": "2033-04-12T03:45:07.011Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 14,
+          "opening": "2033-04-13T03:46:07.270Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 15,
+          "opening": "2033-04-14T03:47:07.949Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 16,
+          "opening": "2033-04-15T03:48:09.048Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 17,
+          "opening": "2033-04-16T03:49:10.561Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 18,
+          "opening": "2033-04-17T03:50:12.485Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 19,
+          "opening": "2033-04-18T03:51:14.815Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 20,
+          "opening": "2033-04-19T03:52:17.544Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 21,
+          "opening": "2033-04-20T03:53:20.663Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 22,
+          "opening": "2033-04-21T03:54:24.163Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 23,
+          "opening": "2033-04-22T03:55:28.034Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 24,
+          "opening": "2033-04-23T03:56:32.263Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 25,
+          "opening": "2033-04-24T03:57:36.837Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 26,
+          "opening": "2033-04-25T03:58:41.741Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 27,
+          "opening": "2033-04-26T03:59:46.958Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 28,
+          "opening": "2033-04-27T04:00:52.471Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 29,
+          "opening": "2033-04-28T04:01:58.259Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 30,
+          "opening": "2033-04-29T04:03:04.302Z",
+          "method": "astronomical_darkness"
+        }
+      ]
+    },
+    {
+      "k": 412,
+      "start": "2033-04-30T04:04:10.576Z",
+      "end": "2033-05-29T04:35:09.949Z",
+      "length": 29,
+      "identifyingFullMoon": "2033-05-14T10:42:41.768Z",
+      "fullMoonNight": 15,
+      "conjunctionStartingIdentifyingLunation": "2033-04-29T02:46:03.685Z",
+      "conjunctionEndingIdentifyingLunation": "2033-05-28T11:36:21.868Z",
+      "decision": {
+        "normalLength": 30,
+        "finalLength": 29,
+        "reason": "CRESCENT_OVERRIDE",
+        "regulationReason": "FULL_MOON_LATE"
+      },
+      "nights": [
+        {
+          "night": 1,
+          "opening": "2033-04-30T04:04:10.576Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 2,
+          "opening": "2033-05-01T04:05:17.058Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 3,
+          "opening": "2033-05-02T04:06:23.721Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 4,
+          "opening": "2033-05-03T04:07:30.538Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 5,
+          "opening": "2033-05-04T04:08:37.477Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 6,
+          "opening": "2033-05-05T04:09:44.510Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 7,
+          "opening": "2033-05-06T04:10:51.601Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 8,
+          "opening": "2033-05-07T04:11:58.717Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 9,
+          "opening": "2033-05-08T04:13:05.821Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 10,
+          "opening": "2033-05-09T04:14:12.874Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 11,
+          "opening": "2033-05-10T04:15:19.837Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 12,
+          "opening": "2033-05-11T04:16:26.668Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 13,
+          "opening": "2033-05-12T04:17:33.323Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 14,
+          "opening": "2033-05-13T04:18:39.757Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 15,
+          "opening": "2033-05-14T04:19:45.923Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 16,
+          "opening": "2033-05-15T04:20:51.773Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 17,
+          "opening": "2033-05-16T04:21:57.257Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 18,
+          "opening": "2033-05-17T04:23:02.322Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 19,
+          "opening": "2033-05-18T04:24:06.917Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 20,
+          "opening": "2033-05-19T04:25:10.986Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 21,
+          "opening": "2033-05-20T04:26:14.473Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 22,
+          "opening": "2033-05-21T04:27:17.323Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 23,
+          "opening": "2033-05-22T04:28:19.475Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 24,
+          "opening": "2033-05-23T04:29:20.872Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 25,
+          "opening": "2033-05-24T04:30:21.452Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 26,
+          "opening": "2033-05-25T04:31:21.156Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 27,
+          "opening": "2033-05-26T04:32:19.919Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 28,
+          "opening": "2033-05-27T04:33:17.682Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 29,
+          "opening": "2033-05-28T04:34:14.380Z",
+          "method": "astronomical_darkness"
+        }
+      ]
+    },
+    {
+      "k": 413,
+      "start": "2033-05-29T04:35:09.949Z",
+      "end": "2033-06-28T04:49:30.435Z",
+      "length": 30,
+      "identifyingFullMoon": "2033-06-12T23:19:09.190Z",
+      "fullMoonNight": 15,
+      "conjunctionStartingIdentifyingLunation": "2033-05-28T11:36:21.868Z",
+      "conjunctionEndingIdentifyingLunation": "2033-06-26T21:06:54.070Z",
+      "decision": {
+        "normalLength": 30,
+        "finalLength": 30,
+        "reason": "FULL_MOON_LATE",
+        "regulationReason": "FULL_MOON_LATE"
+      },
+      "nights": [
+        {
+          "night": 1,
+          "opening": "2033-05-29T04:35:09.949Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 2,
+          "opening": "2033-05-30T04:36:04.328Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 3,
+          "opening": "2033-05-31T04:36:57.452Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 4,
+          "opening": "2033-06-01T04:37:49.258Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 5,
+          "opening": "2033-06-02T04:38:39.683Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 6,
+          "opening": "2033-06-03T04:39:28.665Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 7,
+          "opening": "2033-06-04T04:40:16.141Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 8,
+          "opening": "2033-06-05T04:41:02.051Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 9,
+          "opening": "2033-06-06T04:41:46.333Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 10,
+          "opening": "2033-06-07T04:42:28.931Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 11,
+          "opening": "2033-06-08T04:43:09.785Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 12,
+          "opening": "2033-06-09T04:43:48.839Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 13,
+          "opening": "2033-06-10T04:44:26.040Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 14,
+          "opening": "2033-06-11T04:45:01.335Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 15,
+          "opening": "2033-06-12T04:45:34.673Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 16,
+          "opening": "2033-06-13T04:46:06.005Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 17,
+          "opening": "2033-06-14T04:46:35.286Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 18,
+          "opening": "2033-06-15T04:47:02.472Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 19,
+          "opening": "2033-06-16T04:47:27.522Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 20,
+          "opening": "2033-06-17T04:47:50.397Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 21,
+          "opening": "2033-06-18T04:48:11.061Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 22,
+          "opening": "2033-06-19T04:48:29.483Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 23,
+          "opening": "2033-06-20T04:48:45.631Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 24,
+          "opening": "2033-06-21T04:48:59.480Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 25,
+          "opening": "2033-06-22T04:49:11.005Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 26,
+          "opening": "2033-06-23T04:49:20.187Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 27,
+          "opening": "2033-06-24T04:49:27.007Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 28,
+          "opening": "2033-06-25T04:49:31.451Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 29,
+          "opening": "2033-06-26T04:49:33.508Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 30,
+          "opening": "2033-06-27T04:49:33.171Z",
+          "method": "astronomical_darkness"
+        }
+      ]
+    },
+    {
+      "k": 414,
+      "start": "2033-06-28T04:49:30.435Z",
+      "end": "2033-07-27T04:31:59.388Z",
+      "length": 29,
+      "identifyingFullMoon": "2033-07-12T09:28:30.480Z",
+      "fullMoonNight": 15,
+      "conjunctionStartingIdentifyingLunation": "2033-06-26T21:06:54.070Z",
+      "conjunctionEndingIdentifyingLunation": "2033-07-26T08:12:28.301Z",
+      "decision": {
+        "normalLength": 30,
+        "finalLength": 29,
+        "reason": "CRESCENT_OVERRIDE",
+        "regulationReason": "FULL_MOON_LATE"
+      },
+      "nights": [
+        {
+          "night": 1,
+          "opening": "2033-06-28T04:49:30.435Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 2,
+          "opening": "2033-06-29T04:49:25.297Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 3,
+          "opening": "2033-06-30T04:49:17.760Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 4,
+          "opening": "2033-07-01T04:49:07.827Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 5,
+          "opening": "2033-07-02T04:48:55.506Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 6,
+          "opening": "2033-07-03T04:48:40.806Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 7,
+          "opening": "2033-07-04T04:48:23.741Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 8,
+          "opening": "2033-07-05T04:48:04.326Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 9,
+          "opening": "2033-07-06T04:47:42.579Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 10,
+          "opening": "2033-07-07T04:47:18.520Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 11,
+          "opening": "2033-07-08T04:46:52.172Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 12,
+          "opening": "2033-07-09T04:46:23.559Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 13,
+          "opening": "2033-07-10T04:45:52.709Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 14,
+          "opening": "2033-07-11T04:45:19.650Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 15,
+          "opening": "2033-07-12T04:44:44.414Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 16,
+          "opening": "2033-07-13T04:44:07.031Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 17,
+          "opening": "2033-07-14T04:43:27.536Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 18,
+          "opening": "2033-07-15T04:42:45.965Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 19,
+          "opening": "2033-07-16T04:42:02.353Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 20,
+          "opening": "2033-07-17T04:41:16.739Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 21,
+          "opening": "2033-07-18T04:40:29.161Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 22,
+          "opening": "2033-07-19T04:39:39.660Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 23,
+          "opening": "2033-07-20T04:38:48.275Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 24,
+          "opening": "2033-07-21T04:37:55.048Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 25,
+          "opening": "2033-07-22T04:37:00.021Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 26,
+          "opening": "2033-07-23T04:36:03.237Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 27,
+          "opening": "2033-07-24T04:35:04.738Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 28,
+          "opening": "2033-07-25T04:34:04.568Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 29,
+          "opening": "2033-07-26T04:33:02.770Z",
+          "method": "astronomical_darkness"
+        }
+      ]
+    },
+    {
+      "k": 415,
+      "start": "2033-07-27T04:31:59.388Z",
+      "end": "2033-08-26T03:51:32.873Z",
+      "length": 30,
+      "identifyingFullMoon": "2033-08-10T18:07:34.365Z",
+      "fullMoonNight": 15,
+      "conjunctionStartingIdentifyingLunation": "2033-07-26T08:12:28.301Z",
+      "conjunctionEndingIdentifyingLunation": "2033-08-24T21:39:40.702Z",
+      "decision": {
+        "normalLength": 30,
+        "finalLength": 30,
+        "reason": "FULL_MOON_LATE",
+        "regulationReason": "FULL_MOON_LATE"
+      },
+      "nights": [
+        {
+          "night": 1,
+          "opening": "2033-07-27T04:31:59.388Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 2,
+          "opening": "2033-07-28T04:30:54.467Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 3,
+          "opening": "2033-07-29T04:29:48.049Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 4,
+          "opening": "2033-07-30T04:28:40.180Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 5,
+          "opening": "2033-07-31T04:27:30.902Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 6,
+          "opening": "2033-08-01T04:26:20.261Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 7,
+          "opening": "2033-08-02T04:25:08.298Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 8,
+          "opening": "2033-08-03T04:23:55.059Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 9,
+          "opening": "2033-08-04T04:22:40.585Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 10,
+          "opening": "2033-08-05T04:21:24.921Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 11,
+          "opening": "2033-08-06T04:20:08.108Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 12,
+          "opening": "2033-08-07T04:18:50.189Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 13,
+          "opening": "2033-08-08T04:17:31.206Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 14,
+          "opening": "2033-08-09T04:16:11.200Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 15,
+          "opening": "2033-08-10T04:14:50.213Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 16,
+          "opening": "2033-08-11T04:13:28.286Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 17,
+          "opening": "2033-08-12T04:12:05.458Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 18,
+          "opening": "2033-08-13T04:10:41.770Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 19,
+          "opening": "2033-08-14T04:09:17.260Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 20,
+          "opening": "2033-08-15T04:07:51.969Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 21,
+          "opening": "2033-08-16T04:06:25.935Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 22,
+          "opening": "2033-08-17T04:04:59.195Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 23,
+          "opening": "2033-08-18T04:03:31.788Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 24,
+          "opening": "2033-08-19T04:02:03.750Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 25,
+          "opening": "2033-08-20T04:00:35.119Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 26,
+          "opening": "2033-08-21T03:59:05.930Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 27,
+          "opening": "2033-08-22T03:57:36.221Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 28,
+          "opening": "2033-08-23T03:56:06.025Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 29,
+          "opening": "2033-08-24T03:54:35.379Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 30,
+          "opening": "2033-08-25T03:53:04.317Z",
+          "method": "astronomical_darkness"
+        }
+      ]
+    },
+    {
+      "k": 416,
+      "start": "2033-08-26T03:51:32.873Z",
+      "end": "2033-09-24T03:06:56.861Z",
+      "length": 29,
+      "identifyingFullMoon": "2033-09-09T02:20:21.800Z",
+      "fullMoonNight": 14,
+      "conjunctionStartingIdentifyingLunation": "2033-08-24T21:39:40.702Z",
+      "conjunctionEndingIdentifyingLunation": "2033-09-23T13:39:41.895Z",
+      "decision": {
+        "normalLength": 29,
+        "finalLength": 29,
+        "reason": "FULL_MOON_EARLY",
+        "regulationReason": "FULL_MOON_EARLY"
+      },
+      "nights": [
+        {
+          "night": 1,
+          "opening": "2033-08-26T03:51:32.873Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 2,
+          "opening": "2033-08-27T03:50:01.080Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 3,
+          "opening": "2033-08-28T03:48:28.974Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 4,
+          "opening": "2033-08-29T03:46:56.585Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 5,
+          "opening": "2033-08-30T03:45:23.948Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 6,
+          "opening": "2033-08-31T03:43:51.095Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 7,
+          "opening": "2033-09-01T03:42:18.058Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 8,
+          "opening": "2033-09-02T03:40:44.867Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 9,
+          "opening": "2033-09-03T03:39:11.556Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 10,
+          "opening": "2033-09-04T03:37:38.154Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 11,
+          "opening": "2033-09-05T03:36:04.693Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 12,
+          "opening": "2033-09-06T03:34:31.203Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 13,
+          "opening": "2033-09-07T03:32:57.715Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 14,
+          "opening": "2033-09-08T03:31:24.258Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 15,
+          "opening": "2033-09-09T03:29:50.862Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 16,
+          "opening": "2033-09-10T03:28:17.557Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 17,
+          "opening": "2033-09-11T03:26:44.372Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 18,
+          "opening": "2033-09-12T03:25:11.336Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 19,
+          "opening": "2033-09-13T03:23:38.478Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 20,
+          "opening": "2033-09-14T03:22:05.826Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 21,
+          "opening": "2033-09-15T03:20:33.409Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 22,
+          "opening": "2033-09-16T03:19:01.256Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 23,
+          "opening": "2033-09-17T03:17:29.394Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 24,
+          "opening": "2033-09-18T03:15:57.852Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 25,
+          "opening": "2033-09-19T03:14:26.657Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 26,
+          "opening": "2033-09-20T03:12:55.837Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 27,
+          "opening": "2033-09-21T03:11:25.420Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 28,
+          "opening": "2033-09-22T03:09:55.434Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 29,
+          "opening": "2033-09-23T03:08:25.905Z",
+          "method": "astronomical_darkness"
+        }
+      ]
+    },
+    {
+      "k": 417,
+      "start": "2033-09-24T03:06:56.861Z",
+      "end": "2033-10-24T02:28:22.698Z",
+      "length": 30,
+      "identifyingFullMoon": "2033-10-08T10:57:59.767Z",
+      "fullMoonNight": 15,
+      "conjunctionStartingIdentifyingLunation": "2033-09-23T13:39:41.895Z",
+      "conjunctionEndingIdentifyingLunation": "2033-10-23T07:28:26.255Z",
+      "decision": {
+        "normalLength": 30,
+        "finalLength": 30,
+        "reason": "FULL_MOON_LATE",
+        "regulationReason": "FULL_MOON_LATE"
+      },
+      "nights": [
+        {
+          "night": 1,
+          "opening": "2033-09-24T03:06:56.861Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 2,
+          "opening": "2033-09-25T03:05:28.328Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 3,
+          "opening": "2033-09-26T03:04:00.335Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 4,
+          "opening": "2033-09-27T03:02:32.908Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 5,
+          "opening": "2033-09-28T03:01:06.074Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 6,
+          "opening": "2033-09-29T02:59:39.860Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 7,
+          "opening": "2033-09-30T02:58:14.292Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 8,
+          "opening": "2033-10-01T02:56:49.398Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 9,
+          "opening": "2033-10-02T02:55:25.203Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 10,
+          "opening": "2033-10-03T02:54:01.734Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 11,
+          "opening": "2033-10-04T02:52:39.018Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 12,
+          "opening": "2033-10-05T02:51:17.081Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 13,
+          "opening": "2033-10-06T02:49:55.950Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 14,
+          "opening": "2033-10-07T02:48:35.650Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 15,
+          "opening": "2033-10-08T02:47:16.207Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 16,
+          "opening": "2033-10-09T02:45:57.649Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 17,
+          "opening": "2033-10-10T02:44:40.000Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 18,
+          "opening": "2033-10-11T02:43:23.286Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 19,
+          "opening": "2033-10-12T02:42:07.534Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 20,
+          "opening": "2033-10-13T02:40:52.768Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 21,
+          "opening": "2033-10-14T02:39:39.016Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 22,
+          "opening": "2033-10-15T02:38:26.301Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 23,
+          "opening": "2033-10-16T02:37:14.649Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 24,
+          "opening": "2033-10-17T02:36:04.086Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 25,
+          "opening": "2033-10-18T02:34:54.636Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 26,
+          "opening": "2033-10-19T02:33:46.325Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 27,
+          "opening": "2033-10-20T02:32:39.177Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 28,
+          "opening": "2033-10-21T02:31:33.215Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 29,
+          "opening": "2033-10-22T02:30:28.466Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 30,
+          "opening": "2033-10-23T02:29:24.952Z",
+          "method": "astronomical_darkness"
+        }
+      ]
+    },
+    {
+      "k": 418,
+      "start": "2033-10-24T02:28:22.698Z",
+      "end": "2033-11-22T02:08:57.424Z",
+      "length": 29,
+      "identifyingFullMoon": "2033-11-06T20:32:01.445Z",
+      "fullMoonNight": 14,
+      "conjunctionStartingIdentifyingLunation": "2033-10-23T07:28:26.255Z",
+      "conjunctionEndingIdentifyingLunation": "2033-11-22T01:39:10.114Z",
+      "decision": {
+        "normalLength": 29,
+        "finalLength": 29,
+        "reason": "FULL_MOON_EARLY",
+        "regulationReason": "FULL_MOON_EARLY"
+      },
+      "nights": [
+        {
+          "night": 1,
+          "opening": "2033-10-24T02:28:22.698Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 2,
+          "opening": "2033-10-25T02:27:21.727Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 3,
+          "opening": "2033-10-26T02:26:22.062Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 4,
+          "opening": "2033-10-27T02:25:23.726Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 5,
+          "opening": "2033-10-28T02:24:26.741Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 6,
+          "opening": "2033-10-29T02:23:31.131Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 7,
+          "opening": "2033-10-30T02:22:36.917Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 8,
+          "opening": "2033-10-31T02:21:44.120Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 9,
+          "opening": "2033-11-01T02:20:52.761Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 10,
+          "opening": "2033-11-02T02:20:02.861Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 11,
+          "opening": "2033-11-03T02:19:14.439Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 12,
+          "opening": "2033-11-04T02:18:27.517Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 13,
+          "opening": "2033-11-05T02:17:42.111Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 14,
+          "opening": "2033-11-06T02:16:58.242Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 15,
+          "opening": "2033-11-07T02:16:15.926Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 16,
+          "opening": "2033-11-08T02:15:35.181Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 17,
+          "opening": "2033-11-09T02:14:56.023Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 18,
+          "opening": "2033-11-10T02:14:18.468Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 19,
+          "opening": "2033-11-11T02:13:42.531Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 20,
+          "opening": "2033-11-12T02:13:08.226Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 21,
+          "opening": "2033-11-13T02:12:35.566Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 22,
+          "opening": "2033-11-14T02:12:04.565Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 23,
+          "opening": "2033-11-15T02:11:35.233Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 24,
+          "opening": "2033-11-16T02:11:07.581Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 25,
+          "opening": "2033-11-17T02:10:41.619Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 26,
+          "opening": "2033-11-18T02:10:17.356Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 27,
+          "opening": "2033-11-19T02:09:54.798Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 28,
+          "opening": "2033-11-20T02:09:33.954Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 29,
+          "opening": "2033-11-21T02:09:14.828Z",
+          "method": "astronomical_darkness"
+        }
+      ]
+    },
+    {
+      "k": 419,
+      "start": "2033-11-22T02:08:57.424Z",
+      "end": "2033-12-22T02:13:04.973Z",
+      "length": 30,
+      "identifyingFullMoon": "2033-12-06T07:22:00.790Z",
+      "fullMoonNight": 15,
+      "conjunctionStartingIdentifyingLunation": "2033-11-22T01:39:10.114Z",
+      "conjunctionEndingIdentifyingLunation": "2033-12-21T18:46:31.760Z",
+      "decision": {
+        "normalLength": 30,
+        "finalLength": 30,
+        "reason": "FULL_MOON_LATE",
+        "regulationReason": "FULL_MOON_LATE"
+      },
+      "nights": [
+        {
+          "night": 1,
+          "opening": "2033-11-22T02:08:57.424Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 2,
+          "opening": "2033-11-23T02:08:41.746Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 3,
+          "opening": "2033-11-24T02:08:27.795Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 4,
+          "opening": "2033-11-25T02:08:15.573Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 5,
+          "opening": "2033-11-26T02:08:05.078Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 6,
+          "opening": "2033-11-27T02:07:56.310Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 7,
+          "opening": "2033-11-28T02:07:49.263Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 8,
+          "opening": "2033-11-29T02:07:43.935Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 9,
+          "opening": "2033-11-30T02:07:40.320Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 10,
+          "opening": "2033-12-01T02:07:38.410Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 11,
+          "opening": "2033-12-02T02:07:38.196Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 12,
+          "opening": "2033-12-03T02:07:39.668Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 13,
+          "opening": "2033-12-04T02:07:42.816Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 14,
+          "opening": "2033-12-05T02:07:47.627Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 15,
+          "opening": "2033-12-06T02:07:54.086Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 16,
+          "opening": "2033-12-07T02:08:02.178Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 17,
+          "opening": "2033-12-08T02:08:11.887Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 18,
+          "opening": "2033-12-09T02:08:23.193Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 19,
+          "opening": "2033-12-10T02:08:36.078Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 20,
+          "opening": "2033-12-11T02:08:50.520Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 21,
+          "opening": "2033-12-12T02:09:06.497Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 22,
+          "opening": "2033-12-13T02:09:23.987Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 23,
+          "opening": "2033-12-14T02:09:42.963Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 24,
+          "opening": "2033-12-15T02:10:03.401Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 25,
+          "opening": "2033-12-16T02:10:25.273Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 26,
+          "opening": "2033-12-17T02:10:48.551Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 27,
+          "opening": "2033-12-18T02:11:13.206Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 28,
+          "opening": "2033-12-19T02:11:39.207Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 29,
+          "opening": "2033-12-20T02:12:06.524Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 30,
+          "opening": "2033-12-21T02:12:35.123Z",
+          "method": "astronomical_darkness"
+        }
+      ]
+    },
+    {
+      "k": 420,
+      "start": "2033-12-22T02:13:04.973Z",
+      "end": "2034-01-20T02:33:51.896Z",
+      "length": 29,
+      "identifyingFullMoon": "2034-01-04T19:47:04.816Z",
+      "fullMoonNight": 14,
+      "conjunctionStartingIdentifyingLunation": "2033-12-21T18:46:31.760Z",
+      "conjunctionEndingIdentifyingLunation": "2034-01-20T10:01:34.490Z",
+      "decision": {
+        "normalLength": 29,
+        "finalLength": 29,
+        "reason": "FULL_MOON_EARLY",
+        "regulationReason": "FULL_MOON_EARLY"
+      },
+      "nights": [
+        {
+          "night": 1,
+          "opening": "2033-12-22T02:13:04.973Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 2,
+          "opening": "2033-12-23T02:13:36.038Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 3,
+          "opening": "2033-12-24T02:14:08.286Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 4,
+          "opening": "2033-12-25T02:14:41.680Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 5,
+          "opening": "2033-12-26T02:15:16.184Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 6,
+          "opening": "2033-12-27T02:15:51.764Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 7,
+          "opening": "2033-12-28T02:16:28.381Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 8,
+          "opening": "2033-12-29T02:17:05.998Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 9,
+          "opening": "2033-12-30T02:17:44.579Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 10,
+          "opening": "2033-12-31T02:18:24.085Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 11,
+          "opening": "2034-01-01T02:19:04.480Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 12,
+          "opening": "2034-01-02T02:19:45.725Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 13,
+          "opening": "2034-01-03T02:20:27.781Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 14,
+          "opening": "2034-01-04T02:21:10.613Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 15,
+          "opening": "2034-01-05T02:21:54.181Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 16,
+          "opening": "2034-01-06T02:22:38.450Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 17,
+          "opening": "2034-01-07T02:23:23.381Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 18,
+          "opening": "2034-01-08T02:24:08.938Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 19,
+          "opening": "2034-01-09T02:24:55.085Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 20,
+          "opening": "2034-01-10T02:25:41.786Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 21,
+          "opening": "2034-01-11T02:26:29.006Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 22,
+          "opening": "2034-01-12T02:27:16.711Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 23,
+          "opening": "2034-01-13T02:28:04.866Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 24,
+          "opening": "2034-01-14T02:28:53.439Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 25,
+          "opening": "2034-01-15T02:29:42.397Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 26,
+          "opening": "2034-01-16T02:30:31.709Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 27,
+          "opening": "2034-01-17T02:31:21.344Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 28,
+          "opening": "2034-01-18T02:32:11.272Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 29,
+          "opening": "2034-01-19T02:33:01.466Z",
+          "method": "astronomical_darkness"
+        }
+      ]
+    },
+    {
+      "k": 421,
+      "start": "2034-01-20T02:33:51.896Z",
+      "end": "2034-02-19T02:59:22.607Z",
+      "length": 30,
+      "identifyingFullMoon": "2034-02-03T10:04:33.887Z",
+      "fullMoonNight": 15,
+      "conjunctionStartingIdentifyingLunation": "2034-01-20T10:01:34.490Z",
+      "conjunctionEndingIdentifyingLunation": "2034-02-18T23:10:10.666Z",
+      "decision": {
+        "normalLength": 30,
+        "finalLength": 30,
+        "reason": "FULL_MOON_LATE",
+        "regulationReason": "FULL_MOON_LATE"
+      },
+      "nights": [
+        {
+          "night": 1,
+          "opening": "2034-01-20T02:33:51.896Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 2,
+          "opening": "2034-01-21T02:34:42.537Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 3,
+          "opening": "2034-01-22T02:35:33.363Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 4,
+          "opening": "2034-01-23T02:36:24.348Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 5,
+          "opening": "2034-01-24T02:37:15.471Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 6,
+          "opening": "2034-01-25T02:38:06.708Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 7,
+          "opening": "2034-01-26T02:38:58.038Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 8,
+          "opening": "2034-01-27T02:39:49.441Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 9,
+          "opening": "2034-01-28T02:40:40.898Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 10,
+          "opening": "2034-01-29T02:41:32.391Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 11,
+          "opening": "2034-01-30T02:42:23.904Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 12,
+          "opening": "2034-01-31T02:43:15.421Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 13,
+          "opening": "2034-02-01T02:44:06.929Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 14,
+          "opening": "2034-02-02T02:44:58.413Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 15,
+          "opening": "2034-02-03T02:45:49.862Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 16,
+          "opening": "2034-02-04T02:46:41.264Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 17,
+          "opening": "2034-02-05T02:47:32.611Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 18,
+          "opening": "2034-02-06T02:48:23.892Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 19,
+          "opening": "2034-02-07T02:49:15.102Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 20,
+          "opening": "2034-02-08T02:50:06.233Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 21,
+          "opening": "2034-02-09T02:50:57.279Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 22,
+          "opening": "2034-02-10T02:51:48.237Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 23,
+          "opening": "2034-02-11T02:52:39.103Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 24,
+          "opening": "2034-02-12T02:53:29.873Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 25,
+          "opening": "2034-02-13T02:54:20.548Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 26,
+          "opening": "2034-02-14T02:55:11.126Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 27,
+          "opening": "2034-02-15T02:56:01.608Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 28,
+          "opening": "2034-02-16T02:56:51.994Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 29,
+          "opening": "2034-02-17T02:57:42.288Z",
+          "method": "astronomical_darkness"
+        },
+        {
+          "night": 30,
+          "opening": "2034-02-18T02:58:32.491Z",
+          "method": "astronomical_darkness"
+        }
+      ]
+    }
+  ],
+  "signedNights": [
+    {
+      "name": "Blotemonth",
+      "night": 1,
+      "opening": "2033-11-22T02:08:57.424Z",
+      "coordinate": -30
+    },
+    {
+      "name": "Blotemonth",
+      "night": 2,
+      "opening": "2033-11-23T02:08:41.746Z",
+      "coordinate": -29
+    },
+    {
+      "name": "Blotemonth",
+      "night": 3,
+      "opening": "2033-11-24T02:08:27.795Z",
+      "coordinate": -28
+    },
+    {
+      "name": "Blotemonth",
+      "night": 4,
+      "opening": "2033-11-25T02:08:15.573Z",
+      "coordinate": -27
+    },
+    {
+      "name": "Blotemonth",
+      "night": 5,
+      "opening": "2033-11-26T02:08:05.078Z",
+      "coordinate": -26
+    },
+    {
+      "name": "Blotemonth",
+      "night": 6,
+      "opening": "2033-11-27T02:07:56.310Z",
+      "coordinate": -25
+    },
+    {
+      "name": "Blotemonth",
+      "night": 7,
+      "opening": "2033-11-28T02:07:49.263Z",
+      "coordinate": -24
+    },
+    {
+      "name": "Blotemonth",
+      "night": 8,
+      "opening": "2033-11-29T02:07:43.935Z",
+      "coordinate": -23
+    },
+    {
+      "name": "Blotemonth",
+      "night": 9,
+      "opening": "2033-11-30T02:07:40.320Z",
+      "coordinate": -22
+    },
+    {
+      "name": "Blotemonth",
+      "night": 10,
+      "opening": "2033-12-01T02:07:38.410Z",
+      "coordinate": -21
+    },
+    {
+      "name": "Blotemonth",
+      "night": 11,
+      "opening": "2033-12-02T02:07:38.196Z",
+      "coordinate": -20
+    },
+    {
+      "name": "Blotemonth",
+      "night": 12,
+      "opening": "2033-12-03T02:07:39.668Z",
+      "coordinate": -19
+    },
+    {
+      "name": "Blotemonth",
+      "night": 13,
+      "opening": "2033-12-04T02:07:42.816Z",
+      "coordinate": -18
+    },
+    {
+      "name": "Blotemonth",
+      "night": 14,
+      "opening": "2033-12-05T02:07:47.627Z",
+      "coordinate": -17
+    },
+    {
+      "name": "Blotemonth",
+      "night": 15,
+      "opening": "2033-12-06T02:07:54.086Z",
+      "coordinate": -16
+    },
+    {
+      "name": "Blotemonth",
+      "night": 16,
+      "opening": "2033-12-07T02:08:02.178Z",
+      "coordinate": -15
+    },
+    {
+      "name": "Blotemonth",
+      "night": 17,
+      "opening": "2033-12-08T02:08:11.887Z",
+      "coordinate": -14
+    },
+    {
+      "name": "Blotemonth",
+      "night": 18,
+      "opening": "2033-12-09T02:08:23.193Z",
+      "coordinate": -13
+    },
+    {
+      "name": "Blotemonth",
+      "night": 19,
+      "opening": "2033-12-10T02:08:36.078Z",
+      "coordinate": -12
+    },
+    {
+      "name": "Blotemonth",
+      "night": 20,
+      "opening": "2033-12-11T02:08:50.520Z",
+      "coordinate": -11
+    },
+    {
+      "name": "Blotemonth",
+      "night": 21,
+      "opening": "2033-12-12T02:09:06.497Z",
+      "coordinate": -10
+    },
+    {
+      "name": "Blotemonth",
+      "night": 22,
+      "opening": "2033-12-13T02:09:23.987Z",
+      "coordinate": -9
+    },
+    {
+      "name": "Blotemonth",
+      "night": 23,
+      "opening": "2033-12-14T02:09:42.963Z",
+      "coordinate": -8
+    },
+    {
+      "name": "Blotemonth",
+      "night": 24,
+      "opening": "2033-12-15T02:10:03.401Z",
+      "coordinate": -7
+    },
+    {
+      "name": "Blotemonth",
+      "night": 25,
+      "opening": "2033-12-16T02:10:25.273Z",
+      "coordinate": -6
+    },
+    {
+      "name": "Blotemonth",
+      "night": 26,
+      "opening": "2033-12-17T02:10:48.551Z",
+      "coordinate": -5
+    },
+    {
+      "name": "Blotemonth",
+      "night": 27,
+      "opening": "2033-12-18T02:11:13.206Z",
+      "coordinate": -4
+    },
+    {
+      "name": "Blotemonth",
+      "night": 28,
+      "opening": "2033-12-19T02:11:39.207Z",
+      "coordinate": -3
+    },
+    {
+      "name": "Blotemonth",
+      "night": 29,
+      "opening": "2033-12-20T02:12:06.524Z",
+      "coordinate": -2
+    },
+    {
+      "name": "Blotemonth",
+      "night": 30,
+      "opening": "2033-12-21T02:12:35.123Z",
+      "coordinate": -1
+    },
+    {
+      "name": "Ereryule",
+      "night": 1,
+      "opening": "2033-12-22T02:13:04.973Z",
+      "coordinate": 0
+    },
+    {
+      "name": "Ereryule",
+      "night": 2,
+      "opening": "2033-12-23T02:13:36.038Z",
+      "coordinate": 1
+    },
+    {
+      "name": "Ereryule",
+      "night": 3,
+      "opening": "2033-12-24T02:14:08.286Z",
+      "coordinate": 2
+    },
+    {
+      "name": "Ereryule",
+      "night": 4,
+      "opening": "2033-12-25T02:14:41.680Z",
+      "coordinate": 3
+    },
+    {
+      "name": "Ereryule",
+      "night": 5,
+      "opening": "2033-12-26T02:15:16.184Z",
+      "coordinate": 4
+    },
+    {
+      "name": "Ereryule",
+      "night": 6,
+      "opening": "2033-12-27T02:15:51.764Z",
+      "coordinate": 5
+    },
+    {
+      "name": "Ereryule",
+      "night": 7,
+      "opening": "2033-12-28T02:16:28.381Z",
+      "coordinate": 6
+    },
+    {
+      "name": "Ereryule",
+      "night": 8,
+      "opening": "2033-12-29T02:17:05.998Z",
+      "coordinate": 7
+    },
+    {
+      "name": "Ereryule",
+      "night": 9,
+      "opening": "2033-12-30T02:17:44.579Z",
+      "coordinate": 8
+    },
+    {
+      "name": "Ereryule",
+      "night": 10,
+      "opening": "2033-12-31T02:18:24.085Z",
+      "coordinate": 9
+    },
+    {
+      "name": "Ereryule",
+      "night": 11,
+      "opening": "2034-01-01T02:19:04.480Z",
+      "coordinate": 10
+    },
+    {
+      "name": "Ereryule",
+      "night": 12,
+      "opening": "2034-01-02T02:19:45.725Z",
+      "coordinate": 11
+    },
+    {
+      "name": "Ereryule",
+      "night": 13,
+      "opening": "2034-01-03T02:20:27.781Z",
+      "coordinate": 12
+    },
+    {
+      "name": "Ereryule",
+      "night": 14,
+      "opening": "2034-01-04T02:21:10.613Z",
+      "coordinate": 13
+    },
+    {
+      "name": "Ereryule",
+      "night": 15,
+      "opening": "2034-01-05T02:21:54.181Z",
+      "coordinate": 14
+    },
+    {
+      "name": "Ereryule",
+      "night": 16,
+      "opening": "2034-01-06T02:22:38.450Z",
+      "coordinate": 15
+    },
+    {
+      "name": "Ereryule",
+      "night": 17,
+      "opening": "2034-01-07T02:23:23.381Z",
+      "coordinate": 16
+    },
+    {
+      "name": "Ereryule",
+      "night": 18,
+      "opening": "2034-01-08T02:24:08.938Z",
+      "coordinate": 17
+    },
+    {
+      "name": "Ereryule",
+      "night": 19,
+      "opening": "2034-01-09T02:24:55.085Z",
+      "coordinate": 18
+    },
+    {
+      "name": "Ereryule",
+      "night": 20,
+      "opening": "2034-01-10T02:25:41.786Z",
+      "coordinate": 19
+    },
+    {
+      "name": "Ereryule",
+      "night": 21,
+      "opening": "2034-01-11T02:26:29.006Z",
+      "coordinate": 20
+    },
+    {
+      "name": "Ereryule",
+      "night": 22,
+      "opening": "2034-01-12T02:27:16.711Z",
+      "coordinate": 21
+    },
+    {
+      "name": "Ereryule",
+      "night": 23,
+      "opening": "2034-01-13T02:28:04.866Z",
+      "coordinate": 22
+    },
+    {
+      "name": "Ereryule",
+      "night": 24,
+      "opening": "2034-01-14T02:28:53.439Z",
+      "coordinate": 23
+    },
+    {
+      "name": "Ereryule",
+      "night": 25,
+      "opening": "2034-01-15T02:29:42.397Z",
+      "coordinate": 24
+    },
+    {
+      "name": "Ereryule",
+      "night": 26,
+      "opening": "2034-01-16T02:30:31.709Z",
+      "coordinate": 25
+    },
+    {
+      "name": "Ereryule",
+      "night": 27,
+      "opening": "2034-01-17T02:31:21.344Z",
+      "coordinate": 26
+    },
+    {
+      "name": "Ereryule",
+      "night": 28,
+      "opening": "2034-01-18T02:32:11.272Z",
+      "coordinate": 27
+    },
+    {
+      "name": "Ereryule",
+      "night": 29,
+      "opening": "2034-01-19T02:33:01.466Z",
+      "coordinate": 28
+    }
+  ],
+  "namedSolsticeCoordinate": -1,
+  "namedConjunctionCoordinate": -1,
+  "alignmentCounts": {
+    "Ereryule": 0,
+    "Blotemonth": 1,
+    "anotherMonth": 0,
+    "unresolved": 598
+  }
+}
