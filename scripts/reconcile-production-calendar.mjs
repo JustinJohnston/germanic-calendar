@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { Calendar as C } from '../src/calendar/Calendar.js';
 import { establishedLocation as location } from '../src/calendar/established-year-sequence.js';
-const audit = JSON.parse(fs.readFileSync('src/docs/data/observational-calendar-audit.json', 'utf8'));
+const audit = JSON.parse(fs.readFileSync('src/docs/data/nautical-calendar-audit.json', 'utf8'));
 const differences = [];
 let nights = 0;
 for (const row of audit.years) {

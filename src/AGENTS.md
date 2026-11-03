@@ -3,7 +3,7 @@
 ## Accepted boundary rules and validation scope
 
 Each solar cycle contributes one boundary: descending solar-center altitude
--18 degrees, otherwise post-noon solar azimuth 225 degrees (reconstructed
+-12 degrees, otherwise post-noon solar azimuth 225 degrees (reconstructed
 nattmal). There is no sunset prerequisite or midnight fallback. Month/year openings choose
 the boundary closest to the Full Moon, with earlier winning an exact tie.
 `getGermanicNightStart()` is inclusive; `getNextGermanicNightStart()` is
@@ -13,7 +13,7 @@ Weekday names advance once per boundary using the following weekday of the
 owning solar noon, even when twilight ends after civil midnight.
 
 `reckon()` returns `germanicNightStart` with `name`, `date`, and `julianDay`.
-The name identifies `Astronomical Darkness` or `Nattmal`. Physical sunrise/sunset outputs
+The name identifies `Nautical Twilight` or `Nattmal`. Physical sunrise/sunset outputs
 remain null when absent. Legacy `startSunset`/`endSunset` fields may contain
 generic night boundaries; retain these public names for compatibility.
 

@@ -165,7 +165,7 @@ const LEAP_MOON_NAMES = [
 
 class CalendarCore {
 
-    static ASTRONOMICAL_DARKNESS_ALTITUDE_DEG = -18;
+    static ASTRONOMICAL_DARKNESS_ALTITUDE_DEG = -12;
     // Conventional north-zero, clockwise azimuth: 225 degrees = southwest.
     static NATTMAL_SOLAR_AZIMUTH_DEG = 225;
     static #nightBoundaryCache = new Map();
@@ -738,7 +738,7 @@ class CalendarCore {
     // This calendar follows traditional reckoning
     // in which the night precedes the day.
     //
-    // Each solar cycle contributes one boundary: descending -18 degrees,
+    // Each solar cycle contributes one boundary: descending -12 degrees,
     // otherwise southwest solar azimuth (reconstructed nattmal). Night 1 begins at
     // the boundary closest to that month's full moon.
     //

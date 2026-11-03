@@ -210,7 +210,7 @@ describe("Calendar.reckon() at the September 18 boundary", () => {
     // Expected night numbers follow our agreed offline reckoning.
 
     it("remains Weedmonth Night 22 one minute before boundary", () => {
-        const date = new Date("2026-09-19T03:13:54.177Z");
+        const date = new Date("2026-09-19T02:44:12.015Z");
 
         const result = Calendar.reckon(date, location);
 
@@ -219,7 +219,7 @@ describe("Calendar.reckon() at the September 18 boundary", () => {
     });
 
     it("becomes Weedmonth Night 23 one minute after boundary", () => {
-        const date = new Date("2026-09-19T03:15:54.177Z");
+        const date = new Date("2026-09-19T02:46:12.015Z");
 
         const result = Calendar.reckon(date, location);
 
@@ -234,7 +234,7 @@ describe("Calendar.reckon() at the Weedmonth–Holymonth boundary", () => {
     // Agreed reckoning: Weedmonth Night 30 becomes Holymonth Night 1.
 
     it("remains Weedmonth Night 30 one minute before boundary", () => {
-        const date = new Date("2026-09-27T03:01:59.137Z");
+        const date = new Date("2026-09-27T02:32:39.583Z");
 
         const result = Calendar.reckon(date, location);
 
@@ -243,7 +243,7 @@ describe("Calendar.reckon() at the Weedmonth–Holymonth boundary", () => {
     });
 
     it("begins Holymonth Night 1 exactly at boundary", () => {
-        const date = new Date("2026-09-27T03:02:59.137Z");
+        const date = new Date("2026-09-27T02:33:39.583Z");
 
         const result = Calendar.reckon(date, location);
 
@@ -252,7 +252,7 @@ describe("Calendar.reckon() at the Weedmonth–Holymonth boundary", () => {
     });
 
     it("remains Holymonth Night 1 one minute after boundary", () => {
-        const date = new Date("2026-09-27T03:03:59.137Z");
+        const date = new Date("2026-09-27T02:34:39.583Z");
 
         const result = Calendar.reckon(date, location);
 
@@ -273,7 +273,7 @@ describe("Calendar.reckon() at the Germanic year boundary", () => {
     // Ereryule Night 29 becomes Afteryule Night 1.
 
     it("remains in Ereryule and the 2026 Germanic year one minute before boundary", () => {
-        const date = new Date("2027-01-22T02:34:18.707Z");
+        const date = new Date("2027-01-22T02:04:22.738Z");
 
         const result = Calendar.reckon(date, location);
 
@@ -282,14 +282,14 @@ describe("Calendar.reckon() at the Germanic year boundary", () => {
         expect(result.germanicYear).toBe(2026);
 
         expect(result.boundaries.startSunset.date.toISOString())
-            .toBe("2026-02-02T02:44:56.140Z");
+            .toBe("2026-02-02T02:15:23.990Z");
 
         expect(result.boundaries.endSunset.date.toISOString())
-            .toBe("2027-01-22T02:35:18.707Z");
+            .toBe("2027-01-22T02:05:22.738Z");
     });
 
     it("begins Afteryule Night 1 and the 2027 Germanic year exactly at boundary", () => {
-        const date = new Date("2027-01-22T02:35:18.707Z");
+        const date = new Date("2027-01-22T02:05:22.738Z");
 
         const result = Calendar.reckon(date, location);
 
@@ -298,14 +298,14 @@ describe("Calendar.reckon() at the Germanic year boundary", () => {
         expect(result.germanicYear).toBe(2027);
 
         expect(result.boundaries.startSunset.date.toISOString())
-            .toBe("2027-01-22T02:35:18.707Z");
+            .toBe("2027-01-22T02:05:22.738Z");
 
         expect(result.boundaries.endSunset.date.toISOString())
-            .toBe("2028-01-12T02:26:51.259Z");
+            .toBe("2028-01-12T01:56:34.784Z");
     });
 
     it("remains in Afteryule Night 1 and the 2027 Germanic year one minute after boundary", () => {
-        const date = new Date("2027-01-22T02:36:18.707Z");
+        const date = new Date("2027-01-22T02:06:22.738Z");
 
         const result = Calendar.reckon(date, location);
 
@@ -314,10 +314,10 @@ describe("Calendar.reckon() at the Germanic year boundary", () => {
         expect(result.germanicYear).toBe(2027);
 
         expect(result.boundaries.startSunset.date.toISOString())
-            .toBe("2027-01-22T02:35:18.707Z");
+            .toBe("2027-01-22T02:05:22.738Z");
 
         expect(result.boundaries.endSunset.date.toISOString())
-            .toBe("2028-01-12T02:26:51.259Z");
+            .toBe("2028-01-12T01:56:34.784Z");
     });
 });
 
@@ -329,7 +329,7 @@ describe("Calendar.reckon() at an Afteryule opening in February", () => {
     // so its final night is Night 30.
 
     it("remains Ereryule Night 30 one minute before the February opening", () => {
-        const date = new Date("2026-02-02T02:43:56.140Z");
+        const date = new Date("2026-02-02T02:14:23.990Z");
 
         const result = Calendar.reckon(date, location);
 
@@ -338,11 +338,11 @@ describe("Calendar.reckon() at an Afteryule opening in February", () => {
         expect(result.germanicYear).toBe(2025);
 
         expect(result.boundaries.endSunset.date.toISOString())
-            .toBe("2026-02-02T02:44:56.140Z");
+            .toBe("2026-02-02T02:15:23.990Z");
     });
 
     it("begins Afteryule Night 1 in February exactly at boundary", () => {
-        const date = new Date("2026-02-02T02:44:56.140Z");
+        const date = new Date("2026-02-02T02:15:23.990Z");
 
         const result = Calendar.reckon(date, location);
 
@@ -351,11 +351,11 @@ describe("Calendar.reckon() at an Afteryule opening in February", () => {
         expect(result.germanicYear).toBe(2026);
 
         expect(result.boundaries.startSunset.date.toISOString())
-            .toBe("2026-02-02T02:44:56.140Z");
+            .toBe("2026-02-02T02:15:23.990Z");
     });
 
     it("remains Afteryule Night 1 one minute after the February opening", () => {
-        const date = new Date("2026-02-02T02:45:56.140Z");
+        const date = new Date("2026-02-02T02:16:23.990Z");
 
         const result = Calendar.reckon(date, location);
 
@@ -364,7 +364,7 @@ describe("Calendar.reckon() at an Afteryule opening in February", () => {
         expect(result.germanicYear).toBe(2026);
 
         expect(result.boundaries.startSunset.date.toISOString())
-            .toBe("2026-02-02T02:44:56.140Z");
+            .toBe("2026-02-02T02:15:23.990Z");
     });
 });
 
@@ -385,10 +385,10 @@ describe("Calendar.reckon() for a normal Germanic year", () => {
         expect(result.leapYear).toBe(false);
 
         expect(result.boundaries.startSunset.date.toISOString())
-            .toBe("2026-02-02T02:44:56.140Z");
+            .toBe("2026-02-02T02:15:23.990Z");
 
         expect(result.boundaries.endSunset.date.toISOString())
-            .toBe("2027-01-22T02:35:18.707Z");
+            .toBe("2027-01-22T02:05:22.738Z");
 
         expect(result.germanicYearMonths).toHaveLength(12);
 
@@ -432,14 +432,14 @@ describe("Calendar.reckon() for leap Germanic years", () => {
         {
             germanicYear: 2025,
             date: "2025-07-01T12:00:00Z",
-            startSunset: "2025-01-14T02:29:03.035Z",
-            endSunset: "2026-02-02T02:44:56.140Z",
+            startSunset: "2025-01-14T01:58:51.608Z",
+            endSunset: "2026-02-02T02:15:23.990Z",
         },
         {
             germanicYear: 2028,
             date: "2028-07-01T12:00:00Z",
-            startSunset: "2028-01-12T02:26:51.259Z",
-            endSunset: "2029-01-30T02:42:35.578Z",
+            startSunset: "2028-01-12T01:56:34.784Z",
+            endSunset: "2029-01-30T02:12:57.859Z",
         },
     ];
 
@@ -485,7 +485,7 @@ describe("Calendar.reckon() at the 2025 leap-month boundaries", () => {
 
         it("remains Ererlitha Night 30 one minute before boundary", () => {
             const date =
-                new Date("2025-07-11T04:44:22.787Z");
+                new Date("2025-07-11T04:05:59.217Z");
 
             const result = Calendar.reckon(date, location);
 
@@ -497,7 +497,7 @@ describe("Calendar.reckon() at the 2025 leap-month boundaries", () => {
 
         it("begins Threelitha Night 1 exactly at boundary", () => {
             const date =
-                new Date("2025-07-11T04:45:22.787Z");
+                new Date("2025-07-11T04:06:59.217Z");
 
             const result = Calendar.reckon(date, location);
 
@@ -507,12 +507,12 @@ describe("Calendar.reckon() at the 2025 leap-month boundaries", () => {
             expect(result.germanicNightNumber).toBe(1);
 
             expect(result.germanicMonth.start.date.toISOString())
-                .toBe("2025-07-11T04:45:22.787Z");
+                .toBe("2025-07-11T04:06:59.217Z");
         });
 
         it("remains Threelitha Night 1 one minute after boundary", () => {
             const date =
-                new Date("2025-07-11T04:46:22.787Z");
+                new Date("2025-07-11T04:07:59.217Z");
 
             const result = Calendar.reckon(date, location);
 
@@ -527,7 +527,7 @@ describe("Calendar.reckon() at the 2025 leap-month boundaries", () => {
 
         it("remains Threelitha Night 29 one minute before boundary", () => {
             const date =
-                new Date("2025-08-09T04:15:16.892Z");
+                new Date("2025-08-09T03:41:13.086Z");
 
             const result = Calendar.reckon(date, location);
 
@@ -539,7 +539,7 @@ describe("Calendar.reckon() at the 2025 leap-month boundaries", () => {
 
         it("begins Afterlitha Night 1 exactly at boundary", () => {
             const date =
-                new Date("2025-08-09T04:16:16.892Z");
+                new Date("2025-08-09T03:42:13.086Z");
 
             const result = Calendar.reckon(date, location);
 
@@ -549,12 +549,12 @@ describe("Calendar.reckon() at the 2025 leap-month boundaries", () => {
             expect(result.germanicNightNumber).toBe(1);
 
             expect(result.germanicMonth.start.date.toISOString())
-                .toBe("2025-08-09T04:16:16.892Z");
+                .toBe("2025-08-09T03:42:13.086Z");
         });
 
         it("remains Afterlitha Night 1 one minute after boundary", () => {
             const date =
-                new Date("2025-08-09T04:17:16.892Z");
+                new Date("2025-08-09T03:43:13.086Z");
 
             const result = Calendar.reckon(date, location);
 
@@ -571,8 +571,8 @@ describe("Calendar.reckon() at a regular moon-name transition", () => {
     // The New Moon occurs at 2026-09-11T03:26:48.814Z.
     //
     // Moon names follow New-Moon-to-New-Moon lunations.
-    // Darkness begins 23.847 seconds after conjunction. Use +/-1 second
-    // to isolate the moon-name transition within Weedmonth Night 14,
+    // Nautical twilight begins before conjunction. Use +/-1 second
+    // to isolate the moon-name transition within Weedmonth Night 15,
     // independently of the Germanic month boundary.
 
     it("changes from Grain Moon to Barley Moon without changing the Germanic date", () => {
@@ -598,8 +598,8 @@ describe("Calendar.reckon() at a regular moon-name transition", () => {
         expect(before.germanicMonth.name).toBe("Weedmonth");
         expect(after.germanicMonth.name).toBe("Weedmonth");
 
-        expect(before.germanicNightNumber).toBe(14);
-        expect(after.germanicNightNumber).toBe(14);
+        expect(before.germanicNightNumber).toBe(15);
+        expect(after.germanicNightNumber).toBe(15);
 
         expect(before.germanicYear).toBe(2026);
         expect(after.germanicYear).toBe(2026);
@@ -696,7 +696,7 @@ describe("Calendar.reckon() at the Week 8 countdown transition", () => {
 
     // Eight complete weeks after Easter are reached at boundary on
     // June 26, 2026:
-    // 2026-06-27T04:49:34.497Z
+    // 2026-06-27T04:09:58.699Z
     //
     // At that boundary, forward counting changes to a countdown
     // toward Midsummer. The continuous seven-night rhythm does
@@ -705,19 +705,19 @@ describe("Calendar.reckon() at the Week 8 countdown transition", () => {
     it("changes from Week 8 to countdown while preserving the weekly rhythm", () => {
         const beforeTransition =
             Calendar.reckon(
-                new Date("2026-06-27T04:48:34.497Z"),
+                new Date("2026-06-27T04:08:58.699Z"),
                 location
             );
 
         const atTransition =
             Calendar.reckon(
-                new Date("2026-06-27T04:49:34.497Z"),
+                new Date("2026-06-27T04:09:58.699Z"),
                 location
             );
 
         const followingWeek =
             Calendar.reckon(
-                new Date("2026-07-04T04:49:30.191Z"),
+                new Date("2026-07-04T04:10:21.341Z"),
                 location
             );
 
@@ -744,7 +744,7 @@ describe("Calendar.reckon() at the Week 8 countdown transition", () => {
             .toBe(6);
 
         expect(beforeTransition.germanicWeek.start.date.toISOString())
-            .toBe("2026-06-20T04:48:41.847Z");
+            .toBe("2026-06-20T04:08:58.755Z");
 
         // The next boundary completes eight weeks and begins countdown.
         expect(atTransition.germanicWeekPhase.phase)
@@ -778,7 +778,7 @@ describe("Calendar.reckon() at the Week 8 countdown transition", () => {
             .toBe("Washday");
 
         expect(atTransition.germanicWeek.start.date.toISOString())
-            .toBe("2026-06-27T04:49:34.497Z");
+            .toBe("2026-06-27T04:09:58.699Z");
 
         // Seven nights later, another week begins on the same
         // weekday marker and the countdown advances by one week.
@@ -801,7 +801,7 @@ describe("Calendar.reckon() at the Week 8 countdown transition", () => {
             .toBe("Washday");
 
         expect(followingWeek.germanicWeek.start.date.toISOString())
-            .toBe("2026-07-04T04:48:30.191Z");
+            .toBe("2026-07-04T04:09:21.341Z");
     });
 });
 
@@ -832,7 +832,7 @@ describe("Calendar.reckon() at 2026 Holytide boundaries", () => {
 
     describe("Yule boundary", () => {
         // Yule opens with Afteryule at:
-        // 2026-02-02T02:44:56.140Z
+        // 2026-02-02T02:15:23.990Z
         //
         // Independent boundary count:
         // Closest-darkness selection moves Winter Nights one cycle earlier:
@@ -841,7 +841,7 @@ describe("Calendar.reckon() at 2026 Holytide boundaries", () => {
 
         it("approaches Yule from Winter Nights one minute before the boundary", () => {
             const result = Calendar.reckon(
-                new Date("2026-02-02T02:43:56.140Z"),
+                new Date("2026-02-02T02:14:23.990Z"),
                 location
             );
 
@@ -854,12 +854,12 @@ describe("Calendar.reckon() at 2026 Holytide boundaries", () => {
 
             expect(
                 result.adjacentHolytides.next.start.date.toISOString()
-            ).toBe("2026-02-02T02:44:56.140Z");
+            ).toBe("2026-02-02T02:15:23.990Z");
         });
 
         it("switches anchors and resets the count exactly at Yule", () => {
             const result = Calendar.reckon(
-                new Date("2026-02-02T02:44:56.140Z"),
+                new Date("2026-02-02T02:15:23.990Z"),
                 location
             );
 
@@ -875,16 +875,16 @@ describe("Calendar.reckon() at 2026 Holytide boundaries", () => {
 
             expect(
                 result.adjacentHolytides.previous.start.date.toISOString()
-            ).toBe("2026-02-02T02:44:56.140Z");
+            ).toBe("2026-02-02T02:15:23.990Z");
 
             expect(
                 result.germanicMonth.start.date.toISOString()
-            ).toBe("2026-02-02T02:44:56.140Z");
+            ).toBe("2026-02-02T02:15:23.990Z");
         });
 
         it("keeps the new anchors one minute after Yule begins", () => {
             const result = Calendar.reckon(
-                new Date("2026-02-02T02:45:56.140Z"),
+                new Date("2026-02-02T02:16:23.990Z"),
                 location
             );
 
@@ -902,7 +902,7 @@ describe("Calendar.reckon() at 2026 Holytide boundaries", () => {
 
     describe("Easter boundary", () => {
         // Easter opens with Eastermonth at:
-        // 2026-05-02T04:06:03.515Z
+        // 2026-05-02T03:32:09.363Z
         //
         // Independent boundary count:
         // Yule to Easter = 89 boundary intervals.
@@ -910,7 +910,7 @@ describe("Calendar.reckon() at 2026 Holytide boundaries", () => {
 
         it("approaches Easter from Yule one minute before the boundary", () => {
             const result = Calendar.reckon(
-                new Date("2026-05-02T04:05:03.515Z"),
+                new Date("2026-05-02T03:31:09.363Z"),
                 location
             );
 
@@ -923,12 +923,12 @@ describe("Calendar.reckon() at 2026 Holytide boundaries", () => {
 
             expect(
                 result.adjacentHolytides.next.start.date.toISOString()
-            ).toBe("2026-05-02T04:06:03.515Z");
+            ).toBe("2026-05-02T03:32:09.363Z");
         });
 
         it("switches anchors and resets the count exactly at Easter", () => {
             const result = Calendar.reckon(
-                new Date("2026-05-02T04:06:03.515Z"),
+                new Date("2026-05-02T03:32:09.363Z"),
                 location
             );
 
@@ -944,16 +944,16 @@ describe("Calendar.reckon() at 2026 Holytide boundaries", () => {
 
             expect(
                 result.adjacentHolytides.previous.start.date.toISOString()
-            ).toBe("2026-05-02T04:06:03.515Z");
+            ).toBe("2026-05-02T03:32:09.363Z");
 
             expect(
                 result.germanicMonth.start.date.toISOString()
-            ).toBe("2026-05-02T04:06:03.515Z");
+            ).toBe("2026-05-02T03:32:09.363Z");
         });
 
         it("keeps the new anchors one minute after Easter begins", () => {
             const result = Calendar.reckon(
-                new Date("2026-05-02T04:07:03.515Z"),
+                new Date("2026-05-02T03:33:09.363Z"),
                 location
             );
 
@@ -974,7 +974,7 @@ describe("Calendar.reckon() between Easter and Midsummer in leap year 2025", () 
     const location = DEFAULT_LOCATION;
 
     const easterOpening =
-        new Date("2025-04-13T03:46:03.499Z");
+        new Date("2025-04-13T03:14:37.738Z");
 
     function advanceBoundaries(startDate, numberOfBoundaries) {
         let boundary = {
@@ -1101,7 +1101,7 @@ describe("Calendar.reckon() between Easter and Midsummer in leap year 2025", () 
         // Threelitha opens at this boundary, 89 nights after Easter
         // and 29 nights before Midsummer.
         const threelithaOpening =
-            new Date("2025-07-11T04:45:22.787Z");
+            new Date("2025-07-11T04:06:59.217Z");
 
         const result = Calendar.reckon(
             threelithaOpening,

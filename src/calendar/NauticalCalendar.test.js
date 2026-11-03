@@ -4,6 +4,7 @@ import { Calendar } from './Calendar.js';
 import { NauticalCalendar } from './NauticalCalendar.js';
 import GermanicCalendarUI from '../ui/GermanicCalendarUI.js';
 import { Astronomy } from '../astronomy/Astronomy.js';
+import { CalendarCore } from './CalendarCore.js';
 const location = { latitude: 34.2257, longitude: -117.189, timeZone: 'America/Los_Angeles' };
 afterEach(() => vi.restoreAllMocks());
 describe('proposed nautical night opening', () => {
@@ -16,21 +17,24 @@ describe('proposed nautical night opening', () => {
         const display = GermanicCalendarUI.getDisplay(date, location, NauticalCalendar);
         expect(display.nightStart).toContain('Nautical Twilight');
         expect(display.nightStart).not.toContain('Astronomical Darkness');
-        expect(Calendar.getNightBoundary(date, location).name).toBe('Astronomical Darkness');
+        expect(Calendar.getNightBoundary(date, location).name).toBe('Nautical Twilight');
+        expect(Calendar.reckon(date, location)).toEqual(candidate);
+        expect(GermanicCalendarUI.getDisplay(date, location).nightStart).toContain('Nautical Twilight');
     }, 30000);
     it('uses the unrefracted topocentric solar center at -12 after the same solar noon', () => {
         const date = new Date('2026-11-01T12:00Z');
         const boundary = C.getNightBoundary(date, location);
-        const old = Calendar.getNightBoundary(date, location);
+        const core = CalendarCore.getNightBoundary(date, location);
         expect(boundary.name).toBe('Nautical Twilight');
         expect(boundary.method).toBe('astronomical_darkness'); // Compatibility key; display name identifies the altitude.
         expect(boundary.solarAltitudeDeg).toBeCloseTo(-12, 5);
         expect(boundary.date > boundary.solarNoon).toBe(true);
-        expect(boundary.solarNoon).toEqual(old.solarNoon);
-        expect(boundary.date < old.date).toBe(true);
+        expect(CalendarCore.ASTRONOMICAL_DARKNESS_ALTITUDE_DEG).toBe(-12);
+        expect(boundary.solarNoon).toEqual(core.solarNoon);
+        expect(boundary.date).toEqual(core.date);
         expect(C.getGermanicNightStart(boundary.date, location)).toEqual(boundary);
         expect(C.getNextGermanicNightStart(boundary.date, location).date > boundary.date).toBe(true);
-        expect(old.name).toBe('Astronomical Darkness');
+        expect(core.name).toBe('Nautical Twilight');
     });
     it('uses the unchanged post-noon 225-degree fallback when no -12 crossing occurs', () => {
         const polar = { latitude: 69.6492, longitude: 18.9553, timeZone: 'Europe/Oslo' };

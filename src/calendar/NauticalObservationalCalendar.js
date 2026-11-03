@@ -1,6 +1,6 @@
 import { ObservationalCalendar } from './ObservationalCalendar.js';
 
-/** Proposed primary boundary. Production context awaits acceptance of its audit. */
+/** Unnamed observational policy for the accepted nautical boundary. */
 export class NauticalObservationalCalendar extends ObservationalCalendar {
     static ASTRONOMICAL_DARKNESS_ALTITUDE_DEG = -12;
 }

@@ -1,8 +1,9 @@
 ﻿import { ObservationalCalendar } from './ObservationalCalendar.js';
 import { Astronomy } from '../astronomy/Astronomy.js';
 import { NORMAL_MONTHS, LEAP_MONTHS, NORMAL_MOON_NAMES, LEAP_MOON_NAMES, HOLYTIDES } from './CalendarCore.js';
-import { establishedMonthOpenings } from './established-month-openings.js';
-import { establishedLocation, establishedYears } from './established-year-sequence.js';
+import { establishedMonthOpenings } from './nautical-month-openings.js';
+import { establishedYears } from './nautical-year-sequence.js';
+import { establishedLocation } from './established-year-sequence.js';
 
 const monthCache = new Map();
 const diagnostic = reason => Object.assign(new Error(reason), { code: reason });
@@ -12,6 +13,7 @@ const diagnostic = reason => Object.assign(new Error(reason), { code: reason });
  * The calibrated sequence supplies names only where their context is known.
  */
 export class Calendar extends ObservationalCalendar {
+    static ASTRONOMICAL_DARKNESS_ALTITUDE_DEG = -12;
     static establishedLocation = establishedLocation;
     static establishedYears = establishedYears;
     static establishedMonthOpenings = establishedMonthOpenings;

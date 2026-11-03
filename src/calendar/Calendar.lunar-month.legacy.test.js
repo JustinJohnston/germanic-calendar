@@ -14,7 +14,7 @@ describe('experimental seed and full-moon regulator', () => {
     it('puts the 1601 Afteryule full moon in Night 15 by counting fourteen boundaries back', () => {
         const { anchor } = sequence;
         expect(anchor.fullMoon.date.toISOString()).toBe('1601-01-18T14:45:45.679Z');
-        expect(anchor.start.date.toISOString()).toBe('1601-01-04T02:22:08.422Z');
+        expect(anchor.start.date.toISOString()).toBe('1601-01-04T01:51:39.957Z');
         expect(anchor.k).toBe(-4935);
         expect(sequence.months[0].nightStarts[14]).toEqual(anchor.night15);
         expect(sequence.months[0].fullMoon.nightNumber).toBe(15);

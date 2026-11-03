@@ -45,9 +45,9 @@ beforeAll(() => {
         const end = midnight(nextDay);
         // Astronomy is the physical oracle; Calendar alone assigns priority.
         const events = Astronomy.calculateSolarEveningEvents(noonFor(day), LOCATION.latitude,
-            LOCATION.longitude, -18, 225);
+            LOCATION.longitude, -12, 225);
         const boundary = events.altitudeCrossing
-            ? { name: "Astronomical Darkness", date: events.altitudeCrossing }
+            ? { name: "Nautical Twilight", date: events.altitudeCrossing }
             : { name: "Nattmal", date: events.azimuthCrossing };
         days.push({ day, start, end, boundary });
     }
@@ -103,8 +103,8 @@ describe("Tromso complete-year boundary consistency", () => {
 
 describe("Tromso complete Germanic years", () => {
     it.each([
-        [2025, true, "2025-01-13T16:30:04.636Z", "2026-02-01T17:22:21.644Z"],
-        [2026, false, "2026-02-01T17:22:21.644Z", "2027-01-22T16:51:41.924Z"],
+        [2025, true, "2025-01-13T15:15:32.367Z", "2026-02-01T16:12:11.765Z"],
+        [2026, false, "2026-02-01T16:12:11.765Z", "2027-01-22T15:39:25.023Z"],
     ])("checks every month and counted night in Germanic year %i", (year, leap, start, end) => {
         const probe = new Date(`${year}-06-15T12:00:00Z`);
         const boundaries = Calendar.getGermanicYearBoundaries(probe, LOCATION);
@@ -146,9 +146,9 @@ describe("Tromso complete Germanic years", () => {
     }, 120000);
 
     it.each([
-        ["2025-01-13T16:30:04.636Z", 2025],
-        ["2026-02-01T17:22:21.644Z", 2026],
-        ["2027-01-22T16:51:41.924Z", 2027],
+        ["2025-01-13T15:15:32.367Z", 2025],
+        ["2026-02-01T16:12:11.765Z", 2026],
+        ["2027-01-22T15:39:25.023Z", 2027],
     ])("changes Germanic year exactly at %s", (input, year) => {
         const opening = new Date(input);
         const before = Calendar.reckon(new Date(opening.getTime() - 1), LOCATION);

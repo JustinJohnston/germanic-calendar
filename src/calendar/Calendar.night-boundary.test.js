@@ -18,13 +18,13 @@ function verifyPosition(boundary, location) {
     expect(boundary.solarAltitudeDeg).toBe(sun.altitudeDeg);
     expect(boundary.solarAzimuthDeg).toBe(sun.azimuthDeg);
     if (boundary.method === 'astronomical_darkness') {
-        expect(Math.abs(sun.altitudeDeg + 18)).toBeLessThan(0.000005);
-        expect(sunAt(new Date(+boundary.date - 1000), location).altitudeDeg).toBeGreaterThan(-18);
-        expect(sunAt(new Date(+boundary.date + 1000), location).altitudeDeg).toBeLessThan(-18);
+        expect(Math.abs(sun.altitudeDeg + 12)).toBeLessThan(0.000005);
+        expect(sunAt(new Date(+boundary.date - 1000), location).altitudeDeg).toBeGreaterThan(-12);
+        expect(sunAt(new Date(+boundary.date + 1000), location).altitudeDeg).toBeLessThan(-12);
     } else {
         expect(boundary.method).toBe('nattmal');
         expect(Math.abs(sun.azimuthDeg - 225)).toBeLessThan(0.00001);
-        expect(boundary.minimumSolarAltitudeDeg).toBeGreaterThanOrEqual(-18 - 1e-7);
+        expect(boundary.minimumSolarAltitudeDeg).toBeGreaterThanOrEqual(-12 - 1e-7);
     }
 }
 
@@ -36,7 +36,7 @@ describe('solar-position night boundary hierarchy', () => {
         expect(sky.solarEvents.find(event => event.name === 'Sunrise')).toBeUndefined();
         const boundary = C.getNightBoundary(date, TROMSO);
         expect(boundary.method).toBe('astronomical_darkness');
-        const events = A.calculateSolarEveningEvents(date, TROMSO.latitude, TROMSO.longitude, -18, 225);
+        const events = A.calculateSolarEveningEvents(date, TROMSO.latitude, TROMSO.longitude, -12, 225);
         // Southwest occurs earlier; darkness still takes priority.
         expect(events.azimuthCrossing < events.altitudeCrossing).toBe(true);
         expect(boundary.date).toEqual(events.altitudeCrossing);
@@ -96,7 +96,7 @@ describe('solar-position night boundary hierarchy', () => {
         });
         expect(() => C.getGermanicNightStart(noon('2026-06-21'), polar)).toThrow(/UNDEFINED_POLAR_AZIMUTH/);
         // In the southern summer the Sun can remain north of the observer:
-        // neither -18 degrees nor a southwest bearing occurs after transit.
+        // neither -12 degrees nor a southwest bearing occurs after transit.
         const southern = { latitude: -30, longitude: 0, timeZone: 'UTC' };
         const events = A.calculateSolarEveningEvents(noon('2026-12-21'), -30, 0, -89, 90);
         expect(events.altitudeCrossing).toBeNull();
@@ -141,12 +141,12 @@ describe('Tromso yearly continuity and seasonal thresholds', () => {
 
     it('retains a narrow descending crossing near the tangent instead of missing its bracket', () => {
         const date = noon('2026-03-25');
-        const eventsAt = latitude => A.calculateSolarEveningEvents(date, latitude, TROMSO.longitude, -18, 225);
-        let low = 65, high = 75;
+        const eventsAt = latitude => A.calculateSolarEveningEvents(date, latitude, TROMSO.longitude, -12, 225);
+        let low = 65, high = 85;
         // Locate the actual limiting latitude using continuous solar geometry.
         for (let i = 0; i < 35; i++) {
             const mid = (low + high) / 2;
-            if (eventsAt(mid).minimumAltitudeDeg < -18) low = mid; else high = mid;
+            if (eventsAt(mid).minimumAltitudeDeg < -12) low = mid; else high = mid;
         }
         const critical = (low + high) / 2;
         const below = eventsAt(critical - 0.00001);
@@ -163,7 +163,7 @@ describe('Tromso yearly continuity and seasonal thresholds', () => {
     it('preserves the owning weekday when darkness falls after civil midnight', () => {
         // Discover the case instead of assuming a fixed transition date.
         let boundary;
-        for (let day = 1; day <= 31; day++) {
+        for (let day = 1; day <= 365; day++) {
             const candidate = C.getNightBoundary(new Date(Date.UTC(2026, 3, day, 12)), UPPSALA);
             const owner = C.getLocalDayBounds(candidate.solarNoon, UPPSALA);
             if (+candidate.date >= +owner.end) { boundary = candidate; break; }

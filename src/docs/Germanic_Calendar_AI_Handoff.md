@@ -1,3 +1,5 @@
+Production promotion accepted November 2, 2026: Calendar now uses the audited -12-degree Nautical Twilight boundary and nautical month/year context. The 225-degree fallback, nearest-opening ownership, astronomy formulas and Ereryule-19 leap rule are unchanged. Earlier review statements below describe the pre-promotion state.
+
 # Germanic Calendar Project --- Architecture and AI Handoff
 
 ## Proposed -12-degree boundary review

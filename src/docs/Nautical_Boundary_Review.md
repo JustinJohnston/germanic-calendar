@@ -1,3 +1,5 @@
+Production promotion accepted November 2, 2026: Calendar now uses the audited -12-degree Nautical Twilight boundary and nautical month/year context. The 225-degree fallback, nearest-opening ownership, astronomy formulas and Ereryule-19 leap rule are unchanged. Earlier review statements below describe the pre-promotion state.
+
 # Proposed -12-degree Germanic night boundary
 
 Review candidate: production continues to use its accepted -18-degree context until this audit is accepted. `NauticalCalendar` runs the same production facade with regenerated -12-degree openings and year sequence. The UI preview accepts this calendar and labels its primary opening Nautical Twilight. Astronomy formulas, solar-noon-cycle ownership, 225-degree fallback, nearest-opening event ownership and Ereryule-19 classification are unchanged.
