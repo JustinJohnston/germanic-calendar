@@ -1,13 +1,13 @@
 import fs from 'node:fs';
-import { ObservationalCalendar as C } from '../src/calendar/ObservationalCalendar.js';
-import { Astronomy as A } from '../src/astronomy/Astronomy.js';
+import { NauticalObservationalCalendar as C } from '../../src/calendar/NauticalObservationalCalendar.js';
+import { Astronomy as A } from '../../src/astronomy/Astronomy.js';
 const location = { latitude: 34.2257, longitude: -117.189, timeZone: 'America/Los_Angeles' };
 const raw = fs.readFileSync('src/docs/data/experimental-lunar-months.csv', 'utf8').trim().split(/\r?\n/).slice(1).map(r => r.split(','));
 const comparisons = [];
 for (const targetK of [-4920, -2760, 309, 419, 2460]) {
     const seedK = targetK - 12;
     const seed = raw.find(r => r[0] === 'Project default' && Number(r[1]) === seedK);
-    let start = C.getGermanicNightStart(new Date(seed[2]), location);
+    let start = C.getNightBoundary(new Date(Date.parse(seed[2]) - 12 * 3600000), location);
     const continuous = [];
     let divergence = null;
     for (let k = seedK; k <= targetK; k++) {
@@ -39,5 +39,5 @@ for (const targetK of [-4920, -2760, 309, 419, 2460]) {
         candidates: reconstructed.candidates.map(m => ({ start: m.start.date, end: m.end.date })), checks,
         matches: !divergence && reconstructed.valid && checks.length > 0 && checks.every(c => c.matches) });
 }
-fs.writeFileSync('src/docs/data/observational-calendar-reconciliation.json', JSON.stringify(comparisons, null, 2) + '\n');
+fs.writeFileSync('src/docs/data/nautical-calendar-reconciliation.json', JSON.stringify(comparisons, null, 2) + '\n');
 console.log(JSON.stringify(comparisons.map(({ targetK, divergence, reconstructionReason, matches }) => ({ targetK, divergence, reconstructionReason, matches }))));

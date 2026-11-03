@@ -1,7 +1,7 @@
 ﻿import fs from 'node:fs';
-import { Calendar as Current } from '../src/calendar/Calendar.js';
-import { CalendarCore as Previous } from '../src/calendar/CalendarCore.js';
-import { establishedLocation as location } from '../src/calendar/established-year-sequence.js';
+import { Calendar as Current } from '../../src/calendar/Calendar.js';
+import { CalendarCore as Previous } from '../../src/calendar/CalendarCore.js';
+import { establishedLocation as location } from '../../src/calendar/established-year-sequence.js';
 const changes = [];
 for (const input of ['2026-09-18T17:40:00-07:00', '2026-09-27T03:02:59.137Z', '2027-01-22T02:35:18.707Z', '2033-06-01T12:00:00Z', '2034-02-03T10:04:33.887Z']) {
     const date = new Date(input);

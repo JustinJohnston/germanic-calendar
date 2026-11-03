@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
-import { Calendar as C } from '../src/calendar/Calendar.js';
-import { ereryuleLeapRule, namesForYear, solveEreryuleExperiment } from '../src/calendar/ereryule-leap-rule-experiment.js';
+import { Calendar as C } from '../../src/calendar/Calendar.js';
+import { ereryuleLeapRule, namesForYear, solveEreryuleExperiment } from '../../src/calendar/ereryule-leap-rule-experiment.js';
 const data = new URL('../src/docs/data/', import.meta.url);
 const broad = JSON.parse(fs.readFileSync(new URL('ereryule-solstice-intercalation-audit.json', data), 'utf8'));
 const protectedPaths = ['../src/calendar/Calendar.js', '../src/astronomy/Astronomy.js', '../src/docs/data/experimental-lunar-months.csv', '../src/docs/data/experimental-lunar-months.json'];

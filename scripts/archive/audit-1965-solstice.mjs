@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import { Calendar as C } from '../src/calendar/Calendar.js';
-import { Astronomy as A } from '../src/astronomy/Astronomy.js';
+import { Calendar as C } from '../../src/calendar/Calendar.js';
+import { Astronomy as A } from '../../src/astronomy/Astronomy.js';
 const location = { latitude: 34.2257, longitude: -117.189, timeZone: 'America/Los_Angeles' };
 const rows = fs.readFileSync(new URL('../src/docs/data/experimental-lunar-months.csv', import.meta.url), 'utf8').trim().split(/\r?\n/).slice(1)
     .map(line => line.split(',')).filter(r => r[0] === 'Project default');

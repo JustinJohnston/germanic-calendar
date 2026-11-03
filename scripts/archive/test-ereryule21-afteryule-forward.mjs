@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
-import { propagateEreryule2002Forward } from '../src/calendar/ereryule-2002-forward-experiment.js';
+import { propagateEreryule2002Forward } from '../../src/calendar/ereryule-2002-forward-experiment.js';
 const data = new URL('../src/docs/data/', import.meta.url);
 const previous = JSON.parse(fs.readFileSync(new URL('ereryule-2002-forward-leap-test.json', data), 'utf8'));
 const paths = ['../src/calendar/Calendar.js', '../src/astronomy/Astronomy.js', '../src/docs/data/experimental-lunar-months.csv',
@@ -9,9 +9,9 @@ const paths = ['../src/calendar/Calendar.js', '../src/astronomy/Astronomy.js', '
 const hashes = () => paths.map(p => crypto.createHash('sha256').update(fs.readFileSync(new URL(p, import.meta.url))).digest('hex'));
 const before = hashes();
 const verifiedLeapYears = [2004, 2006, 2009, 2012, 2015, 2017, 2020, 2023, 2025, 2028, 2031, 2033, 2036];
-const leapRule = (month, night) => month === 'Ereryule' && night >= 19 || month === 'Afteryule';
-assert.equal(leapRule('Ereryule', 18), false);
-assert.equal(leapRule('Ereryule', 19), true);
+const leapRule = (month, night) => month === 'Ereryule' && night >= 21 || month === 'Afteryule';
+assert.equal(leapRule('Ereryule', 20), false);
+assert.equal(leapRule('Ereryule', 21), true);
 assert.equal(leapRule('Afteryule', 1), true);
 assert.equal(leapRule('Afteryule', 30), true);
 assert.equal(leapRule('Blotemonth', 30), false);
@@ -31,12 +31,12 @@ const summary = { total: rows.length, agreements: rows.length - mismatches.lengt
     falsePositives: rows.filter(r => r.leap && !r.expectedLeap).map(r => r.year), falseNegatives: rows.filter(r => !r.leap && r.expectedLeap).map(r => r.year),
     outsideRangeVerified: verifiedLeapYears.filter(y => y > 2035 || y < 2003) };
 assert.deepEqual(hashes(), before);
-fs.writeFileSync(new URL('ereryule19-afteryule-forward-test.json', data), JSON.stringify({ rule: 'Ereryule night>=19 OR any Afteryule night',
+fs.writeFileSync(new URL('ereryule21-afteryule-forward-test.json', data), JSON.stringify({ rule: 'Ereryule night>=21 OR any Afteryule night',
     calibration, verifiedLeapYears, expectationConvention: 'supplied list treated as complete within2003-2035; unlisted years expected normal;2036 outside scope',
     summary, rows, namedMonths: experiment.namedMonths }, null, 2) + '\n');
 const cls = b => b ? 'INTERCALARY' : 'NORMAL';
-const doc = ['# Forward leap test: Ereryule19+ or any Afteryule', '',
-    'Standalone diagnostic; production and previous tests are unchanged. Uses the same independent December19,2002 opening=Ereryule15 seed (k36). Only the policy changes: Ereryule19 through end OR any Afteryule night predicts the following year INTERCALARY; otherwise NORMAL. Names are propagated anew forward, inserting Threelitha after Ererlitha when predicted. No supplied expected result determines the propagation.', '',
+const doc = ['# Forward leap test: Ereryule21+ or any Afteryule', '',
+    'Standalone diagnostic; production and previous tests are unchanged. Uses the same independent December19,2002 opening=Ereryule15 seed (k36). Only the policy changes: Ereryule21 through end OR any Afteryule night predicts the following year INTERCALARY; otherwise NORMAL. Names are propagated anew forward, inserting Threelitha after Ererlitha when predicted. No supplied expected result determines the propagation.', '',
     'YearY uses the exact DecemberY-1 solstice. Exact event/month/night inputs are reused from the preceding validated2003-2035 experiment. The supplied leap list is treated as complete within that timeframe; unlisted years are expected normal.2036 is retained as independently verified but outside this run, not silently tested or used as a seed.', '',
     '| Following year | Preceding winter solstice UTC | Named position | Month length | Prediction | Supplied expectation | Match |',
     '| ---: | --- | --- | ---: | --- | --- | --- |',
@@ -49,6 +49,6 @@ const doc = ['# Forward leap test: Ereryule19+ or any Afteryule', '',
     ...rows.filter(r => r.solsticeMonth === 'Ereryule' && r.solsticeNight >= 19 && r.solsticeNight <= 22 || r.solsticeMonth === 'Afteryule')
         .map(r => `| ${r.year} | ${r.solsticeMonth} ${r.solsticeNight} | ${r.solstice} | ${r.nightStart} | ${r.nextNightStart} | ${cls(r.leap)} |`), '',
     '## Reproduction and checks', '',
-    '`node scripts/test-ereryule19-afteryule-forward.mjs`. Assertions cover Ereryule18 normal/19 intercalary, Afteryule1 and30 intercalary, Blotemonth30 normal, exact reproduction of the prior default experiment,33year coverage, all results following only the new named policy, and unchanged production/accepted-data/previous-output hashes. Expected classifications are comparison only; no assertion forces agreement.', ''];
-fs.writeFileSync(new URL('../src/docs/Ereryule19_Afteryule_Forward_Test.md', import.meta.url), doc.join('\n'));
+    '`node scripts/test-ereryule21-afteryule-forward.mjs`. Assertions cover Ereryule20 normal/21 intercalary, Afteryule1 and30 intercalary, Blotemonth30 normal, exact reproduction of the prior default experiment,33year coverage, all results following only the new named policy, and unchanged production/accepted-data/previous-output hashes. Expected classifications are comparison only; no assertion forces agreement.', ''];
+fs.writeFileSync(new URL('../src/docs/Ereryule21_Afteryule_Forward_Test.md', import.meta.url), doc.join('\n'));
 console.log(JSON.stringify({ summary, rows: rows.map(r => ({ year: r.year, position: `${r.solsticeMonth} ${r.solsticeNight}`, leap: r.leap })) }));

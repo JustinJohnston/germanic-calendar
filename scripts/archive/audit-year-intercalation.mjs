@@ -1,8 +1,8 @@
 // Read-only calendar audit; writes only its report artifacts.
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import { Calendar } from '../src/calendar/Calendar.js';
-import { Astronomy } from '../src/astronomy/Astronomy.js';
+import { Calendar } from '../../src/calendar/Calendar.js';
+import { Astronomy } from '../../src/astronomy/Astronomy.js';
 
 const location = { latitude: 34.2257, longitude: -117.189, timeZone: 'America/Los_Angeles' };
 const years = [1623, 1643, 1737, 1757, 1776, 1795, 1852, 1871, 1966, 2109, 2129, 2148];

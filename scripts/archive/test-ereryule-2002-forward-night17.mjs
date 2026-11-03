@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
-import { propagateEreryule2002Forward } from '../src/calendar/ereryule-2002-forward-experiment.js';
+import { propagateEreryule2002Forward } from '../../src/calendar/ereryule-2002-forward-experiment.js';
 const data = new URL('../src/docs/data/', import.meta.url);
 const previous = JSON.parse(fs.readFileSync(new URL('ereryule-2002-forward-leap-test.json', data), 'utf8'));
 assert.ok(previous.calibration.compatible && !previous.stopped);

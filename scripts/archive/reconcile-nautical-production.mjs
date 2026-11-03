@@ -1,7 +1,7 @@
 ﻿import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import { NauticalCalendar as C } from '../src/calendar/NauticalCalendar.js';
-import { establishedLocation as location } from '../src/calendar/established-year-sequence.js';
+import { NauticalCalendar as C } from '../../src/calendar/NauticalCalendar.js';
+import { establishedLocation as location } from '../../src/calendar/established-year-sequence.js';
 const audit = JSON.parse(fs.readFileSync('src/docs/data/nautical-calendar-audit.json', 'utf8'));
 const differences = [];
 let nights = 0;

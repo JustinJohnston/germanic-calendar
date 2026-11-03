@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
-import { Calendar as C } from '../src/calendar/Calendar.js';
-import { Astronomy as A } from '../src/astronomy/Astronomy.js';
+import { Calendar as C } from '../../src/calendar/Calendar.js';
+import { Astronomy as A } from '../../src/astronomy/Astronomy.js';
 const data = new URL('../src/docs/data/', import.meta.url);
 const prior = JSON.parse(fs.readFileSync(new URL('nordberg-night-intercalation-audit.json', data), 'utf8'));
 const expected = [1612, 1680, 1699, 1775, 1794, 1851, 1870, 1889, 2033, 2185];

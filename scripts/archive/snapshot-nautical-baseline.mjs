@@ -1,7 +1,7 @@
 ﻿import fs from 'node:fs';
-import { Calendar as C } from '../src/calendar/Calendar.js';
-import { establishedLocation as location, establishedYears } from '../src/calendar/established-year-sequence.js';
-import { establishedMonthOpenings } from '../src/calendar/established-month-openings.js';
+import { Calendar as C } from '../../src/calendar/Calendar.js';
+import { establishedLocation as location, establishedYears } from '../../src/calendar/established-year-sequence.js';
+import { establishedMonthOpenings } from '../../src/calendar/established-month-openings.js';
 const rows = [];
 for (const [k] of establishedMonthOpenings) {
     const month = C.getObservedMonth(k, location);

@@ -3,7 +3,7 @@
 // Every run starts from the SAME approved 1601 Afteryule seed; no reseeding.
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { Calendar } from '../src/calendar/Calendar.js';
+import { Calendar } from '../../src/calendar/Calendar.js';
 
 const directory = fileURLToPath(new URL('../src/docs/data/', import.meta.url));
 fs.mkdirSync(directory, { recursive: true });

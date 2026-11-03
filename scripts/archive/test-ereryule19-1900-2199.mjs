@@ -1,9 +1,9 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
-import { Calendar as C } from '../src/calendar/Calendar.js';
-import { Astronomy as A } from '../src/astronomy/Astronomy.js';
-import { propagateEreryule2002Forward } from '../src/calendar/ereryule-2002-forward-experiment.js';
+import { Calendar as C } from '../../src/calendar/Calendar.js';
+import { Astronomy as A } from '../../src/astronomy/Astronomy.js';
+import { propagateEreryule2002Forward } from '../../src/calendar/ereryule-2002-forward-experiment.js';
 const data = new URL('../src/docs/data/', import.meta.url);
 const location = { latitude: 34.2257, longitude: -117.189, timeZone: 'America/Los_Angeles' };
 const protectedPaths = ['../src/calendar/Calendar.js', '../src/astronomy/Astronomy.js', '../src/docs/data/experimental-lunar-months.csv'];

@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import { Calendar as C } from '../src/calendar/Calendar.js';
-import { Astronomy as A } from '../src/astronomy/Astronomy.js';
+import { Calendar as C } from '../../src/calendar/Calendar.js';
+import { Astronomy as A } from '../../src/astronomy/Astronomy.js';
 
 const directory = new URL('../src/docs/data/', import.meta.url);
 const prior = JSON.parse(fs.readFileSync(new URL('year-intercalation-audit.json', directory), 'utf8'));

@@ -1,7 +1,7 @@
 import fs from 'node:fs';
-import { Calendar as PreviousCalendar } from '../src/calendar/Calendar.js';
-import { Astronomy } from '../src/astronomy/Astronomy.js';
-import { establishedLocation } from '../src/calendar/established-year-sequence.js';
+import { Calendar as PreviousCalendar } from '../../src/calendar/Calendar.js';
+import { Astronomy } from '../../src/astronomy/Astronomy.js';
+import { establishedLocation } from '../../src/calendar/established-year-sequence.js';
 const read = name => JSON.parse(fs.readFileSync(`src/docs/data/${name}.json`, 'utf8'));
 const previous = read('observational-calendar-audit');
 const current = read('nautical-calendar-audit');

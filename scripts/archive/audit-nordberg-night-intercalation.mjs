@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
-import { Calendar as C } from '../src/calendar/Calendar.js';
-import { Astronomy as A } from '../src/astronomy/Astronomy.js';
+import { Calendar as C } from '../../src/calendar/Calendar.js';
+import { Astronomy as A } from '../../src/astronomy/Astronomy.js';
 
 const data = new URL('../src/docs/data/', import.meta.url);
 const read = name => JSON.parse(fs.readFileSync(new URL(name, data), 'utf8'));

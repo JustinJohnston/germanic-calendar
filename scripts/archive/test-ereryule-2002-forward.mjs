@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
-import { Calendar as C } from '../src/calendar/Calendar.js';
-import { propagateEreryule2002Forward } from '../src/calendar/ereryule-2002-forward-experiment.js';
+import { Calendar as C } from '../../src/calendar/Calendar.js';
+import { propagateEreryule2002Forward } from '../../src/calendar/ereryule-2002-forward-experiment.js';
 const data = new URL('../src/docs/data/', import.meta.url);
 const raw = fs.readFileSync(new URL('experimental-lunar-months.csv', data), 'utf8').trim().split(/\r?\n/).slice(1)
     .map(line => line.split(',')).filter(r => r[0] === 'Project default');
