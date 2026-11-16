@@ -3,6 +3,8 @@ import { getGermanicNightStart,
         getAdjacentLunarNightBoundary,
         assignAstronomicalEvent
 } from './Night.js';
+import { establishedMonthOpenings } from "./nautical-month-openings.js";
+import { establishedLocation } from "./established-year-sequence.js";
 
 
 /** Count intervals in an ordered list of actual boundary instants.
@@ -117,7 +119,7 @@ export function buildLunarMonth(start, k, location) {
             ? 'NOT_A_30_NIGHT_MONTH' : 'NO_QUALIFYING_OBSERVATION' }, observations };
 }
 
-function getGermanicMonthStart(fullMoon, location, getObservedMonth) {
+export function getGermanicMonthStart(fullMoon, location, getObservedMonth) {
     return getObservedMonth(fullMoon.k, location).start;
 }
 
@@ -138,6 +140,31 @@ export function synchronizeMonthStart(start, fullMoon, location) {
         correction: { type: Math.abs(shift) === 1 ? 'FULL_MOON_CORRECTION' : 'RECONSTRUCTION_REQUIRED', shift } };
 }
 
+export function getGermanicMonth(date, boundaries, months) {
+    const requestedTime = date.getTime();
+
+    return months.find((month, index) => {
+        const monthStart = month.start;
+
+        const nextMonth = months[index + 1];
+
+        const nextMonthStart = nextMonth
+            ? nextMonth.start
+            : boundaries.endSunset;
+
+        return (
+            requestedTime >= monthStart.date.getTime() &&
+            requestedTime < nextMonthStart.date.getTime()
+        );
+    });
+}
+
+export function getGermanicMonthNightStart(date, boundaries, months) {
+    const month = getGermanicMonth(date, boundaries, months);
+
+    return month.start;
+}
+
 export function buildObservedMonth(start, k, location, { previousMonth = null } = {}) {
     const fullMoon = { date: Astronomy.calculateLunation(k).fullMoonDate };
     const sync = synchronizeMonthStart(start, fullMoon, location);
@@ -148,7 +175,7 @@ export function buildObservedMonth(start, k, location, { previousMonth = null } 
     if (previousMonth && +previousMonth.end.date !== +sync.start.date)
         return { valid: false, reason: 'ADJACENT_MONTH_RECONSTRUCTION_REQUIRED', synchronization: sync };
     const month = buildLunarMonth(sync.start, k, location);
-    return { ...month, valid: true, observational: true, synchronization: sync,
+    return { experimental: true, ...month, valid: true, observational: true, synchronization: sync,
         decision: { ...month.decision, reason: month.crescentOverride.applied
             ? 'VISIBLE_CRESCENT_CORRECTION' : month.decision.reason },
         corrections: [sync.correction, month.crescentOverride.applied ? { type: 'VISIBLE_CRESCENT_CORRECTION' } : null].filter(Boolean) };
@@ -260,4 +287,159 @@ export function reconstructObservedMonth(k, location, { lookback = 4 } = {}) {
     const candidates = [...new Map(paths.map(path => { const m = path.at(-1); return [`${+m.start.date}:${+m.end.date}`, m]; })).values()];
     return { valid: candidates.length === 1, reason: candidates.length === 1 ? null
         : candidates.length ? 'AMBIGUOUS_RECONSTRUCTION' : 'NO_RECONSTRUCTION', candidates, paths };
+}
+
+const observedMonthCache = new Map();
+
+const monthDiagnostic = reason =>
+    Object.assign(new Error(reason), { code: reason });
+
+export function getObservedMonth(
+    k,
+    location,
+    {
+        darknessAltitude = -12,
+        getNightStart = getGermanicNightStart,
+        buildMonth = buildObservedMonth,
+        reconstructMonth = reconstructObservedMonth
+    } = {}
+) {
+    const key = JSON.stringify([
+        location.latitude,
+        location.longitude,
+        location.timeZone,
+        darknessAltitude,
+        k
+    ]);
+
+    if (!observedMonthCache.has(key)) {
+        const isEstablishedLocation = Object.keys(
+            establishedLocation
+        ).every(
+            key => location[key] === establishedLocation[key]
+        );
+
+        const established = isEstablishedLocation
+            ? establishedMonthOpenings.find(row => row[0] === k)
+            : null;
+
+        if (established) {
+            const start = getNightStart(
+                new Date(established[1]),
+                location
+            );
+
+            const month = buildMonth(start, k, location);
+
+            if (!month.valid) {
+                throw monthDiagnostic(month.reason);
+            }
+
+            if (
+                +month.start.date !== Date.parse(established[1]) ||
+                +month.end.date !== Date.parse(established[2])
+            ) {
+                throw monthDiagnostic(
+                    "ESTABLISHED_MONTH_BOUNDARY_CONFLICT"
+                );
+            }
+
+            observedMonthCache.set(key, month);
+        } else {
+            const reconstruction = reconstructMonth(k, location);
+
+            if (!reconstruction.valid) {
+                throw monthDiagnostic(reconstruction.reason);
+            }
+
+            observedMonthCache.set(
+                key,
+                reconstruction.candidates[0]
+            );
+        }
+    }
+
+    return structuredClone(observedMonthCache.get(key));
+}
+
+export function reckonObserved(
+    date,
+    location,
+        {
+        establishedMonths = [],
+        namedMonths = [],
+        event = false,
+        reconstructMonth = reconstructObservedMonth
+    } = {}
+) {
+    const opening = event
+        ? assignAstronomicalEvent(date, location).opening
+        : getGermanicNightStart(date, location);
+
+    let month = establishedMonths.find(
+        m => m.start.date <= opening.date &&
+             opening.date < m.end.date
+    );
+
+    if (!month) {
+        const approximateK = Math.floor(
+            Astronomy.getLunationIndex(
+                Astronomy.getJulianDay(date)
+            )
+        );
+
+        const matches = [];
+
+        for (
+            let k = approximateK - 1;
+            k <= approximateK + 1;
+            k++
+        ) {
+            const result = reconstructMonth(k, location);
+
+            if (!result.valid) {
+                return {
+                    valid: false,
+                    reason: result.reason,
+                    reconstruction: result
+                };
+            }
+
+            const candidate = result.candidates[0];
+
+            if (
+                candidate.start.date <= opening.date &&
+                opening.date < candidate.end.date
+            ) {
+                matches.push(candidate);
+            }
+        }
+
+        if (matches.length !== 1) {
+            return {
+                valid: false,
+                reason: "DATE_RECONSTRUCTION_AMBIGUOUS"
+            };
+        }
+
+        month = matches[0];
+    }
+
+    const named = namedMonths.find(
+        m => m.k === month.k
+    );
+
+    return {
+        valid: true,
+        date,
+        opening,
+        k: month.k,
+        month,
+        night: getLunarNightNumber(opening.date, month),
+        name: named?.name ?? null,
+        year: named?.ownerYear ?? null,
+        namingDiagnostic: named
+            ? null
+            : "ESTABLISHED_YEAR_NAMING_REQUIRED"
+    };
 }

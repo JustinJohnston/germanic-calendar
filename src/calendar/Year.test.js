@@ -21,6 +21,12 @@ import { ObservationalCalendar } from "./ObservationalCalendar.js";
 import { CalendarCore } from "./CalendarCore.js";
 import { Calendar } from "./Calendar.js";
 import { Astronomy } from "../astronomy/Astronomy.js";
+import { getGermanicMonth,
+        getGermanicMonthNightStart,
+        getObservedMonth,
+        reckonObserved,
+        buildLunarMonthSequence
+ } from "./Month.js";
 
 
 
@@ -520,5 +526,589 @@ describe("Legacy Regression Testing for Germanic year reckoning", () => {
         }
     });
 
+    it("matches production Germanic month selection", () => {
+        const location = Calendar.establishedLocation;
+
+        for (const year of [2023, 2026, 2033]) {
+            const date = new Date(Date.UTC(year, 5, 15, 12));
+
+            const boundaries = Calendar.getGermanicYearBoundaries(
+                date,
+                location
+            );
+
+            const months = Calendar.getGermanicYearMonths(
+                date,
+                location,
+                boundaries
+            );
+
+            const expected = Calendar.getGermanicMonth(
+                date,
+                location,
+                boundaries,
+                months
+            );
+
+            const actual = getGermanicMonth(
+                date,
+                boundaries,
+                months
+            );
+
+            expect(actual).toEqual(expected);
+        }
+    });
+
+    it("matches production Germanic month night starts", () => {
+        const location = Calendar.establishedLocation;
+
+        for (const year of [2023, 2026, 2033]) {
+            const date = new Date(Date.UTC(year, 5, 15, 12));
+
+            const boundaries = Calendar.getGermanicYearBoundaries(
+                date,
+                location
+            );
+
+            const months = Calendar.getGermanicYearMonths(
+                date,
+                location,
+                boundaries
+            );
+
+            const expected = Calendar.getGermanicMonthNightStart(
+                date,
+                location,
+                boundaries,
+                months
+            );
+
+            const actual = getGermanicMonthNightStart(
+                date,
+                boundaries,
+                months
+            );
+
+            expect(actual).toEqual(expected);
+        }
+    });
+
+    it("matches production observed months for established lunations", () => {
+        const location = Calendar.establishedLocation;
+
+        for (const year of [2023, 2026, 2033]) {
+            const row = Calendar.getEstablishedYear(year, location);
+
+            for (const k of [
+                row.startK,
+                row.startK + 1,
+                row.endK - 1
+            ]) {
+                const expected = Calendar.getObservedMonth(k, location);
+
+                const actual = getObservedMonth(k, location);
+
+                expect(actual).toEqual(expected);
+            }
+        }
+    });
+
+    it("uses astronomical reconstruction when no established month exists", () => {
+        const location = Calendar.establishedLocation;
+        const k = 99999;
+
+        const reconstructedMonth = {
+            k,
+            valid: true,
+            observational: true,
+            start: { date: new Date("2500-01-01T00:00:00Z") },
+            end: { date: new Date("2500-01-30T00:00:00Z") }
+        };
+
+        let reconstructionCalls = 0;
+
+        const actual = getObservedMonth(k, location, {
+            reconstructMonth: (requestedK, requestedLocation) => {
+                reconstructionCalls++;
+
+                expect(requestedK).toBe(k);
+                expect(requestedLocation).toEqual(location);
+
+                return {
+                    valid: true,
+                    reason: null,
+                    candidates: [reconstructedMonth]
+                };
+            }
+        });
+
+        expect(reconstructionCalls).toBe(1);
+        expect(actual).toEqual(reconstructedMonth);
+        expect(actual).not.toBe(reconstructedMonth);
+    });
+
+    it("preserves observed-month reconstruction failure diagnostics", () => {
+        const location = Calendar.establishedLocation;
+
+        const failures = [
+            { k: 99998, reason: "AMBIGUOUS_RECONSTRUCTION" },
+            { k: 99997, reason: "NO_RECONSTRUCTION" }
+        ];
+
+        for (const { k, reason } of failures) {
+            expect(() =>
+                getObservedMonth(k, location, {
+                    reconstructMonth: () => ({
+                        valid: false,
+                        reason,
+                        candidates: []
+                    })
+                })
+            ).toThrowError(reason);
+
+            try {
+                getObservedMonth(k, location, {
+                    reconstructMonth: () => ({
+                        valid: false,
+                        reason,
+                        candidates: []
+                    })
+                });
+            } catch (error) {
+                expect(error.code).toBe(reason);
+            }
+        }
+    });
+
+    it("caches observed months and returns independent clones", () => {
+        const location = Calendar.establishedLocation;
+        const k = 99996;
+
+        let reconstructionCalls = 0;
+
+        const reconstructMonth = () => {
+            reconstructionCalls++;
+
+            return {
+                valid: true,
+                reason: null,
+                candidates: [{
+                    k,
+                    valid: true,
+                    start: {
+                        date: new Date("2500-02-01T00:00:00Z")
+                    },
+                    end: {
+                        date: new Date("2500-03-01T00:00:00Z")
+                    }
+                }]
+            };
+        };
+
+        const first = getObservedMonth(k, location, {
+            reconstructMonth
+        });
+
+        first.start.date.setUTCFullYear(1900);
+
+        const second = getObservedMonth(k, location, {
+            reconstructMonth
+        });
+
+        expect(reconstructionCalls).toBe(1);
+
+        expect(second.start.date).toEqual(
+            new Date("2500-02-01T00:00:00Z")
+        );
+
+        expect(first).not.toBe(second);
+        expect(first.start).not.toBe(second.start);
+    });
+
+    it("rejects conflicting established month boundaries", () => {
+        const location = Calendar.establishedLocation;
+        const row = Calendar.getEstablishedYear(2026, location);
+        const k = row.startK;
+
+        let constructionCalls = 0;
+
+        expect(() =>
+            getObservedMonth(k, location, {
+                darknessAltitude: -11,
+                getNightStart: date => ({
+                    date,
+                    valid: true
+                }),
+                buildMonth: (start, requestedK) => {
+                    constructionCalls++;
+
+                    return {
+                        valid: true,
+                        k: requestedK,
+                        start,
+                        end: {
+                            date: new Date(
+                                start.date.getTime() + 1000
+                            )
+                        }
+                    };
+                }
+            })
+        ).toThrowError("ESTABLISHED_MONTH_BOUNDARY_CONFLICT");
+
+        expect(constructionCalls).toBe(1);
+    });
+
+    it("preserves invalid established-month construction diagnostics", () => {
+        const location = Calendar.establishedLocation;
+        const row = Calendar.getEstablishedYear(2026, location);
+
+        const k = row.startK;
+
+        let constructionCalls = 0;
+
+        try {
+            getObservedMonth(k, location, {
+                darknessAltitude: -10,
+                buildMonth: () => {
+                    constructionCalls++;
+
+                    return {
+                        valid: false,
+                        reason: "RECONSTRUCTION_REQUIRED"
+                    };
+                }
+            });
+
+            throw new Error("Expected getObservedMonth to throw");
+        } catch (error) {
+            expect(error.code).toBe("RECONSTRUCTION_REQUIRED");
+        }
+
+        expect(constructionCalls).toBe(1);
+    });
+
+    it("matches production observational date reckoning", () => {
+        const location = Calendar.establishedLocation;
+
+        for (const year of [2023, 2026, 2033]) {
+            const row = Calendar.getEstablishedYear(year, location);
+
+            const month = Calendar.getObservedMonth(
+                row.startK,
+                location
+            );
+
+            const date = new Date(
+                month.start.date.getTime() + 60 * 60 * 1000
+            );
+
+            const options = {
+                establishedMonths: [month]
+            };
+
+            const expected = Calendar.reckonObserved(
+                date,
+                location,
+                options
+            );
+
+            const actual = reckonObserved(
+                date,
+                location,
+                options
+            );
+
+            expect(actual).toEqual(expected);
+            expect(actual.valid).toBe(true);
+            expect(actual.k).toBe(month.k);
+            expect(actual.night).toBe(1);
+            expect(actual.namingDiagnostic).toBe(
+                "ESTABLISHED_YEAR_NAMING_REQUIRED"
+            );
+        }
+    });
+
+    it("preserves named-month context in observational reckoning", () => {
+        const location = Calendar.establishedLocation;
+        const row = Calendar.getEstablishedYear(2026, location);
+
+        const month = Calendar.getObservedMonth(
+            row.startK,
+            location
+        );
+
+        const date = new Date(
+            month.start.date.getTime() + 60 * 60 * 1000
+        );
+
+        const options = {
+            establishedMonths: [month],
+            namedMonths: [{
+                k: month.k,
+                name: "Afteryule",
+                ownerYear: 2026
+            }]
+        };
+
+        const expected = Calendar.reckonObserved(
+            date,
+            location,
+            options
+        );
+
+        const actual = reckonObserved(
+            date,
+            location,
+            options
+        );
+
+        expect(actual).toEqual(expected);
+        expect(actual.valid).toBe(true);
+        expect(actual.name).toBe("Afteryule");
+        expect(actual.year).toBe(2026);
+        expect(actual.namingDiagnostic).toBeNull();
+    });
+
+    it("matches production observational reconstruction diagnostics", () => {
+        const location = Calendar.establishedLocation;
+
+        const date = new Date("2026-06-15T12:00:00Z");
+
+        const expected = Calendar.reckonObserved(
+            date,
+            location
+        );
+
+        const actual = reckonObserved(
+            date,
+            location
+        );
+
+        expect(actual).toEqual(expected);
+
+        if (!actual.valid) {
+            expect([
+                "AMBIGUOUS_RECONSTRUCTION",
+                "NO_RECONSTRUCTION",
+                "DATE_RECONSTRUCTION_AMBIGUOUS"
+            ]).toContain(actual.reason);
+        }
+    });
+
+    it("preserves observational reconstruction failure diagnostics", () => {
+        const location = Calendar.establishedLocation;
+        const date = new Date("2026-06-15T12:00:00Z");
+
+        for (const reason of [
+            "AMBIGUOUS_RECONSTRUCTION",
+            "NO_RECONSTRUCTION"
+        ]) {
+            let reconstructionCalls = 0;
+
+            const actual = reckonObserved(date, location, {
+                reconstructMonth: () => {
+                    reconstructionCalls++;
+
+                    return {
+                        valid: false,
+                        reason,
+                        candidates: []
+                    };
+                }
+            });
+
+            expect(reconstructionCalls).toBe(1);
+            expect(actual.valid).toBe(false);
+            expect(actual.reason).toBe(reason);
+            expect(actual.reconstruction).toEqual({
+                valid: false,
+                reason,
+                candidates: []
+            });
+        }
+    });
+
+    it("rejects unresolved observational date reconstruction", () => {
+        const location = Calendar.establishedLocation;
+        const date = new Date("2026-06-15T12:00:00Z");
+
+        let reconstructionCalls = 0;
+
+        const actual = reckonObserved(date, location, {
+            reconstructMonth: k => {
+                reconstructionCalls++;
+
+                return {
+                    valid: true,
+                    reason: null,
+                    candidates: [{
+                        k,
+                        valid: true,
+                        start: {
+                            date: new Date("2000-01-01T00:00:00Z")
+                        },
+                        end: {
+                            date: new Date("2000-01-30T00:00:00Z")
+                        }
+                    }]
+                };
+            }
+        });
+
+        expect(reconstructionCalls).toBe(3);
+
+        expect(actual).toEqual({
+            valid: false,
+            reason: "DATE_RECONSTRUCTION_AMBIGUOUS"
+        });
+    });
+
+    it("rejects multiple matching observational months", () => {
+        const location = Calendar.establishedLocation;
+        const date = new Date("2026-06-15T12:00:00Z");
+
+        let reconstructionCalls = 0;
+
+        const actual = reckonObserved(date, location, {
+            reconstructMonth: k => {
+                reconstructionCalls++;
+
+                return {
+                    valid: true,
+                    reason: null,
+                    candidates: [{
+                        k,
+                        valid: true,
+                        start: {
+                            date: new Date("2026-06-01T00:00:00Z")
+                        },
+                        end: {
+                            date: new Date("2026-07-01T00:00:00Z")
+                        }
+                    }]
+                };
+            }
+        });
+
+        expect(reconstructionCalls).toBe(3);
+
+        expect(actual).toEqual({
+            valid: false,
+            reason: "DATE_RECONSTRUCTION_AMBIGUOUS"
+        });
+    });
+
+    it("matches production observational reckoning for astronomical events", () => {
+        const location = Calendar.establishedLocation;
+
+        for (const year of [2023, 2026, 2033]) {
+            const row = Calendar.getEstablishedYear(year, location);
+
+            const month = Calendar.getObservedMonth(
+                row.startK,
+                location
+            );
+
+            const eventDate = month.fullMoon.date;
+
+            const options = {
+                establishedMonths: [month],
+                event: true
+            };
+
+            const expected = Calendar.reckonObserved(
+                eventDate,
+                location,
+                options
+            );
+
+            const actual = reckonObserved(
+                eventDate,
+                location,
+                options
+            );
+
+            expect(actual).toEqual(expected);
+
+            expect(actual.valid).toBe(true);
+            expect(actual.k).toBe(month.k);
+
+            const assigned = Calendar.assignAstronomicalEvent(
+                eventDate,
+                location
+            );
+
+            expect(actual.opening).toEqual(assigned.opening);
+
+            expect(actual.night).toBe(
+                Calendar.getLunarNightNumber(
+                    assigned.opening.date,
+                    month
+                )
+            );
+        }
+    });
+
+    it("preserves the legacy default lunar sequence anchor", () => {
+        const location = Calendar.establishedLocation;
+
+        const anchor = Calendar.getExperimentalLunarAnchor(location);
+
+        const sequence = Calendar.buildLunarMonthSequence(
+            location,
+            { months: 2 }
+        );
+
+        expect(sequence.anchor).toEqual(anchor);
+        expect(sequence.anchor.method).toBe(
+            "AFTERYULE_1601_NIGHT_15"
+        );
+        expect(sequence.months).toHaveLength(2);
+        expect(sequence.months[0].k).toBe(anchor.k);
+        expect(sequence.months[1].k).toBe(anchor.k + 1);
+    });
+
+    it("matches production lunar sequences with an explicit anchor", () => {
+        const location = Calendar.establishedLocation;
+
+        const anchor = Calendar.getExperimentalLunarAnchor(location);
+
+        for (const direction of ["forward", "backward"]) {
+            const options = {
+                months: 2,
+                direction,
+                anchor
+            };
+
+            const expected = Calendar.buildLunarMonthSequence(
+                location,
+                options
+            );
+
+            const actual = buildLunarMonthSequence(
+                location,
+                options
+            );
+
+            // Production includes legacy experimental metadata.
+            const removeExperimentalMetadata = sequence => {
+            const { experimental, ...result } = sequence;
+
+            return {
+                ...result,
+                months: result.months.map(month => {
+                    const { experimental, ...cleanMonth } = month;
+                    return cleanMonth;
+                })
+            };
+        };
+
+        expect(removeExperimentalMetadata(actual)).toEqual(
+            removeExperimentalMetadata(expected)
+        );
+        }
+    });
 
 });
