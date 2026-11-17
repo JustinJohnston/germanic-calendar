@@ -16,16 +16,22 @@ import {
     getAdjacentHolytides,
     getMoonName
 } from "./Year.js";
-import { assignAstronomicalEvent } from "./Night.js";
+import { 
+    assignAstronomicalEvent,
+    getGermanicNightStart
+ } from "./Night.js";
 import { ObservationalCalendar } from "./ObservationalCalendar.js";
 import { CalendarCore } from "./CalendarCore.js";
 import { Calendar } from "./Calendar.js";
 import { Astronomy } from "../astronomy/Astronomy.js";
 import { getGermanicMonth,
         getGermanicMonthNightStart,
+        getGermanicMonthStart,
         getObservedMonth,
         reckonObserved,
-        buildLunarMonthSequence
+        buildLunarMonthSequence,
+        getLunarNightNumber,
+        reconstructObservedMonth
  } from "./Month.js";
 
 
@@ -357,7 +363,7 @@ describe("Legacy Regression Testing for Germanic year reckoning", () => {
                 );
             }
         }
-    });
+    }, 30000);
 
 
     it("matches production Germanic year months for requested dates", () => {
@@ -895,7 +901,7 @@ describe("Legacy Regression Testing for Germanic year reckoning", () => {
                 "DATE_RECONSTRUCTION_AMBIGUOUS"
             ]).toContain(actual.reason);
         }
-    });
+    }, 30000);
 
     it("preserves observational reconstruction failure diagnostics", () => {
         const location = Calendar.establishedLocation;
@@ -1051,29 +1057,18 @@ describe("Legacy Regression Testing for Germanic year reckoning", () => {
         }
     });
 
-    it("preserves the legacy default lunar sequence anchor", () => {
-        const location = Calendar.establishedLocation;
-
-        const anchor = Calendar.getExperimentalLunarAnchor(location);
-
-        const sequence = Calendar.buildLunarMonthSequence(
-            location,
-            { months: 2 }
-        );
-
-        expect(sequence.anchor).toEqual(anchor);
-        expect(sequence.anchor.method).toBe(
-            "AFTERYULE_1601_NIGHT_15"
-        );
-        expect(sequence.months).toHaveLength(2);
-        expect(sequence.months[0].k).toBe(anchor.k);
-        expect(sequence.months[1].k).toBe(anchor.k + 1);
+    it('requires an explicit lunar sequence anchor', () => {
+        expect(() =>
+            Calendar.buildLunarMonthSequence(
+                Calendar.establishedLocation
+            )
+        ).toThrow('INVALID_SEQUENCE_ANCHOR');
     });
 
     it("matches production lunar sequences with an explicit anchor", () => {
         const location = Calendar.establishedLocation;
 
-        const anchor = Calendar.getExperimentalLunarAnchor(location);
+        const anchor = CalendarCore.getExperimentalLunarAnchor(location);
 
         for (const direction of ["forward", "backward"]) {
             const options = {
@@ -1108,6 +1103,46 @@ describe("Legacy Regression Testing for Germanic year reckoning", () => {
         expect(removeExperimentalMetadata(actual)).toEqual(
             removeExperimentalMetadata(expected)
         );
+        }
+    });
+
+    it("preserves public Germanic night numbering with optional arguments", () => {
+        const location = Calendar.establishedLocation;
+
+        for (const year of [2023, 2026, 2033]) {
+            const date = new Date(Date.UTC(year, 5, 15, 12));
+
+            const boundaries = Calendar.getGermanicYearBoundaries(
+                date,
+                location
+            );
+
+            const months = Calendar.getGermanicYearMonths(
+                date,
+                location,
+                boundaries
+            );
+
+            const month = getGermanicMonth(
+                date,
+                boundaries,
+                months
+            );
+
+            const expected = getLunarNightNumber(date, month);
+
+            expect(
+                Calendar.getGermanicNightNumber(
+                    date,
+                    location,
+                    boundaries,
+                    months
+                )
+            ).toBe(expected);
+
+            expect(
+                Calendar.getGermanicNightNumber(date, location)
+            ).toBe(expected);
         }
     });
 

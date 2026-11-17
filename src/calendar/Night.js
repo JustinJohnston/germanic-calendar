@@ -50,7 +50,7 @@ const nightBoundaryCache = new Map();
     
 
 
-function getLocalDayBounds(date, location) {
+export function getLocalDayBounds(date, location) {
 
     const requestedTime = date.getTime();
 

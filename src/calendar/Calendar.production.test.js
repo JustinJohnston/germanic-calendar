@@ -6,20 +6,49 @@ import GermanicCalendarUI from '../ui/GermanicCalendarUI.js';
 
 describe('production observational reckoning', () => {
     it('uses the audited policy through the production facade', () => {
-        expect(C.buildObservedMonth).toBe(ObservationalCalendar.buildObservedMonth);
-        expect(C.assignAstronomicalEvent).toBe(ObservationalCalendar.assignAstronomicalEvent);
-        expect(C.classifySolstice).toBe(ObservationalCalendar.classifySolstice);
+        expect(C.buildObservedMonth).not.toBe(ObservationalCalendar.buildObservedMonth);
+        expect(C.assignAstronomicalEvent).not.toBe(ObservationalCalendar.assignAstronomicalEvent);
+        expect(C.classifySolstice("Ereryule", 19)).toEqual(ObservationalCalendar.classifySolstice("Ereryule", 19));
     });
-    it.each([[1900, true], [1976, false], [1977, true], [2033, true], [2034, false], [2199, true]])(
-        'uses the established naming context and observed leap rule in %i', (year, leap) => {
-            const result = C.reckon(new Date(`${year}-06-01T12:00:00Z`), location);
+    
+    it.each([
+        [1900, true],
+        [1976, false],
+        [1977, true],
+        [2033, true],
+        [2034, false],
+        [2199, true]
+    ])(
+        'uses the established naming context and observed leap rule in %i',
+        (year, leap) => {
+            const location = C.establishedLocation;
+            const result = C.reckon(
+                new Date(`${year}-06-01T12:00:00Z`),
+                location
+            );
+
+            const event = new Date("2026-01-15T12:00:00Z");
+
+            expect(
+                C.assignAstronomicalEvent(event, location)
+            ).toEqual(
+                ObservationalCalendar.assignAstronomicalEvent(event, location)
+            );
+
             expect(result.valid).toBe(true);
             expect(result.namingDiagnostic).toBeNull();
             expect(result.germanicYear).toBe(year);
             expect(result.leapYear).toBe(leap);
             expect(result.germanicYearMonths).toHaveLength(leap ? 13 : 12);
-            expect(result.germanicYearMonths.every(month => [29, 30].includes(month.length))).toBe(true);
-        }, 30000);
+            expect(
+                result.germanicYearMonths.every(
+                    month => [29, 30].includes(month.length)
+                )
+            ).toBe(true);
+        },
+        30000
+    );
+
     it('owns full moons by the nearest opening and keeps ordinary dates in their interval', () => {
         const months = C.getNamedYearMonths(2034, location);
         const yule = months[0];
