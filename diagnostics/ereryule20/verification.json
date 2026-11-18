@@ -1,0 +1,30 @@
+{
+  "years": 1601,
+  "sourceHashesUnchanged": true,
+  "acceptedModernLunarControls": [
+    {
+      "year": 1900,
+      "k": -1238,
+      "night": 20,
+      "acceptedEndpointsMatch": true
+    },
+    {
+      "year": 1901,
+      "k": -1225,
+      "night": 1,
+      "acceptedEndpointsMatch": true
+    },
+    {
+      "year": 1919,
+      "k": -1003,
+      "night": 20,
+      "acceptedEndpointsMatch": true
+    },
+    {
+      "year": 1920,
+      "k": -990,
+      "night": 1,
+      "acceptedEndpointsMatch": true
+    }
+  ]
+}

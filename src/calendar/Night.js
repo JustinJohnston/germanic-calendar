@@ -44,12 +44,6 @@ const ASTRONOMICAL_DARKNESS_ALTITUDE_DEG = -12;
 const NATTMAL_SOLAR_AZIMUTH_DEG = 225;
 const nightBoundaryCache = new Map();
 
-
-
-
-    
-
-
 export function getLocalDayBounds(date, location) {
 
     const requestedTime = date.getTime();
@@ -182,41 +176,6 @@ export function getGermanicNightStart(date, location) {
 
 export function getNextGermanicNightStart(date, location) {
     return findGermanicNightBoundary(date, location, true);
-}
-
-export function getGermanicWeekday(date, location, nightStart = null) {
-
-    nightStart ??= getGermanicNightStart(date, location);
-
-    const formatter =
-        new Intl.DateTimeFormat(
-            "en-US",
-            {
-                timeZone: location.timeZone,
-                weekday: "short"
-            }
-        );
-
-    // Label by the owning solar cycle, even if twilight ends after midnight.
-    const weekdayName = formatter.format(nightStart.solarNoon ?? nightStart.date);
-
-    const weekdayIndexes = {
-        Sun: 0,
-        Mon: 1,
-        Tue: 2,
-        Wed: 3,
-        Thu: 4,
-        Fri: 5,
-        Sat: 6
-    };
-
-    const nightStartWeekdayIndex =  weekdayIndexes[weekdayName];
-
-    // Retain the following-weekday convention, advancing once per cycle.
-    const germanicWeekdayIndex = (nightStartWeekdayIndex + 1) % 7;
-
-    return WEEKDAYS[germanicWeekdayIndex];
-
 }
 
 /** Advance an owning solar cycle, then calculate its actual boundary.

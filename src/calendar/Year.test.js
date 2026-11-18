@@ -17,44 +17,33 @@ import {
     getMoonName
 } from "./Year.js";
 import { 
-    assignAstronomicalEvent,
-    getGermanicNightStart
+    assignAstronomicalEvent
  } from "./Night.js";
-import { ObservationalCalendar } from "./ObservationalCalendar.js";
-import { CalendarCore } from "./CalendarCore.js";
 import { Calendar } from "./Calendar.js";
 import { Astronomy } from "../astronomy/Astronomy.js";
-import { getGermanicMonth,
-        getGermanicMonthNightStart,
-        getGermanicMonthStart,
-        getObservedMonth,
-        reckonObserved,
-        buildLunarMonthSequence,
-        getLunarNightNumber,
-        reconstructObservedMonth
- } from "./Month.js";
 
 
 
-describe("Legacy Regression Testing for Germanic year reckoning", () => {
+describe("Germanic year reckoning", () => {
 
-    it("calculates the same winter solstice as the legacy engine", () => {
+    it("calculates valid winter solstices across the established year range", () => {
         const years = [1900, 2026, 2033, 2100];
 
         for (const year of years) {
             const modern = getWinterSolstice(year);
-            const legacy = CalendarCore.getWinterSolstice(year);
 
             expect(modern).toBeDefined();
             expect(modern.type).toBe("decemberSolstice");
+            expect(modern.date).toBeInstanceOf(Date);
+            expect(Number.isNaN(modern.date.getTime())).toBe(false);
 
-            expect(+modern.date).toBe(+legacy.date);
-            expect(modern.type).toBe(legacy.type);
+            expect(modern.date.getUTCFullYear()).toBe(year);
+            expect(modern.date.getUTCMonth()).toBe(11);
         }
     });
 
     
-    it("assigns the winter solstice to the same Germanic night as the legacy engine", () => {
+    it("assigns the winter solstice to the nearest Germanic night opening", () => {
         const location = {
             latitude: 34.2257,
             longitude: -117.189,
@@ -65,23 +54,30 @@ describe("Legacy Regression Testing for Germanic year reckoning", () => {
 
         for (const year of years) {
             const solstice = getWinterSolstice(year);
+            const assignment = assignAstronomicalEvent(solstice, location);
 
-            // New Night.js implementation
-            const modern = assignAstronomicalEvent(solstice, location);
+            const eventTime = solstice.date.getTime();
+            const previousTime = assignment.previous.date.getTime();
+            const nextTime = assignment.next.date.getTime();
+            const openingTime = assignment.opening.date.getTime();
 
-            // Existing legacy implementation
-            const legacy = ObservationalCalendar.assignAstronomicalEvent(
-                solstice,
-                location
-            );
+            expect(previousTime).toBeLessThanOrEqual(eventTime);
+            expect(nextTime).toBeGreaterThan(eventTime);
 
-            // Verify both assign the solstice to the same night opening
-            expect(+modern.opening.date).toBe(+legacy.opening.date);
+            const previousDistance = eventTime - previousTime;
+            const nextDistance = nextTime - eventTime;
+
+            const expectedOpening =
+                previousDistance <= nextDistance
+                    ? previousTime
+                    : nextTime;
+
+            expect(openingTime).toBe(expectedOpening);
         }
     });
 
 
-    it("classifies solstices using the legacy intercalation rule", () => {
+    it("classifies solstices according to the Ereryule-19 rule", () => {
         const cases = [
             { month: "Ereryule", night: 1, leap: false },
             { month: "Ereryule", night: 18, leap: false },
@@ -93,14 +89,9 @@ describe("Legacy Regression Testing for Germanic year reckoning", () => {
         ];
 
         for (const { month, night, leap } of cases) {
-            const modern = classifySolstice(month, night);
-            const legacy = ObservationalCalendar.classifySolstice(
-                month,
-                night
-            );
+            const result = classifySolstice(month, night);
 
-            expect(modern).toEqual(legacy);
-            expect(modern.leap).toBe(leap);
+            expect(result.leap).toBe(leap);
         }
 
         expect(
@@ -115,17 +106,17 @@ describe("Legacy Regression Testing for Germanic year reckoning", () => {
     });
 
 
-    it("retrieves the same established year records as production", () => {
+    it("retrieves valid established year records", () => {
         const location = Calendar.establishedLocation;
 
         for (const year of [1900, 2023, 2026, 2033, 2100]) {
-            const modern = getEstablishedYear(year, location);
-            const legacy = Calendar.getEstablishedYear(year, location);
+            const result = getEstablishedYear(year, location);
 
-            expect(modern).toEqual(legacy);
-            expect(modern.year).toBe(year);
-            expect(modern.endK - modern.startK).toBe(
-                modern.leap ? 13 : 12
+            expect(result.year).toBe(year);
+            expect(typeof result.leap).toBe("boolean");
+
+            expect(result.endK - result.startK).toBe(
+                result.leap ? 13 : 12
             );
         }
     });
@@ -145,81 +136,97 @@ describe("Legacy Regression Testing for Germanic year reckoning", () => {
         ];
 
         for (const [year, testLocation] of cases) {
-            let modernError;
-            let legacyError;
-
-            try {
-                getEstablishedYear(year, testLocation);
-            } catch (error) {
-                modernError = error;
-            }
-
-            try {
-                Calendar.getEstablishedYear(year, testLocation);
-            } catch (error) {
-                legacyError = error;
-            }
-
-            expect(modernError).toBeInstanceOf(Error);
-            expect(legacyError).toBeInstanceOf(Error);
-
-            expect(modernError.code).toBe(
-                "ESTABLISHED_YEAR_NAMING_REQUIRED"
+            expect(() =>
+                getEstablishedYear(year, testLocation)
+            ).toThrow(
+                expect.objectContaining({
+                    code: "ESTABLISHED_YEAR_NAMING_REQUIRED"
+                })
             );
+        }
+    });
 
-            expect(modernError.code).toBe(legacyError.code);
-            expect(modernError.message).toBe(legacyError.message);
+    it("enforces the established-year range boundaries", () => {
+        const location = Calendar.establishedLocation;
+
+        // First and last supported years.
+        const first = getEstablishedYear(1900, location);
+        const last = getEstablishedYear(2199, location);
+
+        expect(first.year).toBe(1900);
+        expect(last.year).toBe(2199);
+
+        expect(first.endK - first.startK).toBe(
+            first.leap ? 13 : 12
+        );
+
+        expect(last.endK - last.startK).toBe(
+            last.leap ? 13 : 12
+        );
+
+        // Years outside the established sequence.
+        for (const year of [1899, 2200]) {
+            expect(() =>
+                getEstablishedYear(year, location)
+            ).toThrowError(
+                expect.objectContaining({
+                    code: "ESTABLISHED_YEAR_NAMING_REQUIRED"
+                })
+            );
         }
     });
 
 
-    it("calculates the same Yulemoon lunation as production", () => {
+    it("identifies Yulemoon as the opening lunation of the Germanic year", () => {
         const location = Calendar.establishedLocation;
 
         for (const year of [1900, 2023, 2026, 2033, 2100]) {
-            const modern = getYulemoonLunation(year, location);
-            const legacy = Calendar.getYulemoonLunation(year, location);
-
-            expect(modern).toEqual(legacy);
-
+            const yulemoon = getYulemoonLunation(year, location);
             const established = getEstablishedYear(year, location);
 
-            expect(modern.k).toBe(established.startK);
+            expect(yulemoon).toBeDefined();
+            expect(yulemoon.k).toBe(established.startK);
+
+            const lunation = Astronomy.calculateLunation(
+                established.startK
+            );
+
+            expect(yulemoon.k).toBe(lunation.k);
         }
     });
 
 
-    it("retrieves the same Afteryule full moon as production", () => {
+    it("identifies the Afteryule full moon from the established year", () => {
         const location = Calendar.establishedLocation;
 
         const observedMonth = (k, loc) =>
             Calendar.getObservedMonth(k, loc);
 
         for (const solsticeYear of [1900, 2022, 2025, 2032, 2099]) {
-            const modern = getAfteryuleFullMoon(
+            const fullMoon = getAfteryuleFullMoon(
                 solsticeYear,
                 location,
                 observedMonth
             );
 
-            const legacy = Calendar.getAfteryuleFullMoon(
-                solsticeYear,
-                location
-            );
-
-            expect(modern).toEqual(legacy);
-
-            const row = getEstablishedYear(
+            const established = getEstablishedYear(
                 solsticeYear + 1,
                 location
             );
 
-            expect(modern.k).toBe(row.startK);
+            const month = observedMonth(established.startK, location);
+
+            expect(fullMoon).toBeDefined();
+            expect(fullMoon.k).toBe(established.startK);
+            expect(fullMoon.date).toBeInstanceOf(Date);
+            expect(fullMoon.date.getTime()).toBe(
+                month.fullMoon.date.getTime()
+            );
         }
     });
 
 
-    it("matches production Germanic year boundaries", () => {
+    it("calculates Germanic year boundaries from established lunations", () => {
         const location = Calendar.establishedLocation;
 
         const observedMonth = (k, loc) =>
@@ -232,18 +239,46 @@ describe("Legacy Regression Testing for Germanic year reckoning", () => {
         ];
 
         for (const date of dates) {
-            const modern = getGermanicYearBoundaries(
+            const boundaries = getGermanicYearBoundaries(
                 date,
                 location,
                 observedMonth
             );
 
-            const legacy = Calendar.getGermanicYearBoundaries(
-                date,
+            const established = getEstablishedYear(
+                boundaries.year,
                 location
             );
 
-            expect(modern).toEqual(legacy);
+            const firstMonth = observedMonth(
+                established.startK,
+                location
+            );
+
+            const nextYearFirstMonth = observedMonth(
+                established.endK,
+                location
+            );
+
+            expect(boundaries.year).toBe(established.year);
+
+            expect(boundaries.startSunset.date.getTime()).toBe(
+                firstMonth.start.date.getTime()
+            );
+
+            expect(boundaries.endSunset.date.getTime()).toBe(
+                nextYearFirstMonth.start.date.getTime()
+            );
+
+            expect(boundaries.startSunset.date.getTime())
+                .toBeLessThan(date.getTime());
+
+            expect(boundaries.endSunset.date.getTime())
+                .toBeGreaterThan(date.getTime());
+
+            expect(established.endK - established.startK).toBe(
+                established.leap ? 13 : 12
+            );
         }
     });
 
@@ -255,67 +290,73 @@ describe("Legacy Regression Testing for Germanic year reckoning", () => {
             Calendar.getObservedMonth(k, loc);
 
         for (const year of [2023, 2026, 2033]) {
-            const row = getEstablishedYear(year, location);
+            const established = getEstablishedYear(year, location);
 
-            const firstMonth = observedMonth(row.startK, location);
+            const firstMonth = observedMonth(
+                established.startK,
+                location
+            );
+
             const boundary = firstMonth.start.date;
 
-            const before = new Date(+boundary - 1);
-            const at = new Date(+boundary);
+            const before = new Date(boundary.getTime() - 1);
+            const at = new Date(boundary.getTime());
 
-            const modernBefore = getGermanicYearBoundaries(
-                before, location, observedMonth
+            const beforeYear = getGermanicYearBoundaries(
+                before,
+                location,
+                observedMonth
             );
 
-            const modernAt = getGermanicYearBoundaries(
-                at, location, observedMonth
+            const atYear = getGermanicYearBoundaries(
+                at,
+                location,
+                observedMonth
             );
 
-            const legacyBefore = Calendar.getGermanicYearBoundaries(
-                before, location
+            // One millisecond before the boundary:
+            // the previous Germanic year still applies.
+            expect(beforeYear.year).toBe(year - 1);
+
+            // At the exact boundary:
+            // the new Germanic year begins.
+            expect(atYear.year).toBe(year);
+
+            // Both years share the same transition instant.
+            expect(beforeYear.endSunset.date.getTime()).toBe(
+                boundary.getTime()
             );
 
-            const legacyAt = Calendar.getGermanicYearBoundaries(
-                at, location
+            expect(atYear.startSunset.date.getTime()).toBe(
+                boundary.getTime()
             );
-
-            expect(modernBefore).toEqual(legacyBefore);
-            expect(modernAt).toEqual(legacyAt);
-
-            expect(modernBefore.year).toBe(year - 1);
-            expect(modernAt.year).toBe(year);
-
-            expect(+modernAt.startSunset.date).toBe(+boundary);
-            expect(+modernBefore.endSunset.date).toBe(+boundary);
         }
     });
 
 
-    it("matches production leap-year classifications", () => {
+    it("identifies normal and intercalary Germanic years", () => {
         const location = Calendar.establishedLocation;
 
         const observedMonth = (k, loc) =>
             Calendar.getObservedMonth(k, loc);
 
-        const years = [1900, 2023, 2026, 2033, 2034, 2100];
+        const cases = [
+            { year: 1900, leap: true },
+            { year: 2023, leap: true },
+            { year: 2026, leap: false },
+            { year: 2033, leap: true },
+            { year: 2034, leap: false },
+            { year: 2100, leap: false }
+        ];
 
-        for (const year of years) {
-            const date = new Date(
-                Date.UTC(year, 5, 15, 12)
-            );
+        for (const { year, leap } of cases) {
+            const date = new Date(Date.UTC(year, 5, 15, 12));
 
-            const modern = isLeapYear(
+            const result = isLeapYear(
                 date,
                 location,
                 observedMonth
             );
-
-            const legacy = Calendar.isLeapYear(
-                date,
-                location
-            );
-
-            expect(modern).toBe(legacy);
 
             const boundaries = getGermanicYearBoundaries(
                 date,
@@ -323,81 +364,108 @@ describe("Legacy Regression Testing for Germanic year reckoning", () => {
                 observedMonth
             );
 
-            const row = getEstablishedYear(
+            const established = getEstablishedYear(
                 boundaries.year,
                 location
             );
 
-            expect(modern).toBe(row.leap);
+            expect(boundaries.year).toBe(year);
+            expect(result).toBe(leap);
+            expect(established.leap).toBe(leap);
+
+            expect(established.endK - established.startK).toBe(
+                leap ? 13 : 12
+            );
         }
     });
 
 
-    it("matches production named Germanic year months", () => {
+    it("builds a continuous sequence of named Germanic year months", () => {
         const location = Calendar.establishedLocation;
 
         const observedMonth = (k, loc) =>
             Calendar.getObservedMonth(k, loc);
 
         for (const year of [1900, 2023, 2026, 2033, 2100]) {
-            const modern = getNamedYearMonths(
+            const months = getNamedYearMonths(
                 year,
                 location,
                 observedMonth
             );
 
-            const legacy = Calendar.getNamedYearMonths(
-                year,
-                location
-            );
+            const established = getEstablishedYear(year, location);
 
-            expect(modern).toEqual(legacy);
+            // Normal years have 12 months; intercalary years have 13.
+            expect(months.length).toBe(established.leap ? 13 : 12);
 
-            const row = getEstablishedYear(year, location);
+            // The first month must match the established year's opening.
+            expect(months[0].k).toBe(established.startK);
 
-            expect(modern.length).toBe(row.leap ? 13 : 12);
+            // Every month must follow the previous lunation.
+            for (let i = 1; i < months.length; i++) {
+                expect(months[i].k).toBe(months[i - 1].k + 1);
 
-            for (let i = 1; i < modern.length; i++) {
-                expect(+modern[i - 1].end.date).toBe(
-                    +modern[i].start.date
+                // No gaps or overlaps between month boundaries.
+                expect(+months[i - 1].end.date).toBe(
+                    +months[i].start.date
                 );
             }
+
+            // The final month must be the year's final lunation.
+            expect(months[months.length - 1].k).toBe(
+                established.endK - 1
+            );
         }
     }, 30000);
 
-
-    it("matches production Germanic year months for requested dates", () => {
+    it("places Threelitha correctly in intercalary years", () => {
         const location = Calendar.establishedLocation;
 
         const observedMonth = (k, loc) =>
             Calendar.getObservedMonth(k, loc);
 
-        const dates = [
-            new Date("1900-06-15T12:00:00Z"),
-            new Date("2023-06-15T12:00:00Z"),
-            new Date("2026-06-15T12:00:00Z"),
-            new Date("2033-06-15T12:00:00Z"),
-            new Date("2100-06-15T12:00:00Z")
+        const cases = [
+            { year: 2023, leap: true },
+            { year: 2026, leap: false },
+            { year: 2033, leap: true },
+            { year: 2034, leap: false }
         ];
 
-        for (const date of dates) {
-            const modern = getGermanicYearMonths(
-                date,
+        for (const { year, leap } of cases) {
+            const months = getNamedYearMonths(
+                year,
                 location,
                 observedMonth
             );
 
-            const legacy = Calendar.getGermanicYearMonths(
-                date,
-                location
-            );
+            const names = months.map(month => month.name);
 
-            expect(modern).toEqual(legacy);
+            expect(months).toHaveLength(leap ? 13 : 12);
+
+            const ererlitha = names.indexOf("Ererlitha");
+            const afterlitha = names.indexOf("Afterlitha");
+
+            expect(ererlitha).toBe(5);
+
+            if (leap) {
+                expect(names[6]).toBe("Threelitha");
+                expect(afterlitha).toBe(7);
+                expect(names.filter(name =>
+                    name === "Threelitha"
+                )).toHaveLength(1);
+            } else {
+                expect(names).not.toContain("Threelitha");
+                expect(afterlitha).toBe(6);
+            }
+
+            expect(months.every(
+                month => month.ownerYear === year
+            )).toBe(true);
         }
     });
 
 
-    it("matches production Germanic year full moons", () => {
+    it("retrieves the correct Germanic year months for requested dates", () => {
         const location = Calendar.establishedLocation;
 
         const observedMonth = (k, loc) =>
@@ -412,18 +480,11 @@ describe("Legacy Regression Testing for Germanic year reckoning", () => {
         ];
 
         for (const date of dates) {
-            const modern = getGermanicYearFullMoons(
+            const months = getGermanicYearMonths(
                 date,
                 location,
                 observedMonth
             );
-
-            const legacy = Calendar.getGermanicYearFullMoons(
-                date,
-                location
-            );
-
-            expect(modern).toEqual(legacy);
 
             const boundaries = getGermanicYearBoundaries(
                 date,
@@ -431,17 +492,31 @@ describe("Legacy Regression Testing for Germanic year reckoning", () => {
                 observedMonth
             );
 
-            const row = getEstablishedYear(
+            const established = getEstablishedYear(
                 boundaries.year,
                 location
             );
 
-            expect(modern.length).toBe(row.leap ? 13 : 12);
+            expect(months.length).toBe(established.leap ? 13 : 12);
+
+            expect(months[0].k).toBe(established.startK);
+
+            expect(months[months.length - 1].k).toBe(
+                established.endK - 1
+            );
+
+            expect(+months[0].start.date).toBe(
+                +boundaries.startSunset.date
+            );
+
+            expect(+months[months.length - 1].end.date).toBe(
+                +boundaries.endSunset.date
+            );
         }
     });
 
 
-    it("matches production Germanic year holytides", () => {
+    it("retrieves the correct full moons for each Germanic year", () => {
         const location = Calendar.establishedLocation;
 
         const observedMonth = (k, loc) =>
@@ -456,24 +531,121 @@ describe("Legacy Regression Testing for Germanic year reckoning", () => {
         ];
 
         for (const date of dates) {
-            const modern = getGermanicYearHolytides(
+            const fullMoons = getGermanicYearFullMoons(
                 date,
                 location,
                 observedMonth
             );
 
-            const legacy = Calendar.getGermanicYearHolytides(
+            const boundaries = getGermanicYearBoundaries(
                 date,
+                location,
+                observedMonth
+            );
+
+            const established = getEstablishedYear(
+                boundaries.year,
                 location
             );
 
-            expect(modern).toEqual(legacy);
-            expect(modern).toHaveLength(HOLYTIDES.length);
+            // Each lunar month has one full moon.
+            expect(fullMoons.length).toBe(
+                established.leap ? 13 : 12
+            );
+
+            // Verify each full moon against its observed lunar month.
+            for (let i = 0; i < fullMoons.length; i++) {
+                const k = established.startK + i;
+                const month = observedMonth(k, location);
+
+                expect(fullMoons[i].k).toBe(k);
+
+                expect(fullMoons[i].date.getTime()).toBe(
+                    month.fullMoon.date.getTime()
+                );
+
+                // Full moons must occur in chronological order.
+                if (i > 0) {
+                    expect(fullMoons[i].date.getTime()).toBeGreaterThan(
+                        fullMoons[i - 1].date.getTime()
+                    );
+                }
+            }
         }
     });
 
 
-    it("matches production adjacent holytides", () => {
+    it("calculates the four Germanic year holytides", () => {
+        const location = Calendar.establishedLocation;
+
+        const observedMonth = (k, loc) =>
+            Calendar.getObservedMonth(k, loc);
+
+        const dates = [
+            new Date("1900-06-15T12:00:00Z"),
+            new Date("2023-06-15T12:00:00Z"),
+            new Date("2026-06-15T12:00:00Z"),
+            new Date("2033-06-15T12:00:00Z"),
+            new Date("2100-06-15T12:00:00Z")
+        ];
+
+        for (const date of dates) {
+            const holytides = getGermanicYearHolytides(
+                date,
+                location,
+                observedMonth
+            );
+
+            const months = getGermanicYearMonths(
+                date,
+                location,
+                observedMonth
+            );
+
+            expect(holytides).toHaveLength(HOLYTIDES.length);
+
+            for (let i = 0; i < HOLYTIDES.length; i++) {
+                const expected = HOLYTIDES[i];
+                const holy = holytides[i];
+
+                const month = months.find(
+                    month => month.name === expected.month
+                );
+
+                expect(month).toBeDefined();
+
+                // Verify the correct festival and lunar month.
+                expect(holy.name).toBe(expected.name);
+                expect(holy.month).toBe(expected.month);
+
+                // Verify the festival uses its month's full moon.
+                expect(holy.fullMoon.date.getTime()).toBe(
+                    month.fullMoon.date.getTime()
+                );
+
+                // Verify the festival begins on the night
+                // assigned to that astronomical full moon.
+                const assigned = assignAstronomicalEvent(
+                    month.fullMoon,
+                    location
+                );
+
+                expect(holy.start.date.getTime()).toBe(
+                    assigned.opening.date.getTime()
+                );
+
+                // Festivals must occur in chronological order.
+                if (i > 0) {
+                    expect(holy.start.date.getTime()).toBeGreaterThan(
+                        holytides[i - 1].start.date.getTime()
+                    );
+                }
+            }
+        }
+    });
+
+
+    it("identifies the previous and next holytides", () => {
         const location = Calendar.establishedLocation;
 
         const observedMonth = (k, loc) =>
@@ -488,23 +660,118 @@ describe("Legacy Regression Testing for Germanic year reckoning", () => {
         ];
 
         for (const date of dates) {
-            const modern = getAdjacentHolytides(
+            const result = getAdjacentHolytides(
                 date,
                 location,
                 observedMonth
             );
 
-            const legacy = Calendar.getAdjacentHolytides(
-                date,
-                location
-            );
+            expect(result.previous).toBeDefined();
+            expect(result.next).toBeDefined();
 
-            expect(modern).toEqual(legacy);
+            // The previous holytide must have already begun.
+            expect(result.previous.start.date.getTime())
+                .toBeLessThanOrEqual(date.getTime());
+
+            // The next holytide must still be upcoming.
+            expect(result.next.start.date.getTime())
+                .toBeGreaterThan(date.getTime());
+
+            // The two events must be chronologically ordered.
+            expect(result.previous.start.date.getTime())
+                .toBeLessThan(result.next.start.date.getTime());
+
+            // Both events must be recognized holytides.
+            const validNames = HOLYTIDES.map(holy => holy.name);
+
+            expect(validNames).toContain(result.previous.name);
+            expect(validNames).toContain(result.next.name);
         }
     });
 
+    it("identifies the correct adjacent holytide names", () => {
+        const location = Calendar.establishedLocation;
 
-    it("matches production moon naming including adjacent lunations", () => {
+        const observedMonth = (k, loc) =>
+            Calendar.getObservedMonth(k, loc);
+
+        const year = 2026;
+
+        const months = getNamedYearMonths(
+            year,
+            location,
+            observedMonth
+        );
+
+        const date = new Date(
+            months[0].start.date.getTime() + 1000
+        );
+
+        const holytides = getGermanicYearHolytides(
+            date,
+            location,
+            observedMonth
+        );
+
+        const expectedNames = [
+            "Yule",
+            "Easter",
+            "Midsummer",
+            "Winter Nights",
+            "Yule"
+        ];
+
+        const nextYear = getNamedYearMonths(
+            year + 1,
+            location,
+            observedMonth
+        );
+
+        const nextYuleMoon = nextYear[0].fullMoon;
+
+        const nextYuleStart = assignAstronomicalEvent(
+            nextYuleMoon,
+            location
+        ).opening;
+
+        const starts = [
+            ...holytides.map(holy => holy.start.date),
+            nextYuleStart.date
+        ];
+
+        for (let i = 0; i < starts.length - 1; i++) {
+            const midpoint = new Date(
+                Math.floor(
+                    (starts[i].getTime() +
+                    starts[i + 1].getTime()) / 2
+                )
+            );
+
+            const result = getAdjacentHolytides(
+                midpoint,
+                location,
+                observedMonth
+            );
+
+            expect(result.previous.name).toBe(
+                expectedNames[i]
+            );
+
+            expect(result.next.name).toBe(
+                expectedNames[i + 1]
+            );
+
+            expect(result.previous.start.date).toEqual(
+                starts[i]
+            );
+
+            expect(result.next.start.date).toEqual(
+                starts[i + 1]
+            );
+        }
+    });
+
+    it("assigns correct moon names including adjacent lunations", () => {
         const location = Calendar.establishedLocation;
 
         for (const year of [1900, 2023, 2026, 2033, 2100]) {
@@ -518,631 +785,83 @@ describe("Legacy Regression Testing for Germanic year reckoning", () => {
                 row.endK
             ];
 
-            for (const k of indices) {
-                const lunation = Astronomy.calculateLunation(k);
+            const expectedNames = [
+                "Oak Moon",
+                "Yulemoon",
+                "Snow Moon",
+                "Oak Moon",
+                "Yulemoon"
+            ];
 
-                const modern = getMoonName(lunation, year);
-                const legacy = Calendar.getMoonName(
-                    lunation,
-                    year
+            for (let i = 0; i < indices.length; i++) {
+                const lunation = Astronomy.calculateLunation(
+                    indices[i]
                 );
 
-                expect(modern).toEqual(legacy);
+                const result = getMoonName(lunation, year);
+
+                expect(result.name).toBe(expectedNames[i]);
+                expect(typeof result.otherNames).toBe("string");
             }
         }
     });
-
-    it("matches production Germanic month selection", () => {
+    
+    it("assigns the complete moon-name sequence for normal and intercalary years", () => {
         const location = Calendar.establishedLocation;
 
-        for (const year of [2023, 2026, 2033]) {
-            const date = new Date(Date.UTC(year, 5, 15, 12));
-
-            const boundaries = Calendar.getGermanicYearBoundaries(
-                date,
-                location
-            );
-
-            const months = Calendar.getGermanicYearMonths(
-                date,
-                location,
-                boundaries
-            );
-
-            const expected = Calendar.getGermanicMonth(
-                date,
-                location,
-                boundaries,
-                months
-            );
-
-            const actual = getGermanicMonth(
-                date,
-                boundaries,
-                months
-            );
-
-            expect(actual).toEqual(expected);
-        }
-    });
-
-    it("matches production Germanic month night starts", () => {
-        const location = Calendar.establishedLocation;
-
-        for (const year of [2023, 2026, 2033]) {
-            const date = new Date(Date.UTC(year, 5, 15, 12));
-
-            const boundaries = Calendar.getGermanicYearBoundaries(
-                date,
-                location
-            );
-
-            const months = Calendar.getGermanicYearMonths(
-                date,
-                location,
-                boundaries
-            );
-
-            const expected = Calendar.getGermanicMonthNightStart(
-                date,
-                location,
-                boundaries,
-                months
-            );
-
-            const actual = getGermanicMonthNightStart(
-                date,
-                boundaries,
-                months
-            );
-
-            expect(actual).toEqual(expected);
-        }
-    });
-
-    it("matches production observed months for established lunations", () => {
-        const location = Calendar.establishedLocation;
-
-        for (const year of [2023, 2026, 2033]) {
-            const row = Calendar.getEstablishedYear(year, location);
-
-            for (const k of [
-                row.startK,
-                row.startK + 1,
-                row.endK - 1
-            ]) {
-                const expected = Calendar.getObservedMonth(k, location);
-
-                const actual = getObservedMonth(k, location);
-
-                expect(actual).toEqual(expected);
-            }
-        }
-    });
-
-    it("uses astronomical reconstruction when no established month exists", () => {
-        const location = Calendar.establishedLocation;
-        const k = 99999;
-
-        const reconstructedMonth = {
-            k,
-            valid: true,
-            observational: true,
-            start: { date: new Date("2500-01-01T00:00:00Z") },
-            end: { date: new Date("2500-01-30T00:00:00Z") }
-        };
-
-        let reconstructionCalls = 0;
-
-        const actual = getObservedMonth(k, location, {
-            reconstructMonth: (requestedK, requestedLocation) => {
-                reconstructionCalls++;
-
-                expect(requestedK).toBe(k);
-                expect(requestedLocation).toEqual(location);
-
-                return {
-                    valid: true,
-                    reason: null,
-                    candidates: [reconstructedMonth]
-                };
-            }
-        });
-
-        expect(reconstructionCalls).toBe(1);
-        expect(actual).toEqual(reconstructedMonth);
-        expect(actual).not.toBe(reconstructedMonth);
-    });
-
-    it("preserves observed-month reconstruction failure diagnostics", () => {
-        const location = Calendar.establishedLocation;
-
-        const failures = [
-            { k: 99998, reason: "AMBIGUOUS_RECONSTRUCTION" },
-            { k: 99997, reason: "NO_RECONSTRUCTION" }
+        const normalNames = [
+            "Yulemoon",
+            "Snow Moon",
+            "Lentenmoon",
+            "Eastermoon",
+            "Hare Moon",
+            "Flower Moon",
+            "Lithamoon",
+            "Grain Moon",
+            "Barley Moon",
+            "Wintermoon",
+            "Goremoon",
+            "Oak Moon"
         ];
 
-        for (const { k, reason } of failures) {
-            expect(() =>
-                getObservedMonth(k, location, {
-                    reconstructMonth: () => ({
-                        valid: false,
-                        reason,
-                        candidates: []
-                    })
-                })
-            ).toThrowError(reason);
+        const leapNames = [
+            "Yulemoon",
+            "Snow Moon",
+            "Lentenmoon",
+            "Eastermoon",
+            "Hare Moon",
+            "Flower Moon",
+            "Leapmoon",
+            "Lithamoon",
+            "Grain Moon",
+            "Barley Moon",
+            "Wintermoon",
+            "Goremoon",
+            "Oak Moon"
+        ];
 
-            try {
-                getObservedMonth(k, location, {
-                    reconstructMonth: () => ({
-                        valid: false,
-                        reason,
-                        candidates: []
-                    })
-                });
-            } catch (error) {
-                expect(error.code).toBe(reason);
+        for (const year of [2023, 2026, 2033, 2034]) {
+            const row = getEstablishedYear(year, location);
+
+            const expected = row.leap
+                ? leapNames
+                : normalNames;
+
+            const actual = [];
+
+            for (let k = row.startK; k < row.endK; k++) {
+                const lunation = Astronomy.calculateLunation(k);
+
+                const name = getMoonName(lunation, year);
+
+                actual.push(name.name);
             }
-        }
-    });
-
-    it("caches observed months and returns independent clones", () => {
-        const location = Calendar.establishedLocation;
-        const k = 99996;
-
-        let reconstructionCalls = 0;
-
-        const reconstructMonth = () => {
-            reconstructionCalls++;
-
-            return {
-                valid: true,
-                reason: null,
-                candidates: [{
-                    k,
-                    valid: true,
-                    start: {
-                        date: new Date("2500-02-01T00:00:00Z")
-                    },
-                    end: {
-                        date: new Date("2500-03-01T00:00:00Z")
-                    }
-                }]
-            };
-        };
-
-        const first = getObservedMonth(k, location, {
-            reconstructMonth
-        });
-
-        first.start.date.setUTCFullYear(1900);
-
-        const second = getObservedMonth(k, location, {
-            reconstructMonth
-        });
-
-        expect(reconstructionCalls).toBe(1);
-
-        expect(second.start.date).toEqual(
-            new Date("2500-02-01T00:00:00Z")
-        );
-
-        expect(first).not.toBe(second);
-        expect(first.start).not.toBe(second.start);
-    });
-
-    it("rejects conflicting established month boundaries", () => {
-        const location = Calendar.establishedLocation;
-        const row = Calendar.getEstablishedYear(2026, location);
-        const k = row.startK;
-
-        let constructionCalls = 0;
-
-        expect(() =>
-            getObservedMonth(k, location, {
-                darknessAltitude: -11,
-                getNightStart: date => ({
-                    date,
-                    valid: true
-                }),
-                buildMonth: (start, requestedK) => {
-                    constructionCalls++;
-
-                    return {
-                        valid: true,
-                        k: requestedK,
-                        start,
-                        end: {
-                            date: new Date(
-                                start.date.getTime() + 1000
-                            )
-                        }
-                    };
-                }
-            })
-        ).toThrowError("ESTABLISHED_MONTH_BOUNDARY_CONFLICT");
-
-        expect(constructionCalls).toBe(1);
-    });
-
-    it("preserves invalid established-month construction diagnostics", () => {
-        const location = Calendar.establishedLocation;
-        const row = Calendar.getEstablishedYear(2026, location);
-
-        const k = row.startK;
-
-        let constructionCalls = 0;
-
-        try {
-            getObservedMonth(k, location, {
-                darknessAltitude: -10,
-                buildMonth: () => {
-                    constructionCalls++;
-
-                    return {
-                        valid: false,
-                        reason: "RECONSTRUCTION_REQUIRED"
-                    };
-                }
-            });
-
-            throw new Error("Expected getObservedMonth to throw");
-        } catch (error) {
-            expect(error.code).toBe("RECONSTRUCTION_REQUIRED");
-        }
-
-        expect(constructionCalls).toBe(1);
-    });
-
-    it("matches production observational date reckoning", () => {
-        const location = Calendar.establishedLocation;
-
-        for (const year of [2023, 2026, 2033]) {
-            const row = Calendar.getEstablishedYear(year, location);
-
-            const month = Calendar.getObservedMonth(
-                row.startK,
-                location
-            );
-
-            const date = new Date(
-                month.start.date.getTime() + 60 * 60 * 1000
-            );
-
-            const options = {
-                establishedMonths: [month]
-            };
-
-            const expected = Calendar.reckonObserved(
-                date,
-                location,
-                options
-            );
-
-            const actual = reckonObserved(
-                date,
-                location,
-                options
-            );
-
-            expect(actual).toEqual(expected);
-            expect(actual.valid).toBe(true);
-            expect(actual.k).toBe(month.k);
-            expect(actual.night).toBe(1);
-            expect(actual.namingDiagnostic).toBe(
-                "ESTABLISHED_YEAR_NAMING_REQUIRED"
-            );
-        }
-    });
-
-    it("preserves named-month context in observational reckoning", () => {
-        const location = Calendar.establishedLocation;
-        const row = Calendar.getEstablishedYear(2026, location);
-
-        const month = Calendar.getObservedMonth(
-            row.startK,
-            location
-        );
-
-        const date = new Date(
-            month.start.date.getTime() + 60 * 60 * 1000
-        );
-
-        const options = {
-            establishedMonths: [month],
-            namedMonths: [{
-                k: month.k,
-                name: "Afteryule",
-                ownerYear: 2026
-            }]
-        };
-
-        const expected = Calendar.reckonObserved(
-            date,
-            location,
-            options
-        );
-
-        const actual = reckonObserved(
-            date,
-            location,
-            options
-        );
-
-        expect(actual).toEqual(expected);
-        expect(actual.valid).toBe(true);
-        expect(actual.name).toBe("Afteryule");
-        expect(actual.year).toBe(2026);
-        expect(actual.namingDiagnostic).toBeNull();
-    });
-
-    it("matches production observational reconstruction diagnostics", () => {
-        const location = Calendar.establishedLocation;
-
-        const date = new Date("2026-06-15T12:00:00Z");
-
-        const expected = Calendar.reckonObserved(
-            date,
-            location
-        );
-
-        const actual = reckonObserved(
-            date,
-            location
-        );
-
-        expect(actual).toEqual(expected);
-
-        if (!actual.valid) {
-            expect([
-                "AMBIGUOUS_RECONSTRUCTION",
-                "NO_RECONSTRUCTION",
-                "DATE_RECONSTRUCTION_AMBIGUOUS"
-            ]).toContain(actual.reason);
-        }
-    }, 30000);
-
-    it("preserves observational reconstruction failure diagnostics", () => {
-        const location = Calendar.establishedLocation;
-        const date = new Date("2026-06-15T12:00:00Z");
-
-        for (const reason of [
-            "AMBIGUOUS_RECONSTRUCTION",
-            "NO_RECONSTRUCTION"
-        ]) {
-            let reconstructionCalls = 0;
-
-            const actual = reckonObserved(date, location, {
-                reconstructMonth: () => {
-                    reconstructionCalls++;
-
-                    return {
-                        valid: false,
-                        reason,
-                        candidates: []
-                    };
-                }
-            });
-
-            expect(reconstructionCalls).toBe(1);
-            expect(actual.valid).toBe(false);
-            expect(actual.reason).toBe(reason);
-            expect(actual.reconstruction).toEqual({
-                valid: false,
-                reason,
-                candidates: []
-            });
-        }
-    });
-
-    it("rejects unresolved observational date reconstruction", () => {
-        const location = Calendar.establishedLocation;
-        const date = new Date("2026-06-15T12:00:00Z");
-
-        let reconstructionCalls = 0;
-
-        const actual = reckonObserved(date, location, {
-            reconstructMonth: k => {
-                reconstructionCalls++;
-
-                return {
-                    valid: true,
-                    reason: null,
-                    candidates: [{
-                        k,
-                        valid: true,
-                        start: {
-                            date: new Date("2000-01-01T00:00:00Z")
-                        },
-                        end: {
-                            date: new Date("2000-01-30T00:00:00Z")
-                        }
-                    }]
-                };
-            }
-        });
-
-        expect(reconstructionCalls).toBe(3);
-
-        expect(actual).toEqual({
-            valid: false,
-            reason: "DATE_RECONSTRUCTION_AMBIGUOUS"
-        });
-    });
-
-    it("rejects multiple matching observational months", () => {
-        const location = Calendar.establishedLocation;
-        const date = new Date("2026-06-15T12:00:00Z");
-
-        let reconstructionCalls = 0;
-
-        const actual = reckonObserved(date, location, {
-            reconstructMonth: k => {
-                reconstructionCalls++;
-
-                return {
-                    valid: true,
-                    reason: null,
-                    candidates: [{
-                        k,
-                        valid: true,
-                        start: {
-                            date: new Date("2026-06-01T00:00:00Z")
-                        },
-                        end: {
-                            date: new Date("2026-07-01T00:00:00Z")
-                        }
-                    }]
-                };
-            }
-        });
-
-        expect(reconstructionCalls).toBe(3);
-
-        expect(actual).toEqual({
-            valid: false,
-            reason: "DATE_RECONSTRUCTION_AMBIGUOUS"
-        });
-    });
-
-    it("matches production observational reckoning for astronomical events", () => {
-        const location = Calendar.establishedLocation;
-
-        for (const year of [2023, 2026, 2033]) {
-            const row = Calendar.getEstablishedYear(year, location);
-
-            const month = Calendar.getObservedMonth(
-                row.startK,
-                location
-            );
-
-            const eventDate = month.fullMoon.date;
-
-            const options = {
-                establishedMonths: [month],
-                event: true
-            };
-
-            const expected = Calendar.reckonObserved(
-                eventDate,
-                location,
-                options
-            );
-
-            const actual = reckonObserved(
-                eventDate,
-                location,
-                options
-            );
 
             expect(actual).toEqual(expected);
 
-            expect(actual.valid).toBe(true);
-            expect(actual.k).toBe(month.k);
-
-            const assigned = Calendar.assignAstronomicalEvent(
-                eventDate,
-                location
+            expect(actual).toHaveLength(
+                row.leap ? 13 : 12
             );
-
-            expect(actual.opening).toEqual(assigned.opening);
-
-            expect(actual.night).toBe(
-                Calendar.getLunarNightNumber(
-                    assigned.opening.date,
-                    month
-                )
-            );
-        }
-    });
-
-    it('requires an explicit lunar sequence anchor', () => {
-        expect(() =>
-            Calendar.buildLunarMonthSequence(
-                Calendar.establishedLocation
-            )
-        ).toThrow('INVALID_SEQUENCE_ANCHOR');
-    });
-
-    it("matches production lunar sequences with an explicit anchor", () => {
-        const location = Calendar.establishedLocation;
-
-        const anchor = CalendarCore.getExperimentalLunarAnchor(location);
-
-        for (const direction of ["forward", "backward"]) {
-            const options = {
-                months: 2,
-                direction,
-                anchor
-            };
-
-            const expected = Calendar.buildLunarMonthSequence(
-                location,
-                options
-            );
-
-            const actual = buildLunarMonthSequence(
-                location,
-                options
-            );
-
-            // Production includes legacy experimental metadata.
-            const removeExperimentalMetadata = sequence => {
-            const { experimental, ...result } = sequence;
-
-            return {
-                ...result,
-                months: result.months.map(month => {
-                    const { experimental, ...cleanMonth } = month;
-                    return cleanMonth;
-                })
-            };
-        };
-
-        expect(removeExperimentalMetadata(actual)).toEqual(
-            removeExperimentalMetadata(expected)
-        );
-        }
-    });
-
-    it("preserves public Germanic night numbering with optional arguments", () => {
-        const location = Calendar.establishedLocation;
-
-        for (const year of [2023, 2026, 2033]) {
-            const date = new Date(Date.UTC(year, 5, 15, 12));
-
-            const boundaries = Calendar.getGermanicYearBoundaries(
-                date,
-                location
-            );
-
-            const months = Calendar.getGermanicYearMonths(
-                date,
-                location,
-                boundaries
-            );
-
-            const month = getGermanicMonth(
-                date,
-                boundaries,
-                months
-            );
-
-            const expected = getLunarNightNumber(date, month);
-
-            expect(
-                Calendar.getGermanicNightNumber(
-                    date,
-                    location,
-                    boundaries,
-                    months
-                )
-            ).toBe(expected);
-
-            expect(
-                Calendar.getGermanicNightNumber(date, location)
-            ).toBe(expected);
         }
     });
 

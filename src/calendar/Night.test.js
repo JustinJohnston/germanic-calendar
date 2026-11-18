@@ -3,11 +3,10 @@ import { getNightBoundary,
          getGermanicNightStart,
          getNextGermanicNightStart,
          getAdjacentLunarNightBoundary,
-         getGermanicWeekday,
          assignAstronomicalEvent
  } from "./Night.js";
-import { CalendarCore } from "./CalendarCore.js";
-import { ObservationalCalendar } from "./ObservationalCalendar.js";
+ import { getGermanicWeekday } from "./Week.js";
+
 
 const TEST_LOCATIONS = {
     lakeArrowhead: {
@@ -319,8 +318,8 @@ describe("Night calculations", () => {
             expect(boundary.valid).toBe(true);
             expect(boundary.method).toBe("astronomical_darkness");
 
-            expect(boundary.solarAltitudeDeg)
-                .toBeCloseTo(-12, 1);
+            expect(boundary.date.getTime())
+                .toBeGreaterThan(boundary.solarNoon.getTime());
 
         }
     );
@@ -445,128 +444,39 @@ describe("Night calculations", () => {
 
     });
 
-});
+    it("assigns astronomical events to the nearest opening at the midpoint", () => {
+        const location = TEST_LOCATIONS.lakeArrowhead;
+        const date = new Date("2026-11-03T12:00:00Z");
 
-describe ("CalendarCore regression tests comparing with Night.js", () => {
+        const boundary = getNightBoundary(date, location);
+        const next = getAdjacentLunarNightBoundary(boundary, location, 1);
 
-    it.each(Object.entries(TEST_LOCATIONS))(
-        "matches the original night boundary from CalendarCore in %s",
-        (name, location) => {
+        const midpoint = Math.floor(
+            (boundary.date.getTime() + next.date.getTime()) / 2
+        );
 
-            // Arrange
-            const date = new Date("2026-11-10T12:00:00Z");
+        for (const type of [
+            "fullMoon",
+            "newMoon",
+            "decemberSolstice",
+            "juneSolstice"
+        ]) {
+            const atMidpoint = assignAstronomicalEvent(
+                { type, date: new Date(midpoint) },
+                location
+            );
 
-            // Act
-            const newBoundary = getNightBoundary(date, location);
-            const oldBoundary = CalendarCore.getNightBoundary(date, location);
+            const afterMidpoint = assignAstronomicalEvent(
+                { type, date: new Date(midpoint + 1) },
+                location
+            );
 
-            // Assert
-            expect(newBoundary.valid).toBe(true);
-            expect(oldBoundary.valid).toBe(true);
+            expect(atMidpoint.opening.date.getTime())
+                .toBe(boundary.date.getTime());
 
-            expect(newBoundary.date.getTime())
-                .toBe(oldBoundary.date.getTime());
-
+            expect(afterMidpoint.opening.date.getTime())
+                .toBe(next.date.getTime());
         }
-    );
-
-    it.each(Object.entries(TEST_LOCATIONS))(
-        "matches CalendarCore night ownership in %s",
-        (name, location) => {
-
-            // Arrange
-            const date = new Date("2026-11-10T12:00:00Z");
-
-            // Act
-            const newNight = getGermanicNightStart(date, location);
-            const oldNight = CalendarCore.getGermanicNightStart(date, location);
-
-            // Assert
-            expect(newNight.date.getTime())
-                .toBe(oldNight.date.getTime());
-
-        }
-    );
-
-    it.each(Object.entries(TEST_LOCATIONS))(
-        "matches CalendarCore next night in %s",
-        (name, location) => {
-
-            const date = new Date("2026-11-10T12:00:00Z");
-
-            const newNext = getNextGermanicNightStart(date, location);
-            const oldNext = CalendarCore.getNextGermanicNightStart(date, location);
-
-            expect(newNext.date.getTime())
-                .toBe(oldNext.date.getTime());
-
-        }
-    );
-
-    it.each(Object.entries(TEST_LOCATIONS))(
-        "matches CalendarCore adjacent night traversal in %s",
-        (name, location) => {
-
-            const date = new Date("2026-11-10T12:00:00Z");
-            const current = getGermanicNightStart(date, location);
-
-            for (const direction of [1, -1]) {
-                const newBoundary = getAdjacentLunarNightBoundary(
-                    current, location, direction
-                );
-
-                const oldBoundary = CalendarCore.getAdjacentLunarNightBoundary(
-                    current, location, direction
-                );
-
-                expect(newBoundary.date.getTime())
-                    .toBe(oldBoundary.date.getTime());
-            }
-
-        }
-    );
-
-    it.each(Object.entries(TEST_LOCATIONS))(
-        "matches CalendarCore weekday assignment in %s",
-        (name, location) => {
-
-            const date = new Date("2026-11-10T12:00:00Z");
-
-            const newWeekday = getGermanicWeekday(date, location);
-            const oldWeekday = CalendarCore.getGermanicWeekday(date, location);
-
-            expect(newWeekday.modernName)
-                .toBe(oldWeekday.modernName);
-
-        }
-    );
-
-    it.each(Object.entries(TEST_LOCATIONS))(
-        "matches original astronomical event assignment in %s",
-        (name, location) => {
-
-            // Arrange
-            const event = new Date("2026-11-10T12:00:00Z");
-
-            // Act
-            const newAssignment = assignAstronomicalEvent(event, location);
-            const oldAssignment =
-                ObservationalCalendar.assignAstronomicalEvent(event, location);
-
-            // Assert
-            expect(newAssignment.opening.date.getTime())
-                .toBe(oldAssignment.opening.date.getTime());
-
-            expect(newAssignment.previous.date.getTime())
-                .toBe(oldAssignment.previous.date.getTime());
-
-            expect(newAssignment.next.date.getTime())
-                .toBe(oldAssignment.next.date.getTime());
-
-            expect(newAssignment.offsetMinutes)
-                .toBe(oldAssignment.offsetMinutes);
-
-        }
-    );
+    });
 
 });

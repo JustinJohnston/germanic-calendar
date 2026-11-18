@@ -3,6 +3,10 @@ import { Calendar as C } from './Calendar.js';
 import { ObservationalCalendar } from './ObservationalCalendar.js';
 import { establishedLocation as location } from './established-year-sequence.js';
 import GermanicCalendarUI from '../ui/GermanicCalendarUI.js';
+import { 
+    getGermanicMonth,
+    getLunarNightNumber
+ } from './Month.js';
 
 describe('production observational reckoning', () => {
     it('uses the audited policy through the production facade', () => {
@@ -65,6 +69,7 @@ describe('production observational reckoning', () => {
             expect(result.germanicNightNumber).toBe(1);
         }
     }, 30000);
+
     it('changes named year at its reconstructed month opening', () => {
         const opening = C.getNamedYearMonths(2027, location)[0].start.date;
         expect(C.reckon(new Date(+opening - 1), location).germanicYear).toBe(2026);
@@ -73,6 +78,7 @@ describe('production observational reckoning', () => {
         expect(result.germanicMonth.name).toBe('Afteryule');
         expect(result.germanicNightNumber).toBe(1);
     }, 30000);
+
     it.each(['2026-11-01T12:00:00Z', '1900-06-01T12:00:00Z', '2034-02-03T10:04:33.887Z'])(
         'formats current and historical queries through Calendar.reckon: %s', input => {
             const date = new Date(input), result = C.reckon(date, location);
@@ -80,6 +86,7 @@ describe('production observational reckoning', () => {
             expect(display.night).toBe(`Night ${result.germanicNightNumber} of ${result.germanicMonth.name}`);
             expect(display.year).toBe(`Germanic year ${result.germanicYear}`);
         }, 30000);
+
     it('preserves historical naming diagnostics outside the calibrated sequence', () => {
         const result = C.reckon(new Date('1700-06-01T12:00:00Z'), location);
         expect(result.namingDiagnostic).toBe('ESTABLISHED_YEAR_NAMING_REQUIRED');
@@ -87,4 +94,59 @@ describe('production observational reckoning', () => {
         expect(result.leapYear).toBeNull();
         expect(GermanicCalendarUI.getDisplay(result.date, location).year).toBe('Named year undetermined');
     }, 30000);
+
+    it('uses the accepted nautical twilight policy in production', () => {
+        const date = new Date('2033-06-01T12:00:00Z');
+
+        const result = C.reckon(date, location);
+        const display = GermanicCalendarUI.getDisplay(date, location);
+
+        expect(result.valid).toBe(true);
+        expect(result.leapYear).toBe(true);
+        expect(result.germanicNightStart.name).toBe('Nautical Twilight');
+
+        expect(display.nightStart).toContain('Nautical Twilight');
+        expect(display.nightStart).not.toContain('Astronomical Darkness');
+    });
+
+    it("preserves public Germanic night numbering with optional arguments", () => {
+        const location = C.establishedLocation;
+
+        for (const year of [2023, 2026, 2033]) {
+            const date = new Date(Date.UTC(year, 5, 15, 12));
+
+            const boundaries = C.getGermanicYearBoundaries(
+                date,
+                location
+            );
+
+            const months = C.getGermanicYearMonths(
+                date,
+                location,
+                boundaries
+            );
+
+            const month = getGermanicMonth(
+                date,
+                boundaries,
+                months
+            );
+
+            const expected = getLunarNightNumber(date, month);
+
+            expect(
+                C.getGermanicNightNumber(
+                    date,
+                    location,
+                    boundaries,
+                    months
+                )
+            ).toBe(expected);
+
+            expect(
+                C.getGermanicNightNumber(date, location)
+            ).toBe(expected);
+        }
+    });
+
 });
