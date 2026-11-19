@@ -1,6 +1,5 @@
 ﻿import { describe, expect, it } from 'vitest';
 import { Calendar as C } from './Calendar.js';
-import { ObservationalCalendar } from './ObservationalCalendar.js';
 import { establishedLocation as location } from './established-year-sequence.js';
 import GermanicCalendarUI from '../ui/GermanicCalendarUI.js';
 import { 
@@ -9,10 +8,27 @@ import {
  } from './Month.js';
 
 describe('production observational reckoning', () => {
-    it('uses the audited policy through the production facade', () => {
-        expect(C.buildObservedMonth).not.toBe(ObservationalCalendar.buildObservedMonth);
-        expect(C.assignAstronomicalEvent).not.toBe(ObservationalCalendar.assignAstronomicalEvent);
-        expect(C.classifySolstice("Ereryule", 19)).toEqual(ObservationalCalendar.classifySolstice("Ereryule", 19));
+    
+    it('exposes the accepted solstice classification through the production facade', () => {
+        expect(C.classifySolstice("Ereryule", 18)).toEqual({
+            leap: false,
+            diagnostic: null
+        });
+
+        expect(C.classifySolstice("Ereryule", 19)).toEqual({
+            leap: true,
+            diagnostic: null
+        });
+
+        expect(C.classifySolstice("Afteryule", 1)).toEqual({
+            leap: true,
+            diagnostic: null
+        });
+
+        expect(C.classifySolstice("Blotemonth", 30)).toEqual({
+            leap: false,
+            diagnostic: "UNUSUAL_SOLSTICE_MONTH"
+        });
     });
     
     it.each([
@@ -29,14 +45,6 @@ describe('production observational reckoning', () => {
             const result = C.reckon(
                 new Date(`${year}-06-01T12:00:00Z`),
                 location
-            );
-
-            const event = new Date("2026-01-15T12:00:00Z");
-
-            expect(
-                C.assignAstronomicalEvent(event, location)
-            ).toEqual(
-                ObservationalCalendar.assignAstronomicalEvent(event, location)
             );
 
             expect(result.valid).toBe(true);

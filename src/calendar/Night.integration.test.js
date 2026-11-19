@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { Astronomy as A } from '../astronomy/Astronomy.js';
 import { Calendar as C } from './Calendar.js';
+import { WEEKDAYS } from './Night.js';
 
 const DAY = 86400000;
 const TROMSO = { latitude: 69.6492, longitude: 18.9553, timeZone: 'Europe/Oslo' };
@@ -171,8 +172,10 @@ describe('Tromso yearly continuity and seasonal thresholds', () => {
         expect(boundary).toBeDefined();
         const previous = C.getGermanicNightStart(new Date(+boundary.date - 1), UPPSALA);
         const next = C.getNextGermanicNightStart(boundary.date, UPPSALA);
-        const names = ['Sunnasday','Moonsday','Tiwsday','Wodensday','Thunorsday','Frigesday','Washday'];
-        const index = b => names.indexOf(C.getGermanicWeekday(b.date, UPPSALA).name);
+        const names = WEEKDAYS;
+        const index = b => WEEKDAYS.findIndex(
+            day => day.name === C.getGermanicWeekday(b.date, UPPSALA).name
+        );
         expect(index(boundary)).toBe((index(previous) + 1) % 7);
         expect(index(next)).toBe((index(boundary) + 1) % 7);
     });
