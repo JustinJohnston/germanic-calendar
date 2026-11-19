@@ -1,93 +1,74 @@
 # Calendar testing
 
-Run `npm run test:run`, `npm run lint`, and `npm run build` before saving a
-meaningful change. `npm test` starts watch mode. Executable assertions, rather
-than this document, establish which behavior is passing.
+Use Node.js 24 to match [GitHub Actions](.github/workflows/tests.yml).
 
-## Current boundary rule
+```sh
+npm ci
+npm run test:run
+```
 
-Each solar cycle contributes one boundary: descending unrefracted solar-center
-altitude −18°, otherwise post-noon southwest azimuth 225° (reconstructed
-náttmál). There is no sunset prerequisite or midnight fallback. The boundary
-may occur after civil midnight and remains associated with its owning solar
-noon. Assignment is inclusive at the boundary; the next-boundary lookup is
-strictly later. Weekday names advance once per cycle.
+`npm test` starts Vitest in watch mode. Run one or more suites by passing
+their paths after `--`, as shown below.
 
-Month/year openings retain the existing nearest-Full-Moon-boundary algorithm,
-with earlier winning ties. Crescent interpretation and 29/30-night lunar
-months have not been implemented. Physical sunrise/sunset remain separate
-events, including nulls during polar absence.
+```sh
+npm run test:run -- src/calendar/Night.test.js src/calendar/Night.integration.test.js
+npm run test:run -- src/calendar/Calendar.production.test.js
+```
 
-## Coverage
+Run `npm run lint` and `npm run build` for code changes. Use `npm run dev`
+to check the current-date display in a browser.
 
-- `Calendar.lunar-month.test.js`: opt-in 29/30-night engine, approved 1601
-  Afteryule/Night-15 seed, full-moon correction, A/2%/waxing override,
-  exact best-time assignment, forward continuity, backward ambiguity and
-  production isolation. See [the experiment report](src/docs/Experimental_Lunar_Months.md).
-  `node scripts/experimental-lunar-months.mjs` reproduces the multi-century
-  default-location sample and matched location comparisons; it does not call
-  the experimental engine from production `reckon()`.
+## Test suites
 
-- `Astronomy.yallop.test.js`: width units, q and exact A–F thresholds,
-  wrapping/parallax, physical and pathological cases, eight published Yallop
-  cases spanning every category. These tests remain unchanged by the new
-  night-boundary rule.
-- `Calendar.test.js`: DST day bounds, mocked closest-boundary month selection,
-  ordinary month/year transitions, normal/leap month sequences, moon names at
-  conjunction, Week 8/countdown rhythm, and Holytide anchors/counting.
-  Event fixtures now target darkness rather than sunset. Existing default
-  location: 34.2257, −117.1890, America/Los_Angeles.
-- `Calendar.tromso.test.js`: every cycle in 2025 and 2026, independent Oslo
-  midnight/DST fixtures, expected event selection from Astronomy primitives,
-  previous/next traversal, weekday continuity, all months and counted nights
-  of the 2025 leap and 2026 normal Germanic years, and three year openings.
-- `Calendar.night-boundary.test.js`: Tromsø polar winter darkness without
-  sunrise/sunset, summer náttmál, darkness priority, actual event coordinates,
-  exact-boundary assignment, annual continuity and transition discovery,
-  near-tangent roots, invalid/unresolved results, polar counting, and reckon
-  integration. Includes Los Angeles (34.0522, −118.2437), Uppsala (59.8586,
-  17.6389), historical Uppsala (1700), distant longitudes/civil offsets, and
-  weekday continuity when twilight ends after civil midnight.
+| Suite | Coverage |
+| --- | --- |
+| [Astronomy.yallop.test.js](src/astronomy/Astronomy.yallop.test.js) | Crescent width and `q`, A–F thresholds, angular wrapping, parallax, the 4/9 best-time formula, published Yallop examples, and invalid or polar geometry. |
 
-Tromsø is 69.6492, 18.9553, Europe/Oslo. Both tested years yield 191 darkness
-and 174 náttmál boundaries with none unresolved. Tests discover seasonal
-switches from geometry rather than hard-coding counts or switch dates.
+| [Night.test.js](src/calendar/Night.test.js) | Boundary lookup and adjacent-night traversal across five locations, weekday changes at the opening, Tromsø seasonal methods, and event assignment around the midpoint. |
 
-## Interpreting failures
+| [Night.integration.test.js](src/calendar/Night.integration.test.js) | Solar geometry at ordinary and polar locations, every Tromsø cycle in 2025 and 2026, exact before/at/after assignment, near-tangent crossings, after-midnight weekday continuity, invalid inputs, and polar reckoning with controlled Holytide anchors. |
 
-Establish expected answers from the rule and astronomical geometry; do not
-copy reckon output merely to make a failing test pass. Check event coordinates
-and direction, owning cycle, and exact before/at/after instants. Count cycles
-rather than elapsed multiples of 24 hours. Preserve lunar anchors, names, leap
-policy and seven-night week formulas when migrating a boundary fixture.
+| [Week.test.js](src/calendar/Week.test.js) | Weekday labels, week starts, counted nights since/until Holytides, anchor names, and the switch to countdown after Week 8. |
 
-The first unchanged suite after replacing sunset boundaries had 67 obsolete
-boundary expectations and 10 expected output changes. Every failure and the
-migrated ordinary-location fixture timestamps are recorded in
-[the regression audit](src/docs/Night_Boundary_Regression_Audit.md).
-Obsolete polar test matrices were replaced by solar-position matrices and
-annual enumeration, with no skipped tests.
+| [Month.test.js](src/calendar/Month.test.js) | Night numbering, nearest-opening Full Moon placement, 29/30-night regulation, Yallop A/2%/waxing override, month synchronization, cached copies, established-boundary conflicts, and reconstruction continuity and ambiguity. |
 
-See [Night_Boundaries.md](src/docs/Night_Boundaries.md) for numerical tolerances,
-annual intervals, transition dates, output changes and implementation limits.
-Supported boundary epochs are 1600–2200. True geographic poles and extreme
-civil-date skips/repeats are not established all-location support. Southern
-Hemisphere seasonal calendar interpretation remains outside this change.
+| [Year.test.js](src/calendar/Year.test.js) | Solstice ownership and Ereryule-19 classification, calibrated range and location checks, year transitions, normal and leap month sequences, Full Moons, Holytides, and lunation names. |
 
-## Observational production integration (November 2026)
+| [Calendar.production.test.js](src/calendar/Calendar.production.test.js) | Public `Calendar.reckon()` and `GermanicCalendarUI.getDisplay()`, sampled normal and leap years including 2033/2034 and the range endpoints, year/month transitions, nautical twilight wording, unavailable naming context, and night numbering with or without precomputed arguments. |
 
-Production coverage is now in `Calendar.production.test.js`: accepted 2033/2034
-classification, historical/current UI queries, calibrated year/month transitions,
-and unavailable naming-context diagnostics. The earlier fixed full-moon openings
-and containment-based experimental fixtures remain as `*.legacy.test.js` against
-`CalendarCore`; they do not define current production behavior.
+## Reading results
 
-Run `scripts/reconcile-production-calendar.mjs` after the observational audit to
-compare all 300 calibrated years, every night opening and closing minus 1ms,
-summer assignments and Yule/Midsummer against accepted audit output. See
-`src/docs/Observational_Production_Integration.md` for reproduction and scope.
+- A night opens at the descending −12° solar-center crossing (Nautical
+  Twilight), or at post-noon 225° solar azimuth (Nattmal) when the crossing is
+  absent. Verify the expected solar geometry and count boundaries. Weekdays
+  follow the owning solar noon even when an opening falls after civil midnight.
+- For ordinary date queries, the opening is inclusive and the next opening is
+  exclusive. Astronomical events are assigned to the nearest opening, with
+  exact ties going to the earlier one. Check both behaviors around the relevant
+  instants when updating a fixture.
+- The calibrated naming sequence covers Germanic years 1900–2199 at 34.2257° N,
+  117.189° W (`America/Los_Angeles`). Tromsø fixtures exercise local geometry,
+  traversal, counting, and the unavailable naming diagnostic. Physical sunrise
+  and sunset can be null. The solar evening solver limits input UTC years to
+  1600–2200.
+- When investigating a failure, capture the UTC timestamp, local time zone,
+  Julian Day, lunation `k`, and relevant opening times. Compare those values
+  with the rule or fixture before changing an assertion.
 
-The proposed -12-degree policy is covered by `NauticalCalendar.test.js`. Its
-artifacts and production facade are separate from the accepted -18-degree
-context until review: see `src/docs/Nautical_Boundary_Review.md` for reproduction,
-all changed assignments/openings, and the promotion boundary.
+See the [architecture handoff](src/docs/Germanic_Calendar_AI_Handoff.md) for
+the production rules and where they are implemented.
+
+## Calibrated sequence reconciliation
+
+Run the standalone audit from the repository root.
+
+```sh
+node scripts/reconcile-production-calendar.mjs
+```
+
+It checks the 300 years in the saved [nautical audit](src/docs/data/nautical-calendar-audit.json)
+against production. Checks include year ownership, leap status, lunation
+endpoints, night numbers at each opening and 1 ms before each closing,
+summer event assignment, and the audited festival Full Moons. The script
+writes [observational-production-reconciliation.json](src/docs/data/observational-production-reconciliation.json)
+and fails if it finds differences. CI runs the Vitest suites.
