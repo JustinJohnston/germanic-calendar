@@ -54,7 +54,6 @@ import {
     classifySolstice
 } from "./Year.js";
 
-const diagnostic = reason => Object.assign(new Error(reason), { code: reason });
 
 /**
  * Production facade for the Germanic calendar.
@@ -77,8 +76,7 @@ export class Calendar {
     static getAfteryuleFullMoon(solsticeYear, location = this.establishedLocation) {
         return calculateAfteryuleFullMoon(
             solsticeYear,
-            location,
-            (k, loc) => this.getObservedMonth(k, loc)
+            location
         );
     }
 
@@ -105,16 +103,14 @@ export class Calendar {
     static getNamedYearMonths(year, location) {
         return calculateNamedYearMonths(
             year,
-            location,
-            (k, loc) => this.getObservedMonth(k, loc)
+            location
         );
     }
 
     static getGermanicYearBoundaries(date, location) {
         return calculateGermanicYearBoundaries(
             date,
-            location,
-            (k, loc) => this.getObservedMonth(k, loc)
+            location
         );
     }
 
@@ -172,7 +168,6 @@ export class Calendar {
         return calculateLeapYear(
             date,
             location,
-            (k, loc) => this.getObservedMonth(k, loc),
             boundaries
         );
     }
@@ -240,11 +235,12 @@ export class Calendar {
         );
     }
 
-    static getMoonName(lunation, year, boundaries = null) {
+    static getMoonName(lunation, year, boundaries = null, location) {
         return calculateMoonName(
             lunation,
             year,
-            boundaries
+            boundaries,
+            location
         );
     }
 
@@ -534,11 +530,16 @@ export class Calendar {
     static reckon(date, location) {
         const sky = this.observe(date, location);
         const germanicNightStart = getGermanicNightStart(date, location);
+        const { start, end } = getLocalDayBounds(date, location);
+        const { sunrise, sunset } = Astronomy.getSunriseAndSunsetBetween(start, end, location);
+        const getLunarEvents = (months = []) => (sky.lunarEvents ?? []).map(event => {
+            const month = event.type === 'fullMoon' ? months.find(month => month.k === event.k) : null;
+            const assignedOpening = month?.fullMoon.assignedOpening ?? assignAstronomicalEvent(event, location).opening;
+            return { ...event, assignedOpening };
+        });
         const common = { date, moon: sky.moon, germanicNightStart,
-            lunarEvents: (sky.lunarEvents ?? []).map(event => ({ ...event, assignedOpening: assignAstronomicalEvent(event, location).opening })),
             germanicWeekday: getGermanicWeekday(date, location, germanicNightStart),
-            sunrise: sky.solarEvents.find(event => event.name === 'Sunrise') ?? null,
-            sunset: sky.solarEvents.find(event => event.name === 'Sunset') ?? null };
+            sunrise, sunset };
         try {
             const boundaries = this.getGermanicYearBoundaries(date, location);
             const leapYear = this.isLeapYear(date, location, boundaries);
@@ -548,10 +549,22 @@ export class Calendar {
             const nightsSincePreviousHolytide = adjacentHolytides.previous ? getNightsSincePreviousHolytide(date, location, adjacentHolytides.previous, germanicNightStart) : null;
             const nightsUntilNextHolytide = getNightsUntilNextHolytide(date, location, adjacentHolytides.next, germanicNightStart);
             const germanicWeek = adjacentHolytides.previous ? getCurrentGermanicWeek(date, location, adjacentHolytides, nightsSincePreviousHolytide, germanicNightStart) : null;
-            return { ...common, valid: true, namingDiagnostic: null, germanicYear: boundaries.year, boundaries,
-                germanicYearMonths, germanicMonth, germanicNightNumber: getLunarNightNumber(date, germanicMonth),
-                leapYear, moonName: this.getMoonName({ k: germanicMonth.k }, boundaries.year, boundaries),
-                adjacentHolytides, nightsSincePreviousHolytide, nightsUntilNextHolytide, germanicWeek,
+            return {
+                ...common,
+                lunarEvents: getLunarEvents(germanicYearMonths),
+                valid: true,
+                namingDiagnostic: null,
+                germanicYear: boundaries.year,
+                boundaries,
+                germanicYearMonths,
+                germanicMonth,
+                germanicNightNumber: getLunarNightNumber(date, germanicMonth),
+                leapYear,
+                moonName: this.getMoonName({ k: germanicMonth.k }, boundaries.year, boundaries, location),
+                adjacentHolytides,
+                nightsSincePreviousHolytide,
+                nightsUntilNextHolytide,
+                germanicWeek,
                 germanicWeekPhase: germanicWeek ? getGermanicWeekPhase(date, location, adjacentHolytides,
                     nightsSincePreviousHolytide, nightsUntilNextHolytide, germanicWeek) : null,
                 seasonalEvents: Astronomy.getSeasonalEventsBetween(boundaries.startSunset.date, boundaries.endSunset.date)
@@ -559,10 +572,17 @@ export class Calendar {
         } catch (error) {
             if (!error.code) throw error;
             const observed = this.reckonObserved(date, location);
-            return { ...common, valid: observed.valid, reason: observed.reason ?? error.code,
-                namingDiagnostic: error.code, reconstruction: observed,
-                germanicYear: null, germanicMonth: observed.month ?? null,
-                germanicNightNumber: observed.night ?? null, leapYear: null, moonName: null };
+            return {
+                ...common,
+                lunarEvents: getLunarEvents(observed.month ? [observed.month] : []),
+                valid: observed.valid,
+                reason: observed.reason ?? error.code,
+                namingDiagnostic: error.code,
+                reconstruction: observed,
+                germanicYear: null,
+                germanicMonth: observed.month ?? null,
+                germanicNightNumber: observed.night ?? null,
+                leapYear: null, moonName: null };
         }
     }
 }

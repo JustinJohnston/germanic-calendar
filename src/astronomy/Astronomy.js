@@ -3436,6 +3436,36 @@ class Astronomy {
 
     }
 
+    /** Return the first sunrise and sunset within [start, end), or null for either absent event. */
+    static getSunriseAndSunsetBetween(start, end, location) {
+        // Solar events can spill into an adjacent UTC date. Probe at a fixed
+        // UTC time so a refresh within the same civil day uses the same candidates.
+        const probe = new Date(start);
+        probe.setUTCHours(12, 0, 0, 0);
+        probe.setUTCDate(probe.getUTCDate() - 1);
+
+        const lastProbe = new Date(+end - 1);
+        lastProbe.setUTCHours(12, 0, 0, 0);
+        lastProbe.setUTCDate(lastProbe.getUTCDate() + 1);
+
+        let sunrise = null;
+        let sunset = null;
+        for (; probe <= lastProbe; probe.setUTCDate(probe.getUTCDate() + 1)) {
+            const century = this.getJulianCenturies(this.getJulianDay(probe));
+            const events = this.calculateSolarEvents({ date: probe }, location, this.calculateSun(century));
+
+            for (const event of events) {
+                if (event.date < start || event.date >= end) continue;
+                if (event.name === 'Sunrise') sunrise ??= event;
+                if (event.name === 'Sunset') sunset ??= event;
+            }
+
+            if (sunrise && sunset) break;
+        }
+
+        return { sunrise, sunset };
+    }
+
     static getPreviousSunset(date, location) {
 
         // =====================================

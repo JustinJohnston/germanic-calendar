@@ -1,8 +1,7 @@
 import { Astronomy } from "../astronomy/Astronomy.js";
-import { establishedYears } from "./nautical-year-sequence.js";
 import { establishedLocation } from "./established-year-sequence.js";
 import { assignAstronomicalEvent } from "./Night.js";
-import { getLunarNightNumber } from "./Month.js";
+import { buildObservedMonth, getLunarNightNumber, reconstructObservedMonth } from "./Month.js";
 
 export const NORMAL_MONTHS = [
     { name : "Afteryule", oldEnglishName : "Æfterra Ġēola" },
@@ -105,25 +104,99 @@ export function classifySolstice(month, night) {
 }
 
 
-export function getEstablishedYear(year, location) {
-    const diagnostic = reason =>
-        Object.assign(new Error(reason), { code: reason });
+// Ereryule is the reference month. Its local end opens the first complete year.
+const EPOCH_YEAR = 2024;
+const EPOCH_LUNATION = 308;
 
-    if (Object.keys(establishedLocation).some(
-        key => location[key] !== establishedLocation[key]
-    )) {
-        throw diagnostic("ESTABLISHED_YEAR_NAMING_REQUIRED");
+export function getReferenceEreryule(location) {
+    const reconstruction = reconstructObservedMonth(EPOCH_LUNATION, location);
+
+    if (!reconstruction.valid) {
+        throw Object.assign(new Error(reconstruction.reason), { code: reconstruction.reason });
     }
 
-    const row = establishedYears.find(
-        row => row.year === year
+    return { ...reconstruction.candidates[0], name: "Ereryule" };
+}
+
+
+const localYearCache = new Map();
+
+function buildNextLocalYear(previousYear, location) {
+    const year = previousYear.year + 1;
+    const previousMonths = previousYear.months;
+    const lastMonth = previousMonths.at(-1);
+    const startK = lastMonth.k + 1;
+    const months = [];
+
+    function getLocalMonth(k) {
+        if (k < startK) {
+            const month = previousMonths[k - previousMonths[0].k];
+            if (month) return month;
+            throw Object.assign(new Error("ESTABLISHED_YEAR_NAMING_REQUIRED"), {
+                code: "ESTABLISHED_YEAR_NAMING_REQUIRED"
+            });
+        }
+
+        while (startK + months.length <= k) {
+            const previousMonth = months.at(-1) ?? lastMonth;
+            const month = buildObservedMonth(previousMonth.end, previousMonth.k + 1, location, { previousMonth });
+            if (!month.valid) throw Object.assign(new Error(month.reason), { code: month.reason });
+            months.push(month);
+        }
+
+        return months[k - startK];
+    }
+
+    const placement = getSolsticePlacement(year - 1, location, getLocalMonth, k =>
+        k === startK ? NORMAL_MONTHS[0].name : getLocalMonth(k).name
     );
+    const names = placement.leap ? LEAP_MONTHS : NORMAL_MONTHS;
+    const endK = startK + names.length;
+    const namedMonths = names.map((name, index) => ({
+        ...getLocalMonth(startK + index),
+        ...name,
+        ownerYear: year,
+        experimental: false
+    }));
 
-    if (!row) {
-        throw diagnostic("ESTABLISHED_YEAR_NAMING_REQUIRED");
+    return {
+        year,
+        ...placement,
+        ownerYear: placement.solsticeMonth === NORMAL_MONTHS[0].name ? year : previousYear.year,
+        startK,
+        endK,
+        months: namedMonths,
+        start: namedMonths[0].start,
+        end: namedMonths.at(-1).end
+    };
+}
+
+
+export function getEstablishedYear(year, location) {
+    if (!Number.isInteger(year) || year <= EPOCH_YEAR || year > 2199) {
+        throw Object.assign(new Error("ESTABLISHED_YEAR_NAMING_REQUIRED"), {
+            code: "ESTABLISHED_YEAR_NAMING_REQUIRED"
+        });
     }
 
-    return row;
+    const key = JSON.stringify([location.latitude, location.longitude, location.timeZone]);
+    let context = localYearCache.get(key);
+    if (!context) {
+        context = {
+            years: new Map(),
+            latest: { year: EPOCH_YEAR, months: [getReferenceEreryule(location)] }
+        };
+        if (localYearCache.size >= 4) localYearCache.delete(localYearCache.keys().next().value);
+        localYearCache.set(key, context);
+    }
+
+    while (context.latest.year < year) {
+        const next = buildNextLocalYear(context.latest, location);
+        context.years.set(next.year, next);
+        context.latest = next;
+    }
+
+    return structuredClone(context.years.get(year));
 }
 
 
@@ -137,75 +210,46 @@ export function getYulemoonLunation(
 }
 
 
-export function getAfteryuleFullMoon(
-        solsticeYear,
-        location,
-        getObservedMonth
-    ) {
-        const row = getEstablishedYear(solsticeYear + 1, location);
-
-        return getObservedMonth(row.startK, location).fullMoon;
+export function getAfteryuleFullMoon(solsticeYear, location) {
+    const year = getEstablishedYear(solsticeYear + 1, location);
+    return year.months[0].fullMoon;
 }
 
 
-export function getGermanicYearBoundaries(
-        date,
-        location,
-        getObservedMonth
-    ) {
-        const hint = date.getUTCFullYear();
+export function getGermanicYearBoundaries(date, location) {
+    const hint = date.getUTCFullYear();
 
-            for (const year of [hint, hint - 1, hint + 1]) {
-                if (!establishedYears.some(row => row.year === year)) {
-                    continue;
-                }
+    for (const year of [hint, hint - 1, hint + 1]) {
+        if (year <= EPOCH_YEAR || year > 2199) {
+            continue;
+        }
 
-                const row = getEstablishedYear(year, location);
+        const row = getEstablishedYear(year, location);
 
-                if (!row) continue;
-
-            const first = getObservedMonth(row.startK, location);
-            const last = getObservedMonth(row.endK - 1, location);
-
-            if (first.start.date <= date && date < last.end.date) {
-                const end = Astronomy.createLunarEvent(
+        if (row.start.date <= date && date < row.end.date) {
+            return {
+                year: row.year,
+                start: row.months[0].fullMoon,
+                end: Astronomy.createLunarEvent(
                     "fullMoon",
                     row.endK,
                     Astronomy.calculateFullMoonJulianDay(row.endK)
-                );
-
-                return {
-                    year: row.year,
-                    start: first.fullMoon,
-                    end,
-                    startSunset: first.start,
-                    endSunset: last.end,
-                    observational: true
-                };
-            }
+                ),
+                startSunset: row.start,
+                endSunset: row.end,
+                observational: true
+            };
         }
+    }
 
-        throw Object.assign(
-            new Error("ESTABLISHED_YEAR_NAMING_REQUIRED"),
-            { code: "ESTABLISHED_YEAR_NAMING_REQUIRED" }
-        );
+    throw Object.assign(
+        new Error("ESTABLISHED_YEAR_NAMING_REQUIRED"),
+        { code: "ESTABLISHED_YEAR_NAMING_REQUIRED" }
+    );
 }
 
-//Runs a check to verify that the calendar is correctly labeling years as leap or not as a safeguard
-export function isLeapYear(
-    date,
-    location,
-    getObservedMonth,
-    boundaries = null
-) {
-    boundaries ??= getGermanicYearBoundaries(
-        date,
-        location,
-        getObservedMonth
-    );
-
-    const row = getEstablishedYear(boundaries.year, location);
-    const solstice = getWinterSolstice(row.year - 1);
+export function getSolsticePlacement(solsticeYear, location, getObservedMonth, getMonthName) {
+    const solstice = getWinterSolstice(solsticeYear);
 
     const opening = assignAstronomicalEvent(
         solstice,
@@ -247,17 +291,7 @@ export function isLeapYear(
         );
     }
 
-    const context = establishedYears.find(
-        y => owning.k >= y.startK && owning.k < y.endK
-    );
-
-    const name = owning.k === -1238
-        ? "Ereryule"
-        : context
-            ? (context.leap ? LEAP_MONTHS : NORMAL_MONTHS)[
-                owning.k - context.startK
-              ].name
-            : null;
+    const name = getMonthName(owning.k);
 
     if (!name) {
         throw Object.assign(
@@ -273,50 +307,19 @@ export function isLeapYear(
 
     const result = classifySolstice(name, night);
 
-    if (
-        result.leap !== row.leap ||
-        name !== row.solsticeMonth ||
-        night !== row.solsticeNight
-    ) {
-        throw Object.assign(
-            new Error("ESTABLISHED_YEAR_SEQUENCE_CONFLICT"),
-            { code: "ESTABLISHED_YEAR_SEQUENCE_CONFLICT" }
-        );
-    }
-
-    return result.leap;
+    return { solsticeMonth: name, solsticeNight: night, leap: result.leap };
 }
 
 
-export function getNamedYearMonths(
-    year,
-    location,
-    getObservedMonth
-) {
-    const row = getEstablishedYear(year, location);
+export function isLeapYear(date, location, boundaries = null) {
+    boundaries ??= getGermanicYearBoundaries(date, location);
 
-    const names = row.leap ? LEAP_MONTHS : NORMAL_MONTHS;
+    return getEstablishedYear(boundaries.year, location).leap;
+}
 
-    const months = names.map((name, index) => ({
-        ...getObservedMonth(row.startK + index, location),
-        ...name,
-        ownerYear: year,
-        experimental: false
-    }));
 
-    for (let index = 1; index < months.length; index++) {
-        if (
-            +months[index - 1].end.date !==
-            +months[index].start.date
-        ) {
-            throw Object.assign(
-                new Error("ADJACENT_MONTH_RECONSTRUCTION_REQUIRED"),
-                { code: "ADJACENT_MONTH_RECONSTRUCTION_REQUIRED" }
-            );
-        }
-    }
-
-    return months;
+export function getNamedYearMonths(year, location) {
+    return getEstablishedYear(year, location).months;
 }
 
 
@@ -378,7 +381,7 @@ export function getGermanicYearHolytides(
             name: holy.name,
             month: month.name,
             fullMoon: month.fullMoon,
-            start: assignAstronomicalEvent(
+            start: month.fullMoon.assignedOpening ?? assignAstronomicalEvent(
                 month.fullMoon,
                 location
             ).opening
@@ -395,11 +398,7 @@ export function getAdjacentHolytides(
     boundaries = null,
     months = null
 ) {
-    boundaries ??= getGermanicYearBoundaries(
-        date,
-        location,
-        getObservedMonth
-    );
+    boundaries ??= getGermanicYearBoundaries(date, location);
 
     const events = getGermanicYearHolytides(
         date,
@@ -409,52 +408,46 @@ export function getAdjacentHolytides(
         months
     );
 
-    if (
-        date < events[0].start.date &&
-        establishedYears.some(
-            row => row.year === boundaries.year - 1
-        )
-    ) {
+    const previousYear = boundaries.year - 1;
+
+    if (date < events[0].start.date && previousYear > EPOCH_YEAR) {
         events.unshift(
             ...getGermanicYearHolytides(
                 date,
                 location,
                 getObservedMonth,
-                { year: boundaries.year - 1 }
+                { year: previousYear }
             )
         );
     }
 
     if (date >= events.at(-1).start.date) {
-        const row = getEstablishedYear(
-            boundaries.year,
-            location
+        const year = getEstablishedYear(boundaries.year, location);
+        const previousMonth = year.months.at(-1);
+        const afteryule = buildObservedMonth(
+            year.end,
+            year.endK,
+            location,
+            { previousMonth }
         );
 
-        const moon = getObservedMonth(
-            row.endK,
-            location
-        ).fullMoon;
+        if (!afteryule.valid) {
+            throw Object.assign(new Error(afteryule.reason), {
+                code: afteryule.reason
+            });
+        }
 
         events.push({
             name: "Yule",
             month: "Afteryule",
-            fullMoon: moon,
-            start: assignAstronomicalEvent(
-                moon,
-                location
-            ).opening
+            fullMoon: afteryule.fullMoon,
+            start: afteryule.fullMoon.assignedOpening
         });
     }
 
     return {
-        previous: events
-            .filter(event => event.start.date <= date)
-            .at(-1),
-
-        next: events.find(
-            event => event.start.date > date
-        )
+        previous: events.filter(event => event.start.date <= date).at(-1),
+        next: events.find(event => event.start.date > date)
     };
 }
 
@@ -462,23 +455,11 @@ export function getAdjacentHolytides(
 export function getMoonName(
     lunation,
     year,
-    boundaries = null
+    boundaries = null,
+    location = establishedLocation
 ) {
-    const row = establishedYears.find(
-        row => row.year === (boundaries?.year ?? year)
-    );
-
-    if (!row) {
-        throw Object.assign(
-            new Error("ESTABLISHED_YEAR_NAMING_REQUIRED"),
-            { code: "ESTABLISHED_YEAR_NAMING_REQUIRED" }
-        );
-    }
-
-    const names = row.leap
-        ? LEAP_MOON_NAMES
-        : NORMAL_MOON_NAMES;
-
+    const row = getEstablishedYear(boundaries?.year ?? year, location);
+    const names = row.leap ? LEAP_MOON_NAMES : NORMAL_MOON_NAMES;
     const index = lunation.k - row.startK;
 
     if (index === -1) {

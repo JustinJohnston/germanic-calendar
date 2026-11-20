@@ -18,6 +18,19 @@ npm run test:run -- src/calendar/Calendar.production.test.js
 Run `npm run lint` and `npm run build` for code changes. Use `npm run dev`
 to check the current-date display in a browser.
 
+## Browser location checks
+
+1. Select Tokyo in the browser's geolocation override, click **Use my
+   location**, and allow access. Check the coordinates, `Asia/Tokyo`, and
+   the local time in the footer.
+2. Block location permission and click **Use my location** again. Check that
+   the app reports the denial and focuses the place search. Search for
+   Uppsala, select the result in Sweden, and check that the calendar
+   switches to `Europe/Stockholm`.
+3. Wait for the one-minute refresh. The selected location should stay in
+   effect, and the displayed sunrise and sunset should fall on the same
+   local civil date as the footer whenever those events occur.
+
 ## Test suites
 
 | Suite | Coverage |
@@ -26,15 +39,15 @@ to check the current-date display in a browser.
 
 | [Night.test.js](src/calendar/Night.test.js) | Boundary lookup and adjacent-night traversal across five locations, weekday changes at the opening, Tromsø seasonal methods, and event assignment around the midpoint. |
 
-| [Night.integration.test.js](src/calendar/Night.integration.test.js) | Solar geometry at ordinary and polar locations, every Tromsø cycle in 2025 and 2026, exact before/at/after assignment, near-tangent crossings, after-midnight weekday continuity, invalid inputs, and polar reckoning with controlled Holytide anchors. |
+| [Night.integration.test.js](src/calendar/Night.integration.test.js) | Solar geometry at ordinary and polar locations, every Tromsø cycle in 2025 and 2026, exact before/at/after assignment, near-tangent crossings, after-midnight weekday continuity, polar reckoning and absent solar events, and local-day sunrise and sunset across UTC midnight at Lake Arrowhead and Tokyo. |
 
 | [Week.test.js](src/calendar/Week.test.js) | Weekday labels, week starts, counted nights since/until Holytides, anchor names, and the switch to countdown after Week 8. |
 
-| [Month.test.js](src/calendar/Month.test.js) | Night numbering, nearest-opening Full Moon placement, 29/30-night regulation, Yallop A/2%/waxing override, month synchronization, cached copies, established-boundary conflicts, and reconstruction continuity and ambiguity. |
+| [Month.test.js](src/calendar/Month.test.js) | Night numbering, nearest-opening Full Moon placement, the 60-second continuity exception and Uppsala 2039 regression, 29/30-night regulation, Yallop A/2%/waxing override, cached copies, and reconstruction continuity and ambiguity. |
 
-| [Year.test.js](src/calendar/Year.test.js) | Solstice ownership and Ereryule-19 classification, calibrated range and location checks, year transitions, normal and leap month sequences, Full Moons, Holytides, and lunation names. |
+| [Year.test.js](src/calendar/Year.test.js) | The 2024 epoch and continuous 2025 year at Lake Arrowhead and Uppsala, solstice ownership and Ereryule-19 classification, named-year range checks, year transitions, normal and leap month sequences, Full Moons, Holytides, and lunation names. |
 
-| [Calendar.production.test.js](src/calendar/Calendar.production.test.js) | Public `Calendar.reckon()` and `GermanicCalendarUI.getDisplay()`, sampled normal and leap years including 2033/2034 and the range endpoints, year/month transitions, nautical twilight wording, unavailable naming context, and night numbering with or without precomputed arguments. |
+| [Calendar.production.test.js](src/calendar/Calendar.production.test.js) | Public `Calendar.reckon()` and `GermanicCalendarUI.getDisplay()`, sampled normal and leap years through 2040, year/month transitions, nautical twilight wording, unavailable naming context, and night numbering with or without precomputed arguments. |
 
 ## Reading results
 
@@ -43,14 +56,17 @@ to check the current-date display in a browser.
   absent. Verify the expected solar geometry and count boundaries. Weekdays
   follow the owning solar noon even when an opening falls after civil midnight.
 - For ordinary date queries, the opening is inclusive and the next opening is
-  exclusive. Astronomical events are assigned to the nearest opening, with
-  exact ties going to the earlier one. Check both behaviors around the relevant
-  instants when updating a fixture.
-- The calibrated naming sequence covers Germanic years 1900–2199 at 34.2257° N,
-  117.189° W (`America/Los_Angeles`). Tromsø fixtures exercise local geometry,
-  traversal, counting, and the unavailable naming diagnostic. Physical sunrise
-  and sunset can be null. The solar evening solver limits input UTC years to
-  1600–2200.
+  exclusive. Astronomical events ordinarily use the nearest opening, with exact
+  ties going to the earlier one. A Full Moon may use the alternate opening
+  when it preserves month continuity and is at most 60 seconds farther away.
+- Named-year reckoning starts at the local opening of Afteryule 2025 and
+  accepts Germanic year numbers through 2199. Building a distant year from
+  a cold cache requires calculating the intervening months. The upper-range
+  check in `Year.test.js` has its own longer timeout.
+- The Lake Arrowhead comparison fixtures use 34.2257° N, 117.189° W
+  (`America/Los_Angeles`). Tromsø tests verify named local results during
+  polar day and night, when physical sunrise and sunset can be null. The solar
+  evening solver accepts input UTC years 1600–2200.
 - When investigating a failure, capture the UTC timestamp, local time zone,
   Julian Day, lunation `k`, and relevant opening times. Compare those values
   with the rule or fixture before changing an assertion.
@@ -60,15 +76,19 @@ the production rules and where they are implemented.
 
 ## Calibrated sequence reconciliation
 
-Run the standalone audit from the repository root.
+Run the standalone reconciliation command from the repository root. CI runs
+the Vitest suites.
 
 ```sh
 node scripts/reconcile-production-calendar.mjs
 ```
 
-It checks the 300 years in the saved [nautical audit](src/docs/data/nautical-calendar-audit.json)
-against production. Checks include year ownership, leap status, lunation
-endpoints, night numbers at each opening and 1 ms before each closing,
-summer event assignment, and the audited festival Full Moons. The script
-writes [observational-production-reconciliation.json](src/docs/data/observational-production-reconciliation.json)
-and fails if it finds differences. CI runs the Vitest suites.
+The script compares all 175 named years for 2025–2199 with production at
+Lake Arrowhead. It checks year and lunation boundaries, leap status, night
+numbering at each opening and just before each closing, summer solstice
+assignment, and festival Full Moons. The last verification found zero
+differences across 63,934 nights. [Saved nautical audit](src/docs/data/nautical-calendar-audit.json)
+
+The command writes its report to
+`src/docs/data/observational-production-reconciliation.json` and fails if
+it finds any differences.

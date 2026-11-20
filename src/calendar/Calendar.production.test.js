@@ -32,12 +32,12 @@ describe('production observational reckoning', () => {
     });
     
     it.each([
-        [1900, true],
-        [1976, false],
-        [1977, true],
+        [2025, true],
+        [2026, false],
+        [2028, true],
         [2033, true],
         [2034, false],
-        [2199, true]
+        [2040, false]
     ])(
         'uses the established naming context and observed leap rule in %i',
         (year, leap) => {
@@ -87,8 +87,8 @@ describe('production observational reckoning', () => {
         expect(result.germanicNightNumber).toBe(1);
     }, 30000);
 
-    it.each(['2026-11-01T12:00:00Z', '1900-06-01T12:00:00Z', '2034-02-03T10:04:33.887Z'])(
-        'formats current and historical queries through Calendar.reckon: %s', input => {
+    it.each(['2026-11-01T12:00:00Z', '2025-06-01T12:00:00Z', '2034-02-03T10:04:33.887Z'])(
+        'formats named-year queries through Calendar.reckon: %s', input => {
             const date = new Date(input), result = C.reckon(date, location);
             const display = GermanicCalendarUI.getDisplay(date, location);
             expect(display.night).toBe(`Night ${result.germanicNightNumber} of ${result.germanicMonth.name}`);
@@ -120,7 +120,7 @@ describe('production observational reckoning', () => {
     it("preserves public Germanic night numbering with optional arguments", () => {
         const location = C.establishedLocation;
 
-        for (const year of [2023, 2026, 2033]) {
+        for (const year of [2025, 2026, 2033]) {
             const date = new Date(Date.UTC(year, 5, 15, 12));
 
             const boundaries = C.getGermanicYearBoundaries(

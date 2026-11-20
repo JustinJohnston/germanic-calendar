@@ -172,13 +172,45 @@ describe('Tromso yearly continuity and seasonal thresholds', () => {
         expect(boundary).toBeDefined();
         const previous = C.getGermanicNightStart(new Date(+boundary.date - 1), UPPSALA);
         const next = C.getNextGermanicNightStart(boundary.date, UPPSALA);
-        const names = WEEKDAYS;
         const index = b => WEEKDAYS.findIndex(
             day => day.name === C.getGermanicWeekday(b.date, UPPSALA).name
         );
         expect(index(boundary)).toBe((index(previous) + 1) % 7);
         expect(index(next)).toBe((index(boundary) + 1) % 7);
     });
+});
+
+describe('solar events for the local civil day', () => {
+    it.each([
+        {
+            name: 'Lake Arrowhead',
+            location: C.establishedLocation,
+            beforeUtcMidnight: '2026-11-19T23:00:00Z',
+            afterUtcMidnight: '2026-11-20T01:00:00Z',
+            start: '2026-11-19T08:00:00Z',
+            end: '2026-11-20T08:00:00Z',
+        },
+        {
+            name: 'Tokyo',
+            location: { latitude: 35.6762, longitude: 139.6503, timeZone: 'Asia/Tokyo' },
+            beforeUtcMidnight: '2026-11-20T16:00:00Z',
+            afterUtcMidnight: '2026-11-21T01:00:00Z',
+            start: '2026-11-20T15:00:00Z',
+            end: '2026-11-21T15:00:00Z',
+        },
+    ])('keeps the same local sunrise and sunset across UTC midnight in $name', ({
+        location, beforeUtcMidnight, afterUtcMidnight, start, end,
+    }) => {
+        const before = C.reckon(new Date(beforeUtcMidnight), location);
+        const after = C.reckon(new Date(afterUtcMidnight), location);
+
+        for (const event of ['sunrise', 'sunset']) {
+            expect(before[event]?.date).toBeInstanceOf(Date);
+            expect(+before[event].date).toBeGreaterThanOrEqual(Date.parse(start));
+            expect(+before[event].date).toBeLessThan(Date.parse(end));
+            expect(after[event]?.date).toEqual(before[event].date);
+        }
+    }, 30000);
 });
 
 describe('boundary counting without changing month or week policy', () => {
@@ -194,11 +226,16 @@ describe('boundary counting without changing month or week policy', () => {
         expect(week.start.method).toBe('nattmal');
     });
 
-    it.each(['2026-06-30', '2026-12-24'])('preserves physical solar events without inventing Tromso names on %s', day => {
+    it.each([
+        ['2026-06-30', 'Ererlitha'],
+        ['2026-12-24', 'Ereryule'],
+    ])('reckons the local Tromso calendar without physical sunrise or sunset on %s', (day, month) => {
         const result = C.reckon(noon(day), TROMSO);
-        expect(result.namingDiagnostic).toBe('ESTABLISHED_YEAR_NAMING_REQUIRED');
-        expect(result.germanicYear).toBeNull();
-        expect(result.leapYear).toBeNull();
+        expect(result.valid).toBe(true);
+        expect(result.namingDiagnostic).toBeNull();
+        expect(result.germanicYear).toBe(2026);
+        expect(result.germanicMonth.name).toBe(month);
+        expect(result.leapYear).toBe(false);
         expect(result.sunrise).toBeNull();
         expect(result.sunset).toBeNull();
         expect(result.germanicNightStart.valid).toBe(true);

@@ -25,13 +25,13 @@ React App → GermanicCalendarUI.getDisplay() → Calendar.reckon()
 
 | [Month.js](../calendar/Month.js) | Night numbering, lunar month construction, regulation and synchronization, calibrated month lookup, and reconstruction. |
 
-| [Year.js](../calendar/Year.js) | Calibrated year lookup, solstice intercalation, month and moon names, and Holytides. |
+| [Year.js](../calendar/Year.js) | Location-specific year construction and caching, solstice intercalation, month and moon names, and Holytides. |
 
 | [Week.js](../calendar/Week.js) | Weekday labels, night counts, week starts, and forward/countdown phases. |
 
 | [GermanicCalendarUI.js](../ui/GermanicCalendarUI.js) | Formats local dates, calendar labels, week wording, and unavailable-context messages. |
 
-| [App.jsx](../App.jsx) | Renders the current date at the established location and refreshes it every minute. |
+| [App.jsx](../App.jsx) | Starts at Lake Arrowhead, accepts a device location or a place-search result, and refreshes the displayed current time every minute. |
 
 `Astronomy.observe(date, location)` returns `time`, `location`, `sun`,
 `moon`, `currentLunation`, `solarEvents`, and `lunarEvents`. Lunations use
@@ -40,6 +40,24 @@ boundaries. Use `Astronomy.getLunarEventsBetween()` and
 `Astronomy.getSeasonalEventsBetween()` for on-demand ranges. Preserve UTC
 and Delta T handling. When investigating numerical differences, check
 against an independent reference and account for the engine's approximations.
+
+## Location and local time
+
+The app passes `{ latitude, longitude, timeZone }` through
+`GermanicCalendarUI.getDisplay()` to `Calendar.reckon()`. **Use my location**
+asks for browser permission and resolves the returned coordinates to a time
+zone through Open-Meteo. If that path fails, the app focuses the city or postal
+code field. Place search uses Open-Meteo geocoding and resolves the time zone
+from the coordinates if the selected result lacks one. Changing location
+recalculates the display immediately. The clock refresh reuses the selected
+location.
+
+For the displayed sunrise and sunset, `Calendar.reckon()` gets the selected
+location's civil-day interval from `Night.getLocalDayBounds()` and passes it
+to `Astronomy.getSunriseAndSunsetBetween(start, end, location)`. Astronomy
+checks surrounding UTC date seeds and keeps the events within the interval,
+including its start and excluding its end. An absent event is `null`.
+The display formatter uses the selected location's time zone.
 
 ## Nights and event ownership
 
@@ -77,54 +95,74 @@ assigned to Night 30. The resulting end is the next month's opening.
 
 Synchronization preserves a start placing the Full Moon on Nights 14–16.
 Placement on Night 13 or 17 can shift the provisional start by one night.
-Larger discrepancies or a conflict with the previous month's end require
-reconstruction. Backward sequence construction tests both predecessor
-lengths. Independent reconstruction tries continuous paths seeded from
-Full Moon Nights 14–16 and reports ambiguous or missing results.
+When the proposed start already equals the previous month's end, moving it
+would break continuity. In that case `buildObservedMonth()` can keep Night 1
+and use the other opening that brackets the Full Moon, provided it puts the
+Full Moon on Nights 14–16 and is at most 60 seconds farther from the physical
+event than the nearest opening. The month records the original opening, the
+chosen opening, and the distance difference in
+`synchronization.fullMoonReassignment`. Month regulation, Holytides, and
+the lunar event display use the chosen assignment when the month is
+available. Larger discrepancies or unresolved continuity conflicts return
+a reconstruction diagnostic. Backward sequence construction tests both
+predecessor lengths. Independent reconstruction tries continuous paths
+seeded from Full Moon Nights 14–16 and reports ambiguous or missing results.
 
 At the established location, `getObservedMonth()` uses the saved
 [nautical month openings](../calendar/nautical-month-openings.js), reconstructs
 the month, and checks the stored start and end against the result. Without a
-matching row it uses bounded independent reconstruction. The cache returns
-copies so callers can work with a month independently.
+matching row it uses bounded independent reconstruction. This standalone
+lookup returns copies from its cache. Named-year reckoning uses the continuous
+month sequence built in `Year.js`.
 
 ## Named years and intercalation
 
-The [nautical year sequence](../calendar/nautical-year-sequence.js) supplies
-named Germanic years 1900–2199 for the exact location tuple 34.2257° N,
-117.189° W, `America/Los_Angeles`. Each row records the opening lunation
-`startK`, the following year's opening lunation `endK`, leap status, and
-the assigned winter-solstice month and night.
+`getEstablishedYear(year, location)` reconstructs Ereryule 2024
+(`k = 308`) at the selected location and builds forward. The first complete
+named year starts at the local opening of Afteryule 2025. The lookup accepts
+year numbers through 2199 and can report a diagnostic if a local sequence
+cannot be resolved. The [saved nautical year sequence](../calendar/nautical-year-sequence.js)
+provides comparison data for Lake Arrowhead.
+
+Completed years are cached in memory by latitude, longitude, and time zone,
+with up to four location entries. A cold lookup builds the intervening
+years. Later requests reuse completed years or continue from the latest
+completed boundary. Callers receive copies of cached year records.
 
 - A year begins on Night 1 of Afteryule. The year lookup includes the first
   month's opening and excludes the final month's end.
-  Its `start` and `end` fields are the two Afteryule Full Moon events.
-  The compatibility fields `startSunset` and `endSunset` hold the actual
-  year openings. `getAfteryuleFullMoon(solsticeYear)` uses the calibrated
-  row for `solsticeYear + 1`.
+  The year record holds the local `start` and `end` boundaries, named months,
+  leap status, solstice placement, and the opening and exclusive ending
+  lunation indexes `startK` and `endK`. The separate result from
+  `getGermanicYearBoundaries()` exposes the two Afteryule Full Moon events
+  as `start` and `end` and the corresponding year boundaries as
+  `startSunset` and `endSunset`. `getAfteryuleFullMoon(solsticeYear, location)`
+  returns the first month's Full Moon from the local year `solsticeYear + 1`.
 - The December solstice is assigned to the closest opening. Ereryule Night 19
   or later, or any Afteryule night, makes the following Germanic year
   intercalary. Earlier Ereryule assignments are normal. Other months such as
   Blotemonth classify as normal with `UNUSUAL_SOLSTICE_MONTH` in
-  `classifySolstice()`. `isLeapYear()` checks the assigned month, night, and
-  classification against the established row.
+  `classifySolstice()`. The year builder stores the result, and
+  `isLeapYear()` reads it from the same local record.
 - Normal years have 12 months. Intercalary years insert Threelitha between
   Ererlitha and Afterlitha for 13. Named months are built from consecutive
   lunations and checked for adjoining endpoints. The name tables, including
   Old English spellings, live in `Year.js`.
 - `getMoonName()` maps a lunation's `k` relative to Yulemoon, with Leapmoon
   inserted between Flower Moon and Lithamoon in intercalary years.
-  `reckon()` supplies the selected calendar month's `k` for the displayed
-  moon name. Its `moon` object comes directly from the physical sky
-  observation for the requested instant.
+  `reckon()` supplies the selected calendar month's `k` and the user's
+  location for the displayed moon name. Its `moon` object comes directly
+  from the physical sky observation for the requested instant.
 
 ## Holytides and weeks
 
 Yule belongs to Afteryule, Easter to Eastermonth, Midsummer to Afterlitha, and
 Winter Nights to Winterfull. Each Holytide starts at the opening assigned
-to its month's Full Moon. Adjacent Holytide lookup uses the previous year's
-anchors when available before Yule and the following Yule after Winter
-Nights. Early dates in the first calibrated year can lack a previous anchor.
+to its month's Full Moon. Adjacent Holytide lookup reads the previous local
+year's anchors when available before Yule. After Winter Nights it builds
+the next Afteryule from the current year's ending boundary and uses that
+month's assigned Full Moon opening. Early dates in 2025 can lack a previous
+anchor.
 
 Weeks use seven-night intervals measured from the previous Holytide. The
 first eight weeks count forward. From the 56th elapsed night the display
@@ -157,13 +195,10 @@ calendar policy in the calendar modules.
 
 ## Validation and project history
 
-Use [TESTING.md](../../TESTING.md) for the active suites, calibration scope,
-and standalone reconciliation command. For code changes, start with the
-affected module and check the public facade when callers depend on the
-result. Inspect exact boundary instants and preserve diagnostics for
-unresolved reconstruction or conflicting calibrated data.
-
-The [observational integration record](Observational_Production_Integration.md)
-and [nautical boundary review](Nautical_Boundary_Review.md) document the
-policy's development. Their file names and reproduction steps reflect
-earlier repository layouts. The active implementation is the code path above.
+Use [TESTING.md](../../TESTING.md) for the active suites, browser checks,
+and reconciliation scope. For code changes, start with the affected module
+and check the public facade when callers depend on the result. Inspect exact
+boundary instants and preserve diagnostics for unresolved reconstruction.
+The Lake Arrowhead audit covers all 175 production named years, 2025–2199.
+The last reconciliation against production found zero differences.
+[Saved nautical audit](data/nautical-calendar-audit.json)

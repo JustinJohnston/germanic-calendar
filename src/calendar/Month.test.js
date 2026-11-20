@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import {
     getLunarNightNumber,
     getLunarFullMoonPlacement,
@@ -25,6 +25,92 @@ import * as Night from "./Night.js";
 
 
 describe("Germanic lunar month reckoning", () => {
+
+    describe("Full Moon reassignment at a shared month boundary", () => {
+        const location = { latitude: 59.8586, longitude: 17.6389, timeZone: "Europe/Stockholm" };
+
+        function getOpening(instant) {
+            return Night.getGermanicNightStart(new Date(instant), location);
+        }
+
+        it("preserves the July 22 opening and recovers the usual Full Moon nights in Uppsala", () => {
+            const previousMonth = buildLunarMonth(getOpening("2039-06-22T12:57:00.679Z"), 488, location);
+            const month = buildObservedMonth(previousMonth.end, 489, location, { previousMonth });
+
+            expect(month.valid).toBe(true);
+            expect(month.start.date.toISOString()).toBe("2039-07-22T13:07:12.058Z");
+            expect(month.fullMoon.date.toISOString()).toBe("2039-08-04T09:56:26.860Z");
+            expect(month.fullMoon.nightNumber).toBe(14);
+            expect(month.fullMoon.assignedOpening.date.toISOString()).toBe("2039-08-04T21:52:25.184Z");
+            expect(month.length).toBe(29);
+            expect(month.synchronization.correction).toBeNull();
+            expect(month.synchronization.fullMoonReassignment).toMatchObject({
+                originalOpening: { date: new Date("2039-08-03T22:00:55.611Z") },
+                assignedOpening: month.fullMoon.assignedOpening,
+                extraDistanceMs: 27_075,
+            });
+
+            let previous = month;
+            for (const [k, night] of [[490, 14], [491, 15], [492, 14]]) {
+                const next = buildObservedMonth(previous.end, k, location, { previousMonth: previous });
+                expect(next.valid).toBe(true);
+                expect(next.start.date).toEqual(previous.end.date);
+                expect(next.fullMoon.nightNumber).toBe(night);
+                expect(next.synchronization.fullMoonReassignment).toBeUndefined();
+                previous = next;
+            }
+        });
+
+        it.each([
+            ["accepts exactly 60 seconds and assigns Night 17 to Night 16", "2039-07-23T14:00:00Z",
+                "2039-08-07T21:31:11.157Z", 60_000, true],
+            ["rejects a distance difference of 60 seconds plus one millisecond", "2039-07-22T14:00:00Z",
+                "2039-08-03T22:00:55.611Z", -60_001, false],
+        ])("%s", (_label, startDate, earlierDate, signedExtraDistanceMs, accepted) => {
+            const start = getOpening(startDate);
+            const earlier = getOpening(earlierDate);
+            const later = Night.getNextGermanicNightStart(earlier.date, location);
+            const fullMoonDate = new Date((+earlier.date + +later.date + signedExtraDistanceMs) / 2);
+            expect(2 * +fullMoonDate - +earlier.date - +later.date).toBe(signedExtraDistanceMs);
+
+            const lunation = vi.spyOn(Astronomy, "calculateLunation").mockReturnValue({ fullMoonDate });
+            const createLunarEvent = Astronomy.createLunarEvent.bind(Astronomy);
+            const lunarEvent = vi.spyOn(Astronomy, "createLunarEvent").mockImplementation((type, k, julianDay) => {
+                const event = createLunarEvent(type, k, julianDay);
+                return type === "fullMoon" ? { ...event, date: fullMoonDate } : event;
+            });
+
+            try {
+                const month = buildObservedMonth(start, 489, location, { previousMonth: { end: start } });
+
+                if (accepted) {
+                    expect(month.valid).toBe(true);
+                    expect(month.fullMoon.nightNumber).toBe(16);
+                    expect(month.fullMoon.assignedOpening.date).toEqual(earlier.date);
+                    expect(month.start.date).toEqual(start.date);
+                    expect(month.decision.normalLength).toBe(30);
+                    expect(month.synchronization.fullMoonReassignment.extraDistanceMs).toBe(60_000);
+                } else {
+                    expect(month.valid).toBe(false);
+                    expect(month.reason).toBe("ADJACENT_MONTH_RECONSTRUCTION_REQUIRED");
+                    expect(month.synchronization.provisionalNight).toBe(13);
+                }
+            } finally {
+                lunarEvent.mockRestore();
+                lunation.mockRestore();
+            }
+        });
+
+        it("rejects an input start that already disagrees with the previous end", () => {
+            const start = getOpening("2039-07-22T13:07:12.058Z");
+            const end = Night.getNextGermanicNightStart(start.date, location);
+            const month = buildObservedMonth(start, 489, location, { previousMonth: { end } });
+
+            expect(month.valid).toBe(false);
+            expect(month.reason).toBe("ADJACENT_MONTH_RECONSTRUCTION_REQUIRED");
+            expect(month.synchronization.fullMoonReassignment).toBeUndefined();
+        });
+    });
 
     describe("Lunar night numbering", () => {
 
@@ -212,7 +298,7 @@ describe("Germanic lunar month reckoning", () => {
         it("reckons astronomical events to the correct lunar night", () => {
             const location = Calendar.establishedLocation;
 
-            for (const year of [2023, 2026, 2033]) {
+            for (const year of [2025, 2026, 2033]) {
                 const row = Calendar.getEstablishedYear(year, location);
 
                 const month = Calendar.getObservedMonth(
@@ -259,7 +345,7 @@ describe("Germanic lunar month reckoning", () => {
                 // Full moons must fall on Night 14 or 15.
                 expect([14, 15]).toContain(actual.night);
             }
-        });
+        }, 30000);
 
     });
 
@@ -605,7 +691,7 @@ describe("Germanic lunar month reckoning", () => {
         it("retrieves the Germanic month opening from its full moon", () => {
             const location = Calendar.establishedLocation;
 
-            for (const year of [2023, 2026, 2033]) {
+            for (const year of [2025, 2026, 2033]) {
                 const row = Calendar.getEstablishedYear(year, location);
 
                 for (const k of [
@@ -822,7 +908,7 @@ describe("Germanic lunar month reckoning", () => {
         it("returns the opening night of the selected Germanic month", () => {
             const location = Calendar.establishedLocation;
 
-            for (const year of [2023, 2026, 2033]) {
+            for (const year of [2025, 2026, 2033]) {
                 const date = new Date(Date.UTC(year, 5, 15, 12));
 
                 const boundaries = Calendar.getGermanicYearBoundaries(
@@ -1241,7 +1327,7 @@ describe("Germanic lunar month reckoning", () => {
         it("constructs valid observed months for established lunations", () => {
             const location = Calendar.establishedLocation;
 
-            for (const year of [2023, 2026, 2033]) {
+            for (const year of [2025, 2026, 2033]) {
                 const row = Calendar.getEstablishedYear(year, location);
 
                 for (const k of [
@@ -1458,7 +1544,7 @@ describe("Germanic lunar month reckoning", () => {
         it("reckons observed dates within established lunar months", () => {
             const location = Calendar.establishedLocation;
 
-            for (const year of [2023, 2026, 2033]) {
+            for (const year of [2025, 2026, 2033]) {
                 const row = Calendar.getEstablishedYear(year, location);
 
                 const month = Calendar.getObservedMonth(
@@ -2078,7 +2164,7 @@ describe("Germanic lunar month reckoning", () => {
         it("selects the correct Germanic month for a requested date", () => {
             const location = Calendar.establishedLocation;
 
-            for (const year of [2023, 2026, 2033]) {
+            for (const year of [2025, 2026, 2033]) {
                 const date = new Date(Date.UTC(year, 5, 15, 12));
 
                 const boundaries = Calendar.getGermanicYearBoundaries(

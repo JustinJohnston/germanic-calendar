@@ -21,12 +21,17 @@ export function getLunarNightNumber(date, month) {
     return lo;
 }
 
-export function getLunarFullMoonPlacement(fullMoon, boundaries) {
+export function getLunarFullMoonPlacement(fullMoon, boundaries, assignedFullMoonOpening = null) {
     // Boundaries are already an ordered local set: nearest opening, earlier
     // on a tie. Do not use the interval containing the physical instant.
     let index = 0;
-    for (let i = 1; i < boundaries.length; i++) {
-        if (Math.abs(fullMoon.date - boundaries[i].date) < Math.abs(fullMoon.date - boundaries[index].date)) index = i;
+    if (assignedFullMoonOpening) {
+        index = boundaries.findIndex(boundary => +boundary.date === +assignedFullMoonOpening.date);
+        if (index === -1) throw new RangeError('FULL_MOON_OPENING_OUTSIDE_MONTH');
+    } else {
+        for (let i = 1; i < boundaries.length; i++) {
+            if (Math.abs(fullMoon.date - boundaries[i].date) < Math.abs(fullMoon.date - boundaries[index].date)) index = i;
+        }
     }
     const nightNumber = index === boundaries.length - 1 ? null : index + 1;
     return { ...fullMoon, nightNumber, assignedOpening: boundaries[index],
@@ -41,8 +46,8 @@ export function getLunarFullMoonPlacement(fullMoon, boundaries) {
  * This month's decision moves the NEXT start, not its own full moon.
  * Outliers are exposed, never repaired with a 28/31-night month.
  */
-export function determineRegulatedMonthLength(fullMoon, nightBoundaries) {
-    const placement = getLunarFullMoonPlacement(fullMoon, nightBoundaries);
+export function determineRegulatedMonthLength(fullMoon, nightBoundaries, assignedFullMoonOpening = null) {
+    const placement = getLunarFullMoonPlacement(fullMoon, nightBoundaries, assignedFullMoonOpening);
     if (placement.nightNumber === null) throw new RangeError('FULL_MOON_OUTSIDE_MONTH');
     const normalLength = placement.nightNumber <= 14 ? 29 : 30;
     return { normalLength, reason: normalLength === 29 ? 'FULL_MOON_EARLY' : 'FULL_MOON_LATE',
@@ -92,7 +97,7 @@ export function getLunarCrescentObservations(night30, normalEnd, location) {
     return observations;
 }
 
-export function buildLunarMonth(start, k, location) {
+export function buildLunarMonth(start, k, location, { assignedFullMoonOpening = null } = {}) {
     if (!Number.isInteger(k)) throw new RangeError('Integer lunation k required');
     if (!start?.valid || !(start.date instanceof Date)
         || +getGermanicNightStart(start.date, location).date !== +start.date) {
@@ -105,7 +110,7 @@ export function buildLunarMonth(start, k, location) {
         boundaries.push(next);
     }
     const fullMoon = Astronomy.createLunarEvent('fullMoon', k, Astronomy.calculateFullMoonJulianDay(k));
-    const regulation = determineRegulatedMonthLength(fullMoon, boundaries);
+    const regulation = determineRegulatedMonthLength(fullMoon, boundaries, assignedFullMoonOpening);
     const observations = regulation.normalLength === 30
         ? getLunarCrescentObservations(boundaries[29], boundaries[30], location) : [];
     const applied = observations.find(observation => observation.applied);
@@ -167,14 +172,39 @@ export function getGermanicMonthNightStart(date, boundaries, months) {
 
 export function buildObservedMonth(start, k, location, { previousMonth = null } = {}) {
     const fullMoon = { date: Astronomy.calculateLunation(k).fullMoonDate };
-    const sync = synchronizeMonthStart(start, fullMoon, location);
+    let sync = synchronizeMonthStart(start, fullMoon, location);
+
     // Large discrepancies need surrounding constraints. A caller must use
     // reconstructObservedMonth instead of accepting a shifted isolated count.
     if (sync.correction?.type === 'RECONSTRUCTION_REQUIRED')
         return { valid: false, reason: 'RECONSTRUCTION_REQUIRED', synchronization: sync };
-    if (previousMonth && +previousMonth.end.date !== +sync.start.date)
-        return { valid: false, reason: 'ADJACENT_MONTH_RECONSTRUCTION_REQUIRED', synchronization: sync };
-    const month = buildLunarMonth(sync.start, k, location);
+
+    if (previousMonth && +previousMonth.end.date !== +sync.start.date) {
+        if (+start.date === +previousMonth.end.date && sync.correction?.type === 'FULL_MOON_CORRECTION') {
+            const { opening, previous, next } = assignAstronomicalEvent(fullMoon, location);
+            const alternate = +opening.date === +previous.date ? next : previous;
+            const alternateNight = sync.provisionalNight + (alternate.date > opening.date ? 1 : -1);
+            const extraDistanceMs = Math.abs(alternate.date - fullMoon.date)
+                - Math.abs(opening.date - fullMoon.date);
+
+            // Keep Night 1 when the other opening is almost as close and restores Nights 14–16.
+            if (alternateNight >= 14 && alternateNight <= 16 && extraDistanceMs <= 60_000) {
+                sync = {
+                    ...sync, start, correction: null,
+                    fullMoonReassignment: { originalOpening: opening, assignedOpening: alternate, extraDistanceMs }
+                };
+            }
+        }
+
+        if (+previousMonth.end.date !== +sync.start.date) {
+            return { valid: false, reason: 'ADJACENT_MONTH_RECONSTRUCTION_REQUIRED', synchronization: sync };
+        }
+    }
+
+    const month = buildLunarMonth(sync.start, k, location, {
+        assignedFullMoonOpening: sync.fullMoonReassignment?.assignedOpening
+    });
+
     return { experimental: true, ...month, valid: true, observational: true, synchronization: sync,
         decision: { ...month.decision, reason: month.crescentOverride.applied
             ? 'VISIBLE_CRESCENT_CORRECTION' : month.decision.reason },

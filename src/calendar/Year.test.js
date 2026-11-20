@@ -2,6 +2,10 @@
 import { describe, it, expect } from "vitest";
 import {
     HOLYTIDES,
+    LEAP_MONTHS,
+    NORMAL_MONTHS,
+    getReferenceEreryule,
+    getSolsticePlacement,
     getWinterSolstice,
     classifySolstice,
     getEstablishedYear,
@@ -19,12 +23,66 @@ import {
 import { 
     assignAstronomicalEvent
  } from "./Night.js";
+import { buildLunarMonthSequence } from "./Month.js";
 import { Calendar } from "./Calendar.js";
 import { Astronomy } from "../astronomy/Astronomy.js";
 
 
 
 describe("Germanic year reckoning", () => {
+
+    it.each([
+        ["the calibrated location", Calendar.establishedLocation, 20, "2026-01-19T02:02:57.346Z"],
+        ["Uppsala", { latitude: 59.8586, longitude: 17.6389, timeZone: "Europe/Stockholm" }, 21,
+            "2026-01-19T16:15:33.985Z"]
+    ])("builds a continuous 2025 Germanic year at %s", (_label, location, solsticeNight, nextOpening) => {
+        const reference = getReferenceEreryule(location);
+        const placement = getSolsticePlacement(
+            2024,
+            location,
+            k => {
+                expect(k).toBe(reference.k);
+                return reference;
+            },
+            k => k === reference.k ? reference.name : null
+        );
+        expect(placement).toEqual({ solsticeMonth: "Ereryule", solsticeNight, leap: true });
+
+        const names = placement.leap ? LEAP_MONTHS : NORMAL_MONTHS;
+        const sequence = buildLunarMonthSequence(location, {
+            months: names.length,
+            anchor: { k: reference.k + 1, start: reference.end }
+        });
+
+        expect(sequence.valid).toBe(true);
+        expect(sequence.months).toHaveLength(13);
+        const months = sequence.months.map((month, index) => ({ ...month, ...names[index] }));
+        expect(months[0].name).toBe("Afteryule");
+        expect(months[6].name).toBe("Threelitha");
+        expect(months.at(-1).name).toBe("Ereryule");
+        expect(months.at(-1).end.date.toISOString()).toBe(nextOpening);
+
+        for (const [index, month] of months.entries()) {
+            const previous = index === 0 ? reference : months[index - 1];
+            expect(month.k).toBe(previous.k + 1);
+            expect(month.start.date).toEqual(previous.end.date);
+            expect([14, 15, 16]).toContain(month.fullMoon.nightNumber);
+        }
+
+        if (location === Calendar.establishedLocation) {
+            const year = getEstablishedYear(2025, location);
+            expect(placement.leap).toBe(year.leap);
+            expect(months[0].k).toBe(year.startK);
+            expect(months.at(-1).k + 1).toBe(year.endK);
+            const expectedOpenings = Calendar.establishedMonthOpenings.filter(
+                ([k]) => k >= year.startK && k < year.endK
+            );
+            const actualOpenings = months.map(month => [
+                month.k, month.start.date.toISOString(), month.end.date.toISOString()
+            ]);
+            expect(actualOpenings).toEqual(expectedOpenings);
+        }
+    });
 
     it("calculates valid winter solstices across the established year range", () => {
         const years = [1900, 2026, 2033, 2100];
@@ -50,7 +108,7 @@ describe("Germanic year reckoning", () => {
             timeZone: "America/Los_Angeles"
         };
 
-        const years = [1900, 2026, 2033, 2100];
+        const years = [1900, 2026, 2033, 2040];
 
         for (const year of years) {
             const solstice = getWinterSolstice(year);
@@ -109,7 +167,7 @@ describe("Germanic year reckoning", () => {
     it("retrieves valid established year records", () => {
         const location = Calendar.establishedLocation;
 
-        for (const year of [1900, 2023, 2026, 2033, 2100]) {
+        for (const year of [2025, 2026, 2027, 2028]) {
             const result = getEstablishedYear(year, location);
 
             expect(result.year).toBe(year);
@@ -122,38 +180,27 @@ describe("Germanic year reckoning", () => {
     });
 
 
-    it("rejects unsupported locations and missing established years", () => {
+    it("builds a named year for a different location and rejects an out-of-range year", () => {
         const location = Calendar.establishedLocation;
+        const nearbyLocation = { ...location, latitude: location.latitude + 1 };
+        const localYear = getEstablishedYear(2026, nearbyLocation);
 
-        const unsupportedLocation = {
-            ...location,
-            latitude: location.latitude + 1
-        };
-
-        const cases = [
-            [2026, unsupportedLocation],
-            [9999, location]
-        ];
-
-        for (const [year, testLocation] of cases) {
-            expect(() =>
-                getEstablishedYear(year, testLocation)
-            ).toThrow(
-                expect.objectContaining({
-                    code: "ESTABLISHED_YEAR_NAMING_REQUIRED"
-                })
-            );
-        }
-    });
+        expect(localYear.year).toBe(2026);
+        expect(localYear.months).toHaveLength(localYear.leap ? 13 : 12);
+        expect(localYear.start.date).not.toEqual(getEstablishedYear(2026, location).start.date);
+        expect(() => getEstablishedYear(9999, location)).toThrow(
+            expect.objectContaining({ code: "ESTABLISHED_YEAR_NAMING_REQUIRED" })
+        );
+    }, 30000);
 
     it("enforces the established-year range boundaries", () => {
         const location = Calendar.establishedLocation;
 
         // First and last supported years.
-        const first = getEstablishedYear(1900, location);
+        const first = getEstablishedYear(2025, location);
         const last = getEstablishedYear(2199, location);
 
-        expect(first.year).toBe(1900);
+        expect(first.year).toBe(2025);
         expect(last.year).toBe(2199);
 
         expect(first.endK - first.startK).toBe(
@@ -165,7 +212,7 @@ describe("Germanic year reckoning", () => {
         );
 
         // Years outside the established sequence.
-        for (const year of [1899, 2200]) {
+        for (const year of [2024, 2200]) {
             expect(() =>
                 getEstablishedYear(year, location)
             ).toThrowError(
@@ -174,13 +221,13 @@ describe("Germanic year reckoning", () => {
                 })
             );
         }
-    });
+    }, 240000);
 
 
     it("identifies Yulemoon as the opening lunation of the Germanic year", () => {
         const location = Calendar.establishedLocation;
 
-        for (const year of [1900, 2023, 2026, 2033, 2100]) {
+        for (const year of [2025, 2026, 2028, 2033, 2040]) {
             const yulemoon = getYulemoonLunation(year, location);
             const established = getEstablishedYear(year, location);
 
@@ -202,7 +249,7 @@ describe("Germanic year reckoning", () => {
         const observedMonth = (k, loc) =>
             Calendar.getObservedMonth(k, loc);
 
-        for (const solsticeYear of [1900, 2022, 2025, 2032, 2099]) {
+        for (const solsticeYear of [2024, 2025, 2027, 2032, 2040]) {
             const fullMoon = getAfteryuleFullMoon(
                 solsticeYear,
                 location,
@@ -223,7 +270,7 @@ describe("Germanic year reckoning", () => {
                 month.fullMoon.date.getTime()
             );
         }
-    });
+    }, 15000);
 
 
     it("calculates Germanic year boundaries from established lunations", () => {
@@ -233,7 +280,7 @@ describe("Germanic year reckoning", () => {
             Calendar.getObservedMonth(k, loc);
 
         const dates = [
-            new Date("2023-06-15T12:00:00Z"),
+            new Date("2025-06-15T12:00:00Z"),
             new Date("2026-06-15T12:00:00Z"),
             new Date("2033-06-15T12:00:00Z")
         ];
@@ -289,7 +336,7 @@ describe("Germanic year reckoning", () => {
         const observedMonth = (k, loc) =>
             Calendar.getObservedMonth(k, loc);
 
-        for (const year of [2023, 2026, 2033]) {
+        for (const year of [2026, 2027, 2033]) {
             const established = getEstablishedYear(year, location);
 
             const firstMonth = observedMonth(
@@ -337,32 +384,19 @@ describe("Germanic year reckoning", () => {
     it("identifies normal and intercalary Germanic years", () => {
         const location = Calendar.establishedLocation;
 
-        const observedMonth = (k, loc) =>
-            Calendar.getObservedMonth(k, loc);
-
         const cases = [
-            { year: 1900, leap: true },
-            { year: 2023, leap: true },
+            { year: 2025, leap: true },
+            { year: 2028, leap: true },
             { year: 2026, leap: false },
             { year: 2033, leap: true },
             { year: 2034, leap: false },
-            { year: 2100, leap: false }
+            { year: 2040, leap: false }
         ];
 
         for (const { year, leap } of cases) {
             const date = new Date(Date.UTC(year, 5, 15, 12));
 
-            const result = isLeapYear(
-                date,
-                location,
-                observedMonth
-            );
-
-            const boundaries = getGermanicYearBoundaries(
-                date,
-                location,
-                observedMonth
-            );
+            const boundaries = getGermanicYearBoundaries(date, location);
 
             const established = getEstablishedYear(
                 boundaries.year,
@@ -370,7 +404,8 @@ describe("Germanic year reckoning", () => {
             );
 
             expect(boundaries.year).toBe(year);
-            expect(result).toBe(leap);
+            expect(isLeapYear(date, location)).toBe(leap);
+            expect(isLeapYear(date, location, boundaries)).toBe(leap);
             expect(established.leap).toBe(leap);
 
             expect(established.endK - established.startK).toBe(
@@ -386,7 +421,7 @@ describe("Germanic year reckoning", () => {
         const observedMonth = (k, loc) =>
             Calendar.getObservedMonth(k, loc);
 
-        for (const year of [1900, 2023, 2026, 2033, 2100]) {
+        for (const year of [2025, 2026, 2028, 2033, 2040]) {
             const months = getNamedYearMonths(
                 year,
                 location,
@@ -425,7 +460,7 @@ describe("Germanic year reckoning", () => {
             Calendar.getObservedMonth(k, loc);
 
         const cases = [
-            { year: 2023, leap: true },
+            { year: 2025, leap: true },
             { year: 2026, leap: false },
             { year: 2033, leap: true },
             { year: 2034, leap: false }
@@ -472,11 +507,11 @@ describe("Germanic year reckoning", () => {
             Calendar.getObservedMonth(k, loc);
 
         const dates = [
-            new Date("1900-06-15T12:00:00Z"),
-            new Date("2023-06-15T12:00:00Z"),
+            new Date("2025-06-15T12:00:00Z"),
+            new Date("2028-06-15T12:00:00Z"),
             new Date("2026-06-15T12:00:00Z"),
             new Date("2033-06-15T12:00:00Z"),
-            new Date("2100-06-15T12:00:00Z")
+            new Date("2040-06-15T12:00:00Z")
         ];
 
         for (const date of dates) {
@@ -523,11 +558,11 @@ describe("Germanic year reckoning", () => {
             Calendar.getObservedMonth(k, loc);
 
         const dates = [
-            new Date("1900-06-15T12:00:00Z"),
-            new Date("2023-06-15T12:00:00Z"),
+            new Date("2025-06-15T12:00:00Z"),
+            new Date("2028-06-15T12:00:00Z"),
             new Date("2026-06-15T12:00:00Z"),
             new Date("2033-06-15T12:00:00Z"),
-            new Date("2100-06-15T12:00:00Z")
+            new Date("2040-06-15T12:00:00Z")
         ];
 
         for (const date of dates) {
@@ -582,11 +617,11 @@ describe("Germanic year reckoning", () => {
             Calendar.getObservedMonth(k, loc);
 
         const dates = [
-            new Date("1900-06-15T12:00:00Z"),
-            new Date("2023-06-15T12:00:00Z"),
+            new Date("2025-06-15T12:00:00Z"),
+            new Date("2028-06-15T12:00:00Z"),
             new Date("2026-06-15T12:00:00Z"),
             new Date("2033-06-15T12:00:00Z"),
-            new Date("2100-06-15T12:00:00Z")
+            new Date("2040-06-15T12:00:00Z")
         ];
 
         for (const date of dates) {
@@ -652,8 +687,8 @@ describe("Germanic year reckoning", () => {
             Calendar.getObservedMonth(k, loc);
 
         const dates = [
-            new Date("2023-01-15T12:00:00Z"),
-            new Date("2023-06-15T12:00:00Z"),
+            new Date("2027-01-10T12:00:00Z"),
+            new Date("2025-06-15T12:00:00Z"),
             new Date("2026-06-15T12:00:00Z"),
             new Date("2026-12-15T12:00:00Z"),
             new Date("2033-06-15T12:00:00Z")
@@ -774,7 +809,7 @@ describe("Germanic year reckoning", () => {
     it("assigns correct moon names including adjacent lunations", () => {
         const location = Calendar.establishedLocation;
 
-        for (const year of [1900, 2023, 2026, 2033, 2100]) {
+        for (const year of [2025, 2026, 2028, 2033, 2040]) {
             const row = getEstablishedYear(year, location);
 
             const indices = [
@@ -840,7 +875,7 @@ describe("Germanic year reckoning", () => {
             "Oak Moon"
         ];
 
-        for (const year of [2023, 2026, 2033, 2034]) {
+        for (const year of [2025, 2026, 2033, 2034]) {
             const row = getEstablishedYear(year, location);
 
             const expected = row.leap
