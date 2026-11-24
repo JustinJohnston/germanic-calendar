@@ -1,6 +1,7 @@
-﻿import { useEffect, useRef, useState } from "react";
+﻿import { useCallback, useEffect, useRef, useState } from "react";
 import GermanicCalendarUI from "./ui/GermanicCalendarUI.js";
-import "./App.css";
+import "./styles/App.css";
+import CalendarDashboard from './components/CalendarDashboard';
 
 // Use the project's established location for this first display.
 const LOCATION = {
@@ -38,15 +39,19 @@ function App() {
 
     const [places, setPlaces] = useState([]);
     const [pending, setPending] = useState(false);
+    const [locationOpen, setLocationOpen] = useState(false);
+    const [locationLabel, setLocationLabel] = useState("Default location");
+    const requestedDeviceLocation = useRef(false);
     const [locationMessage, setLocationMessage] = useState("");
     const placeInput = useRef(null);
+    const locationButton = useRef(null);
 
     useEffect(() => {
         const timer = setInterval(() => setDate(new Date()), 60_000);
         return () => clearInterval(timer);
     }, []);
 
-    function applyLocation(latitude, longitude, timeZone) {
+    const applyLocation = useCallback((latitude, longitude, timeZone) => {
         if (!Number.isFinite(latitude) || Math.abs(latitude) > 90
             || !Number.isFinite(longitude) || Math.abs(longitude) > 180) {
             throw new Error("Invalid coordinates");
@@ -58,9 +63,9 @@ function App() {
         setDate(new Date());
         setPlaces([]);
         setLocationMessage("Calendar location updated.");
-    }
+    }, []);
 
-    async function useDeviceLocation() {
+    const requestDeviceLocation = useCallback(async () => {
         setPending(true);
         setLocationMessage("Requesting your location…");
         try {
@@ -69,16 +74,16 @@ function App() {
             });
             const { latitude, longitude } = position.coords;
             setLocationMessage("Looking up the time zone…");
-            applyLocation(latitude, longitude, await lookupTimeZone(latitude, longitude));
+            applyLocation(latitude, longitude, await lookupTimeZone(latitude, longitude)); setLocationLabel("Current Location"); setLocationOpen(false);
         } catch (error) {
             setLocationMessage(error.code === 1
                 ? "Location permission was denied. Search for a place instead."
                 : "Could not use your device location. Search for a place instead.");
-            placeInput.current?.focus();
+            setLocationOpen(true);
         } finally {
             setPending(false);
         }
-    }
+    }, [applyLocation]);
 
     async function searchPlaces(event) {
         event.preventDefault();
@@ -110,6 +115,9 @@ function App() {
         try {
             const timeZone = timezone || await lookupTimeZone(latitude, longitude);
             applyLocation(latitude, longitude, timeZone);
+            setLocationLabel([place.name, place.country].filter(Boolean).join(", "));
+            setLocationOpen(false);
+            locationButton.current?.focus();
         } catch {
             setLocationMessage("Could not use that place. Choose another search result.");
         } finally {
@@ -122,49 +130,68 @@ function App() {
     const longitudeLabel = `${Math.abs(longitude).toFixed(4)}° ${longitude < 0 ? "W" : "E"}`;
     const { display, error } = getCurrentDisplay(date, location);
 
+    useEffect(() => {
+        if (locationOpen) {
+            placeInput.current?.focus();
+        }
+    }, [locationOpen]);
+
+    useEffect(() => {
+        if (requestedDeviceLocation.current) return;
+
+        requestedDeviceLocation.current = true;
+        void requestDeviceLocation();
+    }, [requestDeviceLocation]);
+
     return (
+
         <main className="calendar">
             <header>
-                <p className="eyebrow">Night-first reckoning</p>
                 <h1>Germanic Calendar</h1>
                 <p className="location">{latitudeLabel}, {longitudeLabel} · {timeZone}</p>
+                <div className="location-picker">
+                    <button
+                        ref={locationButton}
+                        type="button"
+                        aria-expanded={locationOpen}
+                        aria-controls="location-panel"
+                        onClick={() => setLocationOpen(open => !open)}
+                    >
+                        {locationLabel} ▾
+                    </button>
+
+                    <div id="location-panel" className="location-panel" hidden={!locationOpen}>
+                        <form onSubmit={searchPlaces}>
+                            <label htmlFor="place-search">City or postal code</label>{" "}
+                            <input id="place-search" type="search" ref={placeInput} readOnly={pending} required />{" "}
+                            <button type="submit" disabled={pending}>Search</button>
+                        </form>
+                        {places.length > 0 && (
+                            <ul>
+                                {places.map(place => (
+                                    <li key={place.id}>
+                                        <button type="button" onClick={() => selectPlace(place)} disabled={pending}>
+                                            {[...new Set([place.name, place.admin1, place.country].filter(Boolean))].join(", ")}
+                                        </button>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}                    
+                    </div>
+                    <p role="status">{locationMessage}</p>
+                </div>
             </header>
-            <section className="location" aria-label="Choose calendar location">
-                <button type="button" onClick={useDeviceLocation} disabled={pending}>Use my location</button>
-                <form onSubmit={searchPlaces}>
-                    <label htmlFor="place-search">City or postal code</label>{" "}
-                    <input id="place-search" type="search" ref={placeInput} readOnly={pending} required />{" "}
-                    <button type="submit" disabled={pending}>Search</button>
-                </form>
-                <p role="status">{locationMessage}</p>
-                {places.length > 0 && (
-                    <ul>
-                        {places.map(place => (
-                            <li key={place.id}>
-                                <button type="button" onClick={() => selectPlace(place)} disabled={pending}>
-                                    {[...new Set([place.name, place.admin1, place.country].filter(Boolean))].join(", ")}
-                                </button>
-                            </li>
-                        ))}
-                    </ul>
-                )}
-            </section>
             {error ? <p role="alert">Unable to reckon the current date: {error}</p> : (
                 <>
-                    <section className="today" aria-label="Current Germanic date">
-                        <p className="eyebrow">{display.year}</p>
-                        <h2>{display.weekday}</h2>
-                        <p className="night">{display.night}</p>
-                        <p>{display.week}</p>
-                        <p className="muted">{display.yearType}</p>
-                    </section>
-                    <dl className="details">
-                        <div><dt>Moon</dt><dd>{display.moon}<small>{display.illumination}</small></dd></div>
-                        <div><dt>This night began</dt><dd>{display.nightStart}</dd></div>
-                        <div><dt>Sunrise</dt><dd>{display.sunrise}</dd></div>
-                        <div><dt>Sunset</dt><dd>{display.sunset}</dd></div>
-                    </dl>
-                    <footer>Local time: {display.date} · Updates every minute</footer>
+                <CalendarDashboard display={display}/>
+                    
+                    <footer>  
+                        <p style={{ fontSize: '0.75rem', lineHeight: '1.75' }}>
+                            Local time: <u>{display.date}</u> · Updates every minute
+                            <br></br>
+                            This night began at <u>{display.nightStart}</u>
+                        </p>
+                    </footer>
                 </>
             )}
         </main>

@@ -1,0 +1,261 @@
+﻿@font-face {
+  font-family: 'Junicode-Bold';
+  src: url('../assets/fonts/Junicode-SmExpMedium.otf') format('opentype');
+}
+
+@font-face {
+  font-family: 'Junicode-Regular';
+  src: url('../assets/fonts/Junicode-SmCond.otf') format('opentype');
+}
+
+body {
+    background: #f5f2eb;
+    color: #283c33;
+}
+
+.calendar { 
+  width: 100%;
+  text-align: center;
+  margin: 0 auto; 
+  padding: 48px 24px; 
+}
+
+h1, h2, p { margin: 0; }
+
+h1 { 
+  font-family: Junicode-Bold, serif;
+  font-size: 3rem; 
+}
+
+h2 {
+  font-family: Junicode-Bold, serif;
+  font-size: 1.75rem;
+}
+
+h3 {
+  font-family: Junicode-Bold, serif;
+  font-size: 2rem;
+}
+
+h4 {
+  font-family: Junicode-Regular, serif;
+  font-size: 1.25rem;
+}
+
+p {
+  font-size: 1.15rem;
+}
+
+.date-details {
+  height: 20vh;
+}
+
+.yearStatus {
+  border: 1px solid var(--calendar-border);
+  border-radius: 999px;
+  padding: 0.1rem;
+  font-size: 0.6rem;
+  margin: 0;
+  color: var(--calendar-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  text-align: center;
+}
+
+dt {
+  font-weight: normal;
+}
+
+.monthNote { 
+  border: 1px solid var(--calendar-border);
+  border-radius: 12px;
+  padding: 0.75rem;
+}
+
+.moonQuote {
+  width: 100%;
+  border: 1px solid var(--calendar-border);
+  border-radius: 12px;
+  padding: 0.75rem;
+}
+
+
+.location, .muted, footer, dd small { color: #667168; }
+.location { margin-top: 12px; }
+.today { margin-top: 32px; padding: 32px; background: #e5eadf; border-radius: 12px; }
+.today h2 { margin: 8px 0; }
+.night { margin-bottom: 8px; }
+.today .muted { margin-top: 16px; }
+.details { 
+  text-align: left;
+  margin: auto; 
+  font-family: Junicode-Regular, serif;
+}
+
+
+
+
+:root {
+  --calendar-bg: #171c19;
+  --calendar-bg-image: url('../src/assets/starry-sky.jpg');
+  --calendar-card: #282e28;
+  --calendar-border: #756447;
+  --calendar-accent: #c6a675;
+  --calendar-text: #eee4cd;
+  --calendar-muted: #b4b9ac;
+
+  --font-heading: Junicode-Bold, serif;
+  --font-body: Junicode-Regular, sans-serif;
+}
+
+body {
+  background-color: var(--calendar-bg);
+  background-image: var(--calendar-bg-image);
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  color: var(--calendar-text);
+}
+
+.calendar > header {
+  position: relative;
+}
+
+.location-picker {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  width: 22%;
+  text-align: right;
+  font-family: Junicode-Regular, serif;
+}
+
+.location-picker button,
+.location-panel input {
+  max-width: 100%;
+  padding: .375rem .75rem;
+  border: 1px solid var(--calendar-border);
+  border-radius: .375rem;
+  background: var(--calendar-bg);
+  color: var(--calendar-text);
+}
+
+.location-picker button {
+  overflow-wrap: anywhere;
+}
+
+.location-panel {
+  position: absolute;
+  inset-block-start: calc(100% + .5rem);
+  inset-inline-end: 0;
+  z-index: 1;
+  width: 22rem;
+  padding: .875rem;
+  border: 1px solid var(--calendar-border);
+  border-radius: .5rem;
+  background: var(--calendar-card);
+  text-align: left;
+}
+
+.location-panel form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: .5rem;
+}
+
+.location-panel label {
+  grid-column: 1 / -1;
+}
+
+.location-panel ul {
+  display: grid;
+  gap: .375rem;
+  margin: .5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.location-panel li button {
+  width: 100%;
+  text-align: left;
+}
+
+.location-picker > [role="status"] {
+  margin: 0;
+  color: var(--calendar-muted);
+  font-size: .875rem;
+}
+
+@media (min-width: 60rem) {
+  .calendar > header {
+    padding-inline: 24%;
+  }
+}
+
+@media (max-width: 59.999rem) {
+  .location-picker {
+    position: static;
+    width: min(100%, 22rem);
+    margin: .75rem 0 0 auto;
+  }
+
+  .location-panel {
+    position: static;
+    width: 100%;
+    margin-top: .5rem;
+  }
+}
+
+.dashboard-title {
+  color: var(--calendar-text);
+  font-family: var(--font-heading);
+}
+
+.calendar-card {
+  background-color: var(--calendar-card);
+  border: 1px solid var(--calendar-border);
+  padding: 1.5rem;
+  color: var(--calendar-text);
+  text-align: left;
+}
+
+.card-heading {
+  color: var(--calendar-accent);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 1em;
+}
+
+.night-number {
+  font-family: var(--font-heading);
+  font-size: 4rem;
+}
+
+.night-label {
+  color: var(--calendar-accent);
+  text-transform: uppercase;
+}
+
+.month-name {
+  font-family: var(--font-heading);
+  color: var(--calendar-text);
+}
+
+.moon-disc {
+  display: block;
+  width: 110px;
+  height: 110px;
+  margin: 1.5rem auto;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.calendar-card hr {
+  border-color: var(--calendar-border);
+  opacity: 1;
+}
+
+.date-details hr {
+  margin: 0.25rem;
+}

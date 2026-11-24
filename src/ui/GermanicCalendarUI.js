@@ -10,6 +10,22 @@ class GermanicCalendarUI {
         }).format(value);
         const formatEvent = (event) => event ? formatDate(event.date) : "No event on this local date";
 
+        const monthNotes = {
+            Afteryule: "The months of Ġiuli derive their name from the day when the Sun turns back [and begins] to increase, because one of [these months] precedes [this day] and the other follows.",
+            Cakemonth: "Solmōnaþ can be called ‘month of cakes’, which they offered to their Gods in that month.",
+            Hrethemonth: "Hrēþmōnaþ is named for their Goddess Hrēþa, to whom they sacrificed at this time.",
+            Eastermonth: "Ēostremōnaþ has a name which is now translated ‘Paschal month’, and which was once called after a Goddess of theirs named Ēostre, in whose honour feasts were celebrated in that month. Now they designate that Paschal season by her name, calling the joys of the new rite by the time-honoured name of the old observance.",
+            Threemilkmonth: "Þrimilcemōnaþ was so called because in that month the cattle were milked three times a day.",
+            Ererlitha: "Līþa means ‘gentle’ or ‘navigable’, because in both these months the calm breezes are gentle, and they were wont to sail upon the smooth sea.",
+            Threelitha: "When an embolismic year occurred (that is, one of 13 lunar months) they assigned the extra month to summer, so that three months, together bore the name ‘Līþa’; hence they called [the embolismic] year Þrilīþi.",
+            Afterlitha: "Līþa means ‘gentle’ or ‘navigable’, because in both these months the calm breezes are gentle, and they were wont to sail upon the smooth sea.",
+            Weedmonth: "Ƿēodmōnaþ means ‘month of weeds’, for they are very plentiful then.",
+            Holymonth: "Hāligmōnaþ means ‘month of sacred rites’.",
+            Winterfull: "Hence they called the month in which the winter season began 'Ƿinterfylleþ', a name made up from ‘winter’ and ‘full Moon’, because winter began on the full Moon of that month.",
+            Blotemonth: "Blōtmōnaþ is ‘month of blotes', for then the cattle which were to be slaughtered [for winter] were consecrated to their Gods.",
+            Ereryule: "The months of Ġiuli derive their name from the day when the Sun turns back [and begins] to increase, because one of [these months] precedes [this day] and the other follows."
+        }
+
         if (result.namingDiagnostic || !result.valid) {
             return {
                 date: formatDate(result.date),
@@ -17,11 +33,16 @@ class GermanicCalendarUI {
                 night: result.germanicNightNumber
                     ? `Night ${result.germanicNightNumber} (month name undetermined)`
                     : 'Night reconstruction unresolved',
+                nightNumber: result.germanicNightNumber ?? null,
+                monthName: null,
+                monthNote: null,
                 year: 'Named year undetermined',
                 yearType: 'Year type undetermined',
                 week: 'Named calendar context unavailable',
                 moon: 'Moon name undetermined',
                 illumination: `${Math.round(result.moon.illumination * 100)}% illuminated`,
+                moonIllumination: result.moon.illumination,
+                moonMovement: result.moon.movement,
                 nightStart: `${result.germanicNightStart.name} · ${formatEvent(result.germanicNightStart)}`,
                 sunrise: formatEvent(result.sunrise),
                 sunset: formatEvent(result.sunset),
@@ -33,11 +54,18 @@ class GermanicCalendarUI {
             date: formatDate(result.date),
             weekday: result.germanicWeekday.name,
             night: `Night ${result.germanicNightNumber} of ${result.germanicMonth.name}`,
+            nightNumber: result.germanicNightNumber,
+            monthName: result.germanicMonth.name,
+            monthOldEnglishName: result.germanicMonth.oldEnglishName,
+            monthNote: monthNotes[result.germanicMonth.name] ?? null,
             year: `Germanic year ${result.germanicYear}`,
             yearType: result.leapYear ? "Leap year · 13 months" : "Normal year · 12 months",
             week: this.formatWeekPhase(result.germanicWeekPhase),
             moon: result.moonName.name,
+            moonOtherNames: result.moonName.otherNames,
             illumination: `${Math.round(result.moon.illumination * 100)}% illuminated`,
+            moonIllumination: result.moon.illumination,
+            moonMovement: result.moon.movement,
             nightStart: `${result.germanicNightStart.name} · ${formatEvent(result.germanicNightStart)}`,
             sunrise: formatEvent(result.sunrise),
             sunset: formatEvent(result.sunset),
