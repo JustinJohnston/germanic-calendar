@@ -21,8 +21,8 @@ export default function MoonCard({ display }) {
 
   return (
     <section className="calendar-card h-100 rounded-3">
-      <div className="row">
-        <div className="col-6 text-center">
+      <div className="row gy-3">
+        <div className="col-12 col-sm-6 text-center">
           <h2 className="card-heading">The Moon</h2>
           <svg className="moon-disc mx-auto" viewBox="0 0 100 100" aria-hidden="true">
             <defs>
@@ -44,7 +44,7 @@ export default function MoonCard({ display }) {
           {display.moonOtherNames && <h4>Also called the: <i>"{display.moonOtherNames}"</i></h4>}
           <p className="details text-center">{display.illumination}</p>
         </div>
-        <div className="col-6 text-center d-flex flex-column justify-content-center align-items-center gap-3" style={{ borderInlineStart: '3px solid var(--calendar-border)' }}>
+        <div className="col-12 col-sm-6 text-center d-flex flex-column justify-content-center align-items-center gap-3">
           <div className="moonQuote">
             <p style={{ fontSize: '1rem' }}><i>"Moon it is called among men,<br></br> Mylinn among the gods,<br></br> the turning wheel in Hel,<br></br> the hastener among giants,<br></br> the shining one among dwarves,<br></br> and the elves call it the year-counter."</i></p>
           </div>

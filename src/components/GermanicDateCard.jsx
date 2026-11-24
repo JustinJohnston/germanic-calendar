@@ -14,7 +14,7 @@ export default function GermanicDateCard({ display }) {
         </div>
       </div>
       <div className="row">
-        <div className="col-12 col-md-6 text-center text-md-start">
+        <div className="col-12 col-md-7 text-center text-md-start">
           {display.monthName ? (
           <>
               <h3 className="month-name">{display.monthName}</h3>
@@ -25,17 +25,17 @@ export default function GermanicDateCard({ display }) {
           )}
         </div>
         
-        <div className="col-12 col-md-6 text-center text-md-start">
+        <div className="col-12 col-md-5 text-center text-md-start">
           <p style={{ fontFamily: 'Junicode Regular, serif', lineHeight: 2}}>{display.weekday}, Night {display.nightNumber}</p>
-          <hr style={{ margin: '0', width: '60%' }}></hr>
+          <hr className="mx-auto mx-md-0" style={{ margin: '0', width: '60%' }}></hr>
           <p style={{ fontFamily: 'Junicode Regular, serif', lineHeight: 2}}>{display.week}</p>         
         </div>
       </div>
 
       <hr style={{ borderTopWidth: '3px' }} />
 
-      <div className="row">
-        <div className="date-details col-12 col-md-6 d-flex justify-content-center align-items-center">
+      <div className="row gy-3">
+        <div className="date-details col-12 col-md-7 d-flex justify-content-center align-items-center h-auto">
           <div className="monthNote text-center text-md-start">
             {display.monthNote && (
               <p style={{ fontSize: '1rem' }}>
@@ -44,7 +44,7 @@ export default function GermanicDateCard({ display }) {
             )}
           </div>
         </div>
-        <div className=" date-details col-12 col-md-6 d-flex justify-content-center align-items-center">
+        <div className=" date-details col-12 col-md-5 d-flex justify-content-center align-items-center h-auto">
           <dl className="details text-center text-md-start">
             <div>
               <dt><img src={sunriseIcon} alt="Sunrise" width={24} style={{ marginBottom: '5px'}} /> Sunrise</dt>
