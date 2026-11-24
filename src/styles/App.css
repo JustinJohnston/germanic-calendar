@@ -97,7 +97,7 @@ dt {
 
 :root {
   --calendar-bg: #171c19;
-  --calendar-bg-image: url('../src/assets/starry-sky.jpg');
+  --calendar-bg-image: url('../assets/starry-sky.jpg');
   --calendar-card: #282e28;
   --calendar-border: #756447;
   --calendar-accent: #c6a675;
