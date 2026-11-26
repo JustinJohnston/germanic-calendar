@@ -2,6 +2,8 @@
 import GermanicCalendarUI from "./ui/GermanicCalendarUI.js";
 import "./styles/App.css";
 import CalendarDashboard from './components/CalendarDashboard';
+import DashboardInfoCards from './components/DashboardInfoCards';
+import nebraImage from "./assets/nebra.png";
 
 // Use the project's established location for this first display.
 const LOCATION = {
@@ -147,51 +149,58 @@ function App() {
 
         <main className="calendar">
             <header>
+                <div className="row mb-3">
+                    <div className="col-6">
+                        <img className="header-emblem" src={nebraImage} alt="" />
+                    </div>
+                    <div className="col-6">
+                        <div className="location-picker">
+                            <button
+                                ref={locationButton}
+                                type="button"
+                                aria-expanded={locationOpen}
+                                aria-controls="location-panel"
+                                onClick={() => setLocationOpen(open => !open)}
+                            >
+                                {locationLabel} ▾
+                            </button>
+
+                            <div id="location-panel" className="location-panel" hidden={!locationOpen}>
+                                <form onSubmit={searchPlaces}>
+                                    <label htmlFor="place-search">City or postal code</label>{" "}
+                                    <input id="place-search" type="search" ref={placeInput} readOnly={pending} required />{" "}
+                                    <button type="submit" disabled={pending}>Search</button>
+                                </form>
+                                {places.length > 0 && (
+                                    <ul>
+                                        {places.map(place => (
+                                            <li key={place.id}>
+                                                <button type="button" onClick={() => selectPlace(place)} disabled={pending}>
+                                                    {[...new Set([place.name, place.admin1, place.country].filter(Boolean))].join(", ")}
+                                                </button>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                )}                    
+                            </div>
+                            <p role="status">{locationMessage}</p>
+                        </div>
+                    </div>
+                </div>
                 <h1>Germanic Calendar</h1>
                 <p className="location">{latitudeLabel}, {longitudeLabel} · {timeZone}</p>
-                <div className="location-picker">
-                    <button
-                        ref={locationButton}
-                        type="button"
-                        aria-expanded={locationOpen}
-                        aria-controls="location-panel"
-                        onClick={() => setLocationOpen(open => !open)}
-                    >
-                        {locationLabel} ▾
-                    </button>
-
-                    <div id="location-panel" className="location-panel" hidden={!locationOpen}>
-                        <form onSubmit={searchPlaces}>
-                            <label htmlFor="place-search">City or postal code</label>{" "}
-                            <input id="place-search" type="search" ref={placeInput} readOnly={pending} required />{" "}
-                            <button type="submit" disabled={pending}>Search</button>
-                        </form>
-                        {places.length > 0 && (
-                            <ul>
-                                {places.map(place => (
-                                    <li key={place.id}>
-                                        <button type="button" onClick={() => selectPlace(place)} disabled={pending}>
-                                            {[...new Set([place.name, place.admin1, place.country].filter(Boolean))].join(", ")}
-                                        </button>
-                                    </li>
-                                ))}
-                            </ul>
-                        )}                    
-                    </div>
-                    <p role="status">{locationMessage}</p>
-                </div>
+                <p className="location" style={{ fontSize: '0.75rem', lineHeight: '1.75' }}>
+                    Local time: <u>{display.date}</u> · Updates every minute
+                </p>
+                
             </header>
             {error ? <p role="alert">Unable to reckon the current date: {error}</p> : (
                 <>
                 <CalendarDashboard display={display}/>
                     
-                    <footer>  
-                        <p style={{ fontSize: '0.75rem', lineHeight: '1.75' }}>
-                            Local time: <u>{display.date}</u> · Updates every minute
-                            <br></br>
-                            This night began at <u>{display.nightStart}</u>
-                        </p>
-                    </footer>
+                <hr style={{ borderTopWidth: '3px', width: '90%', margin: '1em auto', borderColor: '#c6a675'}}></hr>
+
+                <DashboardInfoCards display={display}/>
                 </>
             )}
         </main>

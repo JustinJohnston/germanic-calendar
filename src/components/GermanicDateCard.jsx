@@ -1,5 +1,6 @@
 import sunriseIcon from "../assets/sunrise.svg";
 import sunsetIcon from "../assets/sunset.svg";
+import nightStartIcon from "../assets/moon-star.svg";
 
 export default function GermanicDateCard({ display }) {
   return (
@@ -54,6 +55,11 @@ export default function GermanicDateCard({ display }) {
             <div>
               <dt><img src={sunsetIcon} alt="Sunset" width={24} style={{ marginBottom: '5px'}} /> Sunset</dt>
               <dd>{display.sunset}</dd>
+            </div>
+            <hr></hr>
+            <div>
+              <dt><img src={nightStartIcon} alt="Moon and Star" width={18} style={{ marginBottom: '5px'}} /> Nightstart</dt>
+              <dd>{display.nightStart}</dd>
             </div>
           </dl>
         </div>
