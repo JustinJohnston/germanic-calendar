@@ -68,7 +68,8 @@ export function getCurrentGermanicWeek(
             anchorHolytide: previousHolytide,
             completeWeeks: completeWeeks,
             nightsIntoWeek: nightsIntoWeek,
-            start: weekStart
+            start: weekStart,
+            startWeekday: getGermanicWeekday(weekStart.date, location, weekStart)
         };
 
 }

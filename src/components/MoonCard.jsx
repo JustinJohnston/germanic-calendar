@@ -1,6 +1,4 @@
 import moonPhoto from "../assets/moon.png";
-import moonriseIcon from "../assets/moonrise.svg";
-import moonsetIcon from "../assets/moonset.svg";
 
 
 export default function MoonCard({ display }) {
@@ -42,20 +40,18 @@ export default function MoonCard({ display }) {
 
           <h3 className="month-name">{display.moon}</h3>
           {display.moonOtherNames && <h4>Also called the: <i>"{display.moonOtherNames}"</i></h4>}
-          <p className="details text-center">{display.illumination}</p>
+          <p className="details text-center" style={{ opacity: 0.75 }}>{display.illumination}</p>
         </div>
         <div className="col-12 col-sm-6 text-center d-flex flex-column justify-content-center align-items-center gap-3">
           <div className="moonQuote">
-            <p style={{ fontSize: '1rem' }}><i>"Moon it is called among men,<br></br> Mylinn among the gods,<br></br> the turning wheel in Hel,<br></br> the hastener among giants,<br></br> the shining one among dwarves,<br></br> and the elves call it the year-counter."</i></p>
+            <p style={{ fontSize: '1rem' }}><i>"Moon it is called among men,
+              <br></br> crescent among the gods,
+              <br></br> the turning wheel in Hel,
+              <br></br> the hastener among giants,
+              <br></br> the shining one among dwarves,
+              <br></br> and the elves call it year-counter."</i>
+              <br></br><br></br>- Alvíssmál</p>
           </div>
-          {/*
-          <dl className="details text-center">
-            <div>
-              <dt><img src={moonriseIcon} alt="Moonrise" width={24} style={{ marginBottom: '5px'}} /> Moonrise</dt>
-              <dt><img src={moonsetIcon} alt="Moonset" width={24} style={{ marginBottom: '5px'}} /> Moonset</dt>
-            </div>
-          </dl>
-          */}
         </div>
       </div>
     </section>

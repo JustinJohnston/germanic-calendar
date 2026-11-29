@@ -3,8 +3,7 @@ import MoonCard from './MoonCard';
 
 export default function CalendarDashboard({ display }) {
   return (
-    <div className="container py-4">
-
+    <div className="container py-4 mt-5">
       <div className="row g-3">
         <div className="col-12 col-lg-6">
           <GermanicDateCard display={display}/>

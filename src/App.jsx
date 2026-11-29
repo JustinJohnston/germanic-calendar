@@ -42,7 +42,6 @@ function App() {
     const [places, setPlaces] = useState([]);
     const [pending, setPending] = useState(false);
     const [locationOpen, setLocationOpen] = useState(false);
-    const [locationLabel, setLocationLabel] = useState("Default location");
     const requestedDeviceLocation = useRef(false);
     const [locationMessage, setLocationMessage] = useState("");
     const placeInput = useRef(null);
@@ -76,7 +75,7 @@ function App() {
             });
             const { latitude, longitude } = position.coords;
             setLocationMessage("Looking up the time zone…");
-            applyLocation(latitude, longitude, await lookupTimeZone(latitude, longitude)); setLocationLabel("Current Location"); setLocationOpen(false);
+            applyLocation(latitude, longitude, await lookupTimeZone(latitude, longitude)); setLocationOpen(false);
         } catch (error) {
             setLocationMessage(error.code === 1
                 ? "Location permission was denied. Search for a place instead."
@@ -117,7 +116,6 @@ function App() {
         try {
             const timeZone = timezone || await lookupTimeZone(latitude, longitude);
             applyLocation(latitude, longitude, timeZone);
-            setLocationLabel([place.name, place.country].filter(Boolean).join(", "));
             setLocationOpen(false);
             locationButton.current?.focus();
         } catch {
@@ -150,19 +148,20 @@ function App() {
         <main className="calendar">
             <header>
                 <div className="row mb-3">
-                    <div className="col-6">
-                        <img className="header-emblem" src={nebraImage} alt="" />
+                    <div className="col-4">
+                        <img className="header-emblem" src={nebraImage} alt="nebra skydisc artifact" />
                     </div>
-                    <div className="col-6">
+                    <div className="col-8 ">
                         <div className="location-picker">
                             <button
                                 ref={locationButton}
                                 type="button"
+                                className="location-picker-button"
                                 aria-expanded={locationOpen}
                                 aria-controls="location-panel"
                                 onClick={() => setLocationOpen(open => !open)}
                             >
-                                {locationLabel} ▾
+                                {timeZone} ▾
                             </button>
 
                             <div id="location-panel" className="location-panel" hidden={!locationOpen}>
@@ -183,22 +182,20 @@ function App() {
                                     </ul>
                                 )}                    
                             </div>
-                            <p role="status">{locationMessage}</p>
+                            <p role="status" style={{ opacity: 0.75}}>{locationMessage}</p>
                         </div>
                     </div>
                 </div>
                 <h1>Germanic Calendar</h1>
-                <p className="location">{latitudeLabel}, {longitudeLabel} · {timeZone}</p>
-                <p className="location" style={{ fontSize: '0.75rem', lineHeight: '1.75' }}>
-                    Local time: <u>{display.date}</u> · Updates every minute
-                </p>
+                <p style={{fontSize: '0.85rem', opacity: 0.75 }}>Local time: <u>{display.date}</u> · Updates every minute</p>
+                
                 
             </header>
             {error ? <p role="alert">Unable to reckon the current date: {error}</p> : (
                 <>
                 <CalendarDashboard display={display}/>
                     
-                <hr style={{ borderTopWidth: '3px', width: '90%', margin: '1em auto', borderColor: '#c6a675'}}></hr>
+                <hr style={{ borderTopWidth: '3px', width: '90%', margin: '1em auto'}}></hr>
 
                 <DashboardInfoCards display={display}/>
                 </>

@@ -25,15 +25,16 @@ h1, h2, p { margin: 0; }
 h1 { 
   font-family: Junicode-Bold, serif;
   font-size: 3rem; 
+  margin-bottom: 0.25em;
 }
 
 h2 {
-  font-family: Junicode-Bold, serif;
+  font-family: Junicode-Regular, serif;
   font-size: 1.75rem;
 }
 
 h3 {
-  font-family: Junicode-Bold, serif;
+  font-family: Junicode-Regular, serif;
   font-size: 2rem;
 }
 
@@ -52,7 +53,6 @@ p {
 }
 
 .yearStatus {
-  border: 1px solid var(--calendar-border);
   border-radius: 999px;
   padding: 0.1rem;
   font-family: serif;
@@ -64,21 +64,40 @@ p {
   text-align: center;
 }
 
-dt {
+dd {
   font-weight: normal;
+  font-size: 1.15rem;
+  color: var(--calendar-text);
+}
+
+dt {
+  font-size: 0.875rem;
+  font-weight: 400;
+  font-family: system-ui, sans-serif;
+  opacity: 0.75;
 }
 
 .monthNote { 
-  border: 1px solid var(--calendar-border);
-  border-radius: 12px;
   padding: 0.75rem;
+  opacity: 0.75;
+}
+
+.Bede {
+  display: block;
+  margin-right: 2.5em;
+  margin-top: 1em;
+}
+
+@media (max-width: 500px) {
+  .Bede {
+    margin-right: 0;
+  }
 }
 
 .moonQuote {
   width: 100%;
-  border: 1px solid var(--calendar-border);
-  border-radius: 12px;
   padding: 0.75rem;
+  opacity: 0.75;
 }
 
 
@@ -100,9 +119,9 @@ dt {
 :root {
   --calendar-bg: #171c19;
   --calendar-bg-image: url('../assets/starry-sky.jpg');
-  --calendar-card: #282e28;
-  --calendar-border: #756447;
-  --calendar-accent: #c6a675;
+  --calendar-card: #111925;
+  --calendar-accent: #A1AFBF;
+  --calendar-border: #A1AFBF;
   --calendar-text: #eee4cd;
   --calendar-muted: #b4b9ac;
 
@@ -117,6 +136,10 @@ body {
   background-size: cover;
   background-repeat: no-repeat;
   color: var(--calendar-text);
+}
+
+hr {
+  border-color: var(--calendar-border);
 }
 
 .calendar > header {
@@ -136,7 +159,7 @@ body {
 .location-panel input {
   max-width: 100%;
   padding: .375rem .75rem;
-  border: 1px solid var(--calendar-border);
+  border: 0;
   border-radius: .375rem;
   background: var(--calendar-bg);
   color: var(--calendar-text);
@@ -153,7 +176,6 @@ body {
   z-index: 1;
   width: 22rem;
   padding: .875rem;
-  border: 1px solid var(--calendar-border);
   border-radius: .5rem;
   background: var(--calendar-card);
   text-align: left;
@@ -190,8 +212,17 @@ body {
 
 .header-emblem {
   display: block;
-  width: 3.5rem;
+  width: 5rem;
   height: auto;
+}
+
+@media (max-width: 500px) {
+  .header-emblem {
+    width: 80%;
+    margin-left: auto;
+    margin-right: auto;
+    margin-bottom: 1em;
+  }
 }
 
 @media (min-width: 60rem) {
@@ -211,8 +242,10 @@ body {
 @media (max-width: 59.999rem) {
   .location-picker {
     position: static;
-    width: min(100%, 22rem);
-    margin: .75rem 0 0 auto;
+    --panel-width: min(22rem, calc(100% - 48px));
+    width: var(--panel-width);
+    margin-inline-start: calc(100% - var(--panel-width));
+    margin-top: 0.5rem;
   }
 
   .location-panel {
@@ -222,14 +255,25 @@ body {
   }
 }
 
+@media (max-width: 500px) {
+  .location-picker {
+    width: 100%;
+    margin-inline-start: 0;
+    text-align: center;
+  }
+
+  .location-picker-button {
+    width: 60vw;
+  }
+}
+
 .dashboard-title {
   color: var(--calendar-text);
   font-family: var(--font-heading);
 }
 
 .calendar-card {
-  background-color: var(--calendar-card);
-  border: 1px solid var(--calendar-border);
+  background-color: color-mix(in srgb, var(--calendar-card) 75%, transparent);
   padding: 1.5rem;
   color: var(--calendar-text);
   text-align: left;
@@ -277,13 +321,11 @@ body {
 }
 
 .info-card-dashboard {
-  width: 88%;
   margin: 2em auto;
 }
 
 .info-card {
-  background-color: var(--calendar-card);
-  border: 1px solid var(--calendar-border);
+  background-color: color-mix(in srgb, var(--calendar-card) 80%, transparent);
   padding: 1rem;
   color: var(--calendar-text);
   text-align: left;

@@ -53,6 +53,8 @@ class GermanicCalendarUI {
         return {
             date: formatDate(result.date),
             weekday: result.germanicWeekday.name,
+            weekStartWeekday: result.germanicWeek?.startWeekday?.name ?? null,
+            upcomingHolytide: result.adjacentHolytides?.next?.name ?? null,
             night: `Night ${result.germanicNightNumber} of ${result.germanicMonth.name}`,
             nightNumber: result.germanicNightNumber,
             monthName: result.germanicMonth.name,

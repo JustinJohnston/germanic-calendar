@@ -15,7 +15,7 @@ export default function DashboardInfoCards ({ display }) {
     }
 
     return (
-        <section className="info-card-dashboard">
+        <section className="info-card-dashboard container py-3">
             <div className="row gy-3 gx-3">
                 <div className="col-lg-3 col-md-6 col-sm-12">
                     <div className="info-card rounded-3">
@@ -49,10 +49,18 @@ export default function DashboardInfoCards ({ display }) {
                             hidden={!openCards.night}
                         >
                             <p>
-                                Our forebears reckoned not by days, but by nights.
-                                This calendar honors that by night reckoning that runs 
+                                "They reckon not by the number of days, as we do, 
+                                but by nights. Thus they fix their appointments, 
+                                thus they make their agreements: the night is 
+                                regarded as leading the day."
+                                <br></br>
+                                - Tacitus, Germania
+                                <br></br>
+                                <br></br>
+                                This calendar uses night reckoning that runs 
                                 from the darkness after sunset to the darkness following
-                                sunset the next day. Thus, Tuesday would begin at
+                                sunset the next day rather than midnight to midnight. 
+                                Thus, Tuesday would begin at
                                 the darkness boundary of Monday night.
                             </p>
                         </div>
