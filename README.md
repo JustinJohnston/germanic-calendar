@@ -1,16 +1,165 @@
-# React + Vite
+# Germanic Calendar
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+An astronomy-driven web application that reconstructs traditional Germanic lunisolar time reckoning using a custom JavaScript astronomy engine, historical research, and a React-based user interface.
 
-Currently, two official plugins are available:
+**[View Live Application](https://germanic-calendar.netlify.app/)**
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## About the Project
 
-## React Compiler
+The Germanic Calendar is an independent research and software development project exploring how traditional Germanic time reckoning can be reconstructed through historical evidence and modern astronomical calculations.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Rather than relying on a fixed calendar or an external astronomy API, the application calculates astronomical events and interprets them through a dedicated calendar engine. Calendar dates are determined dynamically according to lunar cycles, solar events, geographical location, and historically informed reckoning rules.
 
-## Expanding the ESLint configuration
+The project combines historical research, mathematical programming, software architecture, and frontend development.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Features
+
+- Real-time lunar phase and illumination calculations
+- Solar and lunar position calculations
+- Sunrise, sunset, and twilight calculations
+- Lunar crescent visibility prediction using the Yallop method
+- Location-dependent night, week, month, and year reckoning
+- Dynamic lunisolar intercalation
+- Solstice and equinox calculations
+- Browser geolocation and geographical search
+- Local time zone resolution
+- Responsive, component-based user interface
+- Automatic data refresh
+
+## Technology Stack
+
+| Technology | Purpose |
+| --- | --- |
+| JavaScript (ES Modules) | Astronomy and calendar engines |
+| React | Component-based user interface |
+| Vite | Development environment and build tooling |
+| Bootstrap | Responsive layout |
+| CSS3 | Custom styling |
+| Vitest | Automated testing |
+| ESLint | Static code analysis |
+| GitHub Actions | Continuous integration |
+| Open-Meteo API | Geocoding and time zone resolution |
+| Netlify | Application hosting |
+
+## Application Architecture
+
+The application separates physical astronomical calculations, calendar interpretation, data formatting, and presentation into distinct layers.
+
+```mermaid
+flowchart TD
+    A["Astronomy Engine<br/>Astronomy.js"]
+
+    subgraph Calendar["Calendar Engine"]
+        B["Calendar.js"]
+        B --- N["Night.js"]
+        B --- W["Week.js"]
+        B --- M["Month.js"]
+        B --- Y["Year.js"]
+    end
+
+    C["Data Formatting Layer<br/>GermanicCalendarUI.js"]
+    D["React User Interface<br/>App.jsx + Components"]
+
+    A --> B
+    B --> C
+    C --> D
+```
+
+### Astronomy Engine
+
+The custom, primarily Meeus-based astronomy engine operates independently of the Germanic calendar system.
+
+It provides:
+
+- Solar and lunar coordinates
+- Julian date conversions and Delta T calculations
+- Lunar phases, illumination, and lunation tracking
+- Solar and lunar events
+- Seasonal events
+- Yallop crescent visibility calculations
+
+This separation allows the astronomy engine to be reused in other applications without introducing dependencies on culturally specific calendar rules.
+
+### Calendar Engine
+
+The calendar engine interprets astronomical data through a modular reckoning system.
+
+| Module | Responsibility |
+| --- | --- |
+| Calendar.js | Public calendar interface and data orchestration |
+| Night.js | Night boundaries and astronomical event assignment |
+| Week.js | Weekday and week reckoning |
+| Month.js | Lunar month construction, regulation, and synchronization |
+| Year.js | Year construction, intercalation, month names, and seasonal observances |
+
+### Presentation Layer
+
+The presentation layer formats the calculated data and supplies it to React components for display.
+
+This architecture keeps astronomical calculations and calendar rules independent of interface design.
+
+## Testing and Validation
+
+The project uses Vitest to test astronomical calculations, calendar rules, boundary conditions, and integration between application layers.
+
+Testing includes:
+
+- Published Yallop crescent visibility examples
+- Lunar month construction and continuity
+- Year transitions and intercalation
+- Time zone and geographical differences
+- High-latitude and polar conditions
+- Astronomical event assignment
+- Regression and integration testing
+
+A documented reconciliation of the production calendar against its established reference sequence covers 175 years (2025–2199) and 63,934 nights, with zero discrepancies reported in the last verification.
+
+See [TESTING.md](TESTING.md) for testing procedures and validation details.
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js 24
+- npm
+
+### Installation
+
+Clone the repository:
+
+    git clone https://github.com/JustinJohnston/germanic-calendar.git
+
+Navigate to the project directory:
+
+    cd germanic-calendar
+
+Install dependencies:
+
+    npm ci
+
+Start the development server:
+
+    npm run dev
+
+### Available Commands
+
+| Command | Description |
+| --- | --- |
+| npm run dev | Start the development server |
+| npm run build | Generate a production build |
+| npm run preview | Preview the production build |
+| npm run lint | Run ESLint |
+| npm test | Run tests in watch mode |
+| npm run test:run | Run the automated test suite |
+
+## Documentation
+
+- [Testing and Validation](TESTING.md)
+- [Yallop Crescent Visibility Implementation](src/docs/Yallop.md)
+- [Application Architecture](src/docs/Germanic_Calendar_AI_Handoff.md)
+
+## Project Status
+
+This project is under active development. Calendar rules, astronomical calculations, and interface features continue to be refined as research and technical validation progress.
+
+The calendar represents a research-based reconstruction of traditional Germanic time reckoning rather than a definitive reproduction of a single historically attested calendar system.
