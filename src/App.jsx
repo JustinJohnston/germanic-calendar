@@ -125,9 +125,7 @@ function App() {
         }
     }
 
-    const { latitude, longitude, timeZone } = location;
-    const latitudeLabel = `${Math.abs(latitude).toFixed(4)}° ${latitude < 0 ? "S" : "N"}`;
-    const longitudeLabel = `${Math.abs(longitude).toFixed(4)}° ${longitude < 0 ? "W" : "E"}`;
+    const { timeZone } = location;
     const { display, error } = getCurrentDisplay(date, location);
 
     useEffect(() => {
@@ -187,7 +185,7 @@ function App() {
                     </div>
                 </div>
                 <h1>Germanic Calendar</h1>
-                <p style={{fontSize: '0.85rem', opacity: 0.75 }}>Local time: <u>{display.date}</u> · Updates every minute</p>
+                <p style={{fontSize: '0.85rem', opacity: 0.75 }}>Local time: <u>{display?.date ?? "Unavailable"}</u> · Updates every minute</p>
                 
                 
             </header>
@@ -197,7 +195,7 @@ function App() {
                     
                 <hr style={{ borderTopWidth: '3px', width: '90%', margin: '1em auto'}}></hr>
 
-                <DashboardInfoCards display={display}/>
+                <DashboardInfoCards />
                 </>
             )}
         </main>

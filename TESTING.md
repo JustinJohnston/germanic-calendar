@@ -71,7 +71,7 @@ to check the current-date display in a browser.
   Julian Day, lunation `k`, and relevant opening times. Compare those values
   with the rule or fixture before changing an assertion.
 
-See the [architecture handoff](src/docs/Germanic_Calendar_AI_Handoff.md) for
+See the [architecture handoff](src/docs/Architecture.md) for
 the production rules and where they are implemented.
 
 ## Calibrated sequence reconciliation

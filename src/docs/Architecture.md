@@ -1,4 +1,4 @@
-# Germanic Calendar architecture and AI handoff
+# Germanic Calendar architecture
 
 This is an astronomy-driven calendar. Keep
 the formulas and data flow readable, preserve explanatory comments, and prefer

@@ -1,4 +1,3 @@
-import nightStartIcon from "../assets/moon-star.svg";
 
 export default function GermanicDateCard({ display }) {
   return (

@@ -4,6 +4,8 @@ An astronomy-driven web application that reconstructs traditional Germanic lunis
 
 **[View Live Application](https://germanic-calendar.netlify.app/)**
 
+![Germanic Calendar dashboard](src/assets/screenshot.png)
+
 ## About the Project
 
 The Germanic Calendar is an independent research and software development project exploring how traditional Germanic time reckoning can be reconstructed through historical evidence and modern astronomical calculations.
@@ -11,6 +13,16 @@ The Germanic Calendar is an independent research and software development projec
 Rather than relying on a fixed calendar or an external astronomy API, the application calculates astronomical events and interprets them through a dedicated calendar engine. Calendar dates are determined dynamically according to lunar cycles, solar events, geographical location, and historically informed reckoning rules.
 
 The project combines historical research, mathematical programming, software architecture, and frontend development.
+
+## License
+
+Copyright © 2026 Justin Johnston. All rights reserved.
+
+This repository is publicly available for viewing and evaluation. Public availability does not constitute permission to reuse, modify, or redistribute the original source code or other copyrighted materials.
+
+See the [LICENSE](./LICENSE) file for details.
+
+Third-party materials remain subject to their respective licenses.
 
 ## Features
 
@@ -156,7 +168,7 @@ Start the development server:
 
 - [Testing and Validation](TESTING.md)
 - [Yallop Crescent Visibility Implementation](src/docs/Yallop.md)
-- [Application Architecture](src/docs/Germanic_Calendar_AI_Handoff.md)
+- [Application Architecture](src/docs/Architecture.md)
 
 ## Project Status
 

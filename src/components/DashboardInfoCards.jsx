@@ -4,7 +4,7 @@ import weekStartIcon from "../assets/calendar-weeks.svg";
 import monthStartIcon from "../assets/calendar-range.svg";
 import yearStartIcon from "../assets/sun-moon.svg";
 
-export default function DashboardInfoCards ({ display }) {
+export default function DashboardInfoCards () {
     const [openCards, setOpenCards] = useState({});
 
     function toggleCard(cardId) {
