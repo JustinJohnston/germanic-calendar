@@ -1,5 +1,7 @@
 # Germanic Calendar
 
+[![Calendar tests](https://github.com/JustinJohnston/germanic-calendar/actions/workflows/tests.yml/badge.svg?branch=main&event=push)](https://github.com/JustinJohnston/germanic-calendar/actions/workflows/tests.yml)
+
 An astronomy-driven web application that reconstructs traditional Germanic lunisolar time reckoning using a custom JavaScript astronomy engine, historical research, and a React-based user interface.
 
 **[View Live Application](https://germanic-calendar.netlify.app/)**
