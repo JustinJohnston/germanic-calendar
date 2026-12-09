@@ -537,6 +537,28 @@ export class Calendar {
             const assignedOpening = month?.fullMoon.assignedOpening ?? assignAstronomicalEvent(event, location).opening;
             return { ...event, assignedOpening };
         });
+        const getNextFullMoon = (months = [], nextHolytide = null) => {
+            const searchEnd = new Date(date.getTime() + 40 * 86_400_000);
+            const events = Astronomy.getLunarEventsBetween(germanicNightStart.date, searchEnd);
+
+            for (const event of events) {
+                if (event.type !== 'fullMoon') continue;
+
+                const month = months.find(month => month.k === event.k);
+                const holytideOpening = nextHolytide?.fullMoon?.k === event.k
+                    ? nextHolytide.start
+                    : null;
+                const assignedOpening = month?.fullMoon?.assignedOpening
+                    ?? holytideOpening
+                    ?? assignAstronomicalEvent(event, location).opening;
+
+                if (assignedOpening.date > date) {
+                    return { ...event, assignedOpening };
+                }
+            }
+
+            return null;
+        };
         const common = { date, moon: sky.moon, germanicNightStart,
             germanicWeekday: getGermanicWeekday(date, location, germanicNightStart),
             sunrise, sunset };
@@ -551,6 +573,9 @@ export class Calendar {
             const germanicWeek = adjacentHolytides.previous ? getCurrentGermanicWeek(date, location, adjacentHolytides, nightsSincePreviousHolytide, germanicNightStart) : null;
             return {
                 ...common,
+                nextFullMoon: getNextFullMoon(germanicYearMonths, adjacentHolytides.next),
+                lunarEvents: getLunarEvents(germanicYearMonths),
+                valid: true,
                 lunarEvents: getLunarEvents(germanicYearMonths),
                 valid: true,
                 namingDiagnostic: null,
@@ -574,6 +599,7 @@ export class Calendar {
             const observed = this.reckonObserved(date, location);
             return {
                 ...common,
+                nextFullMoon: getNextFullMoon(observed.month ? [observed.month] : []),
                 lunarEvents: getLunarEvents(observed.month ? [observed.month] : []),
                 valid: observed.valid,
                 reason: observed.reason ?? error.code,

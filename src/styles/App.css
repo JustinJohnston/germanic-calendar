@@ -49,12 +49,10 @@ p {
 }
 
 .date-details {
-  height: 20vh;
+  height: auto;
 }
 
 .yearStatus {
-  border-radius: 999px;
-  padding: 0.1rem;
   font-family: serif;
   font-size: 0.6rem;
   margin: 0;
@@ -67,13 +65,18 @@ p {
 dd {
   font-weight: normal;
   font-size: 1.15rem;
+  font-family: Junicode-Regular, serif;
   color: var(--calendar-text);
 }
 
 dt {
-  font-size: 0.875rem;
+  margin-bottom: 0.25em;
+  font-size: 0.6rem;
   font-weight: 400;
-  font-family: system-ui, sans-serif;
+  font-family: serif;
+  color: var(--calendar-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
   opacity: 0.75;
 }
 
@@ -88,7 +91,7 @@ dt {
   margin-top: 1em;
 }
 
-@media (max-width: 500px) {
+@media (max-width: 770px) {
   .Bede {
     margin-right: 0;
   }
