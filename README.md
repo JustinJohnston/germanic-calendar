@@ -4,7 +4,7 @@
 
 An astronomy-driven web application that reconstructs traditional Germanic lunisolar time reckoning using a custom JavaScript astronomy engine, historical research, and a React-based user interface.
 
-**[View Live Application](https://germanic-calendar.netlify.app/)**
+**[View Germanic Calendar](https://germaniccalendar.com/)**
 
 ![Germanic Calendar dashboard](src/assets/screenshot.png)
 

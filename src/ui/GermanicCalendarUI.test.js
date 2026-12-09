@@ -6,11 +6,11 @@ import GermanicCalendarUI from "./GermanicCalendarUI.js";
 
 describe("Moon Phase Naming", () => {
     it.each([
-        [0, 'Darkmoon', 'Darkmoon'],
-        [0.0199, 'Darkmoon', 'Darkmoon'],
-        [0.02, 'Young moon', 'Old moon'],
-        [0.0201, 'Young moon', 'Old moon'],
-        [0.1299, 'Young moon', 'Old moon'],
+        [0, 'Darkmoon, Nithmoon', 'Darkmoon, Nithmoon'],
+        [0.0199, 'Darkmoon, Nithmoon', 'Darkmoon, Nithmoon'],
+        [0.02, 'Young moon, Newkindling', 'Old moon'],
+        [0.0201, 'Young moon, Newkindling', 'Old moon'],
+        [0.1299, 'Young moon, Newkindling', 'Old moon'],
         [0.13, 'Waxing moon', 'Waning moon'],
         [0.1301, 'Waxing moon', 'Waning moon'],
         [0.4499, 'Waxing moon', 'Waning moon'],
@@ -20,9 +20,9 @@ describe("Moon Phase Naming", () => {
         [0.55, 'Waxing moon', 'Waning moon'],
         [0.5501, 'Waxing moon', 'Waning moon'],
         [0.9799, 'Waxing moon', 'Waning moon'],
-        [0.98, 'Fullmoon', 'Fullmoon'],
-        [0.9801, 'Fullmoon', 'Fullmoon'],
-        [1, 'Fullmoon', 'Fullmoon'],
+        [0.98, 'Fullmoon, Newlight', 'Fullmoon, Newlight'],
+        [0.9801, 'Fullmoon, Newlight', 'Fullmoon, Newlight'],
+        [1, 'Fullmoon, Newlight', 'Fullmoon, Newlight'],
     ])('labels illumination %s as %s when waxing and %s when waning', (illumination, waxing, waning) => {
         expect(GermanicCalendarUI.formatCulturalMoonPhase(illumination, 'waxing'), 'waxing').toBe(waxing);
         expect(GermanicCalendarUI.formatCulturalMoonPhase(illumination, 'waning'), 'waning').toBe(waning);
@@ -41,9 +41,9 @@ describe("Moon Phase Naming", () => {
     });
 
     it.each([
-        [0.01, 'Darkmoon'],
+        [0.01, 'Darkmoon, Nithmoon'],
         [0.50, 'Halfmoon'],
-        [0.99, 'Fullmoon'],
+        [0.99, 'Fullmoon, Newlight'],
     ])('labels illumination %s as %s when movement is unavailable', (illumination, expected) => {
         expect(GermanicCalendarUI.formatCulturalMoonPhase(illumination, undefined)).toBe(expected);
     });
@@ -71,8 +71,8 @@ describe("Moon Card display", () => {
     }
 
     it.each([
-        [0.0199, 'Darkmoon'],
-        [0.02, 'Young moon'],
+        [0.0199, 'Darkmoon, Nithmoon'],
+        [0.02, 'Young moon, Newkindling'],
     ])('renders %s illumination as %s even when the displayed percentage rounds to 2%%', (illumination, phase) => {
         const display = getMoonDisplay({ illumination, movement: 'waxing' });
 

@@ -576,8 +576,6 @@ export class Calendar {
                 nextFullMoon: getNextFullMoon(germanicYearMonths, adjacentHolytides.next),
                 lunarEvents: getLunarEvents(germanicYearMonths),
                 valid: true,
-                lunarEvents: getLunarEvents(germanicYearMonths),
-                valid: true,
                 namingDiagnostic: null,
                 germanicYear: boundaries.year,
                 boundaries,
