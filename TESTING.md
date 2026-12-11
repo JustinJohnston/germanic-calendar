@@ -20,15 +20,21 @@ to check the current-date display in a browser.
 
 ## Browser location checks
 
-1. Select Tokyo in the browser's geolocation override, then allow access.     Check the coordinates, `Asia/Tokyo`, and
-   the local time in the footer.
-2. Block location permission. Check that
-   the app reports the denial and focuses the place search. Search for
-   Uppsala, select the result in Sweden, and check that the calendar
-   switches to `Europe/Stockholm`.
-3. Wait for the one-minute refresh. The selected location should stay in
-   effect, and the displayed sunrise and sunset should fall on the same
-   local civil date as the footer whenever those events occur.
+1. Clear the saved location from localStorage and reload the application. Allow browser geolocation and verify the coordinates, time zone, and displayed local time.
+
+2. Reload the application and verify that the saved location is restored without requesting geolocation again.
+
+3. Search for Uppsala, Sweden, and select the appropriate result. Verify that the calendar switches to Europe/Stockholm.
+
+4. Reload the application and verify that the manually selected location persists.
+
+5. Clear the search cache and search for Uppsala. Verify that one Open-Meteo geocoding request is made.
+
+6. Repeat the search using different capitalization. Verify that cached results are returned without another API request.
+
+7. Wait for the automatic minute refresh. Verify that the selected location remains unchanged and no external API requests are made.
+
+8. Clear the saved location, deny browser geolocation permission, and reload. Verify that manual location search remains available.
 
 ## Test suites
 
@@ -47,6 +53,8 @@ to check the current-date display in a browser.
 | [Year.test.js](src/calendar/Year.test.js) | The 2024 epoch and continuous 2025 year at Lake Arrowhead and Uppsala, solstice ownership and Ereryule-19 classification, named-year range checks, year transitions, normal and leap month sequences, Full Moons, Holytides, and lunation names. |
 
 | [Calendar.production.test.js](src/calendar/Calendar.production.test.js) | Public `Calendar.reckon()` and `GermanicCalendarUI.getDisplay()`, sampled normal and leap years through 2040, year/month transitions, nautical twilight wording, unavailable naming context, and night numbering with or without precomputed arguments. |
+
+| [locationService.test.js](src/services/locationService.test.js) | Geographic time zone resolution, device time zone fallback, location validation, persistent storage, search normalization, cache expiration and eviction, API failures, and storage failures. |
 
 ## Reading results
 

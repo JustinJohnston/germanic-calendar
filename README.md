@@ -52,7 +52,9 @@ Third-party materials remain subject to their respective licenses.
 | Vitest | Automated testing |
 | ESLint | Static code analysis |
 | GitHub Actions | Continuous integration |
-| Open-Meteo API | Geocoding and time zone resolution |
+| Open-Meteo Geocoding API | City and postal code searches |
+| @photostructure/tz-lookup | Local geographic time zone resolution |
+| Web Storage API | Persistent location storage and search caching |
 | Netlify | Application hosting |
 
 ## Application Architecture
