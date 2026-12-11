@@ -6,7 +6,10 @@ import DashboardInfoCards from './components/DashboardInfoCards';
 import nebraImage from "./assets/nebra.png";
 import {
     lookupTimeZone,
-    lookupDeviceTimeZone
+    lookupDeviceTimeZone,
+    validateLocation,
+    saveLocation,
+    loadSavedLocation
 } from "./services/locationService.js";
 
 // Use the project's established location for this first display.
@@ -41,13 +44,17 @@ async function lookupTimeZone(latitude, longitude) {
 */}
 
 function App() {
-    const [location, setLocation] = useState(LOCATION);
+    const [initialSavedLocation] = useState(loadSavedLocation);
+
+    const [location, setLocation] = useState(
+        initialSavedLocation ?? LOCATION
+    );
     const [date, setDate] = useState(() => new Date());
 
     const [places, setPlaces] = useState([]);
     const [pending, setPending] = useState(false);
     const [locationOpen, setLocationOpen] = useState(false);
-    const requestedDeviceLocation = useRef(false);
+    const requestedDeviceLocation = useRef(initialSavedLocation !== null);
     const [locationMessage, setLocationMessage] = useState("");
     const placeInput = useRef(null);
     const locationButton = useRef(null);
@@ -57,19 +64,23 @@ function App() {
         return () => clearInterval(timer);
     }, []);
 
-    const applyLocation = useCallback((latitude, longitude, timeZone) => {
-        if (!Number.isFinite(latitude) || Math.abs(latitude) > 90
-            || !Number.isFinite(longitude) || Math.abs(longitude) > 180) {
-            throw new Error("Invalid coordinates");
-        }
-        if (!timeZone) throw new Error("Time zone unavailable");
-        new Intl.DateTimeFormat("en", { timeZone });
+    const applyLocation = useCallback(
+        (latitude, longitude, timeZone) => {
+            const nextLocation = validateLocation({
+                latitude,
+                longitude,
+                timeZone
+            });
 
-        setLocation({ latitude, longitude, timeZone });
-        setDate(new Date());
-        setPlaces([]);
-        setLocationMessage("Calendar location updated.");
-    }, []);
+            setLocation(nextLocation);
+            saveLocation(nextLocation);
+
+            setDate(new Date());
+            setPlaces([]);
+            setLocationMessage("Calendar location updated.");
+        },
+        []
+    );
 
     const requestDeviceLocation = useCallback(async () => {
         setPending(true);

@@ -1,8 +1,11 @@
-import { describe, it, expect, vi, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import tzlookup from "@photostructure/tz-lookup";
 import {
     lookupTimeZone,
-    lookupDeviceTimeZone
+    lookupDeviceTimeZone,
+    validateLocation,
+    saveLocation,
+    loadSavedLocation
 } from "./locationService.js";
 
 vi.mock("@photostructure/tz-lookup", async (importOriginal) => {
@@ -97,5 +100,143 @@ describe("Device Time Zone Fallback", () => {
         await expect(
             lookupTimeZone(59.8586, 17.6389)
         ).rejects.toThrow();
+    });
+});
+
+describe("Location Persistence", () => {
+
+    const STORAGE_KEY = "germanic-calendar.location";
+
+    const validLocation = {
+        latitude: 34.2257,
+        longitude: -117.1890,
+        timeZone: "America/Los_Angeles"
+    };
+
+    beforeEach(() => {
+        const storage = new Map();
+
+        vi.stubGlobal("localStorage", {
+            getItem: vi.fn(key => storage.get(key) ?? null),
+            setItem: vi.fn((key, value) => {
+                storage.set(key, String(value));
+            }),
+            removeItem: vi.fn(key => storage.delete(key)),
+            clear: vi.fn(() => storage.clear())
+        });
+    });
+
+    afterEach(() => {
+        vi.unstubAllGlobals();
+    });
+
+    it("saves and retrieves a valid location", () => {
+        expect(saveLocation(validLocation)).toBe(true);
+        expect(loadSavedLocation()).toEqual(validLocation);
+    });
+
+    it("overwrites a previously saved location", () => {
+        saveLocation(validLocation);
+
+        const newLocation = {
+            latitude: 59.8586,
+            longitude: 17.6389,
+            timeZone: "Europe/Stockholm"
+        };
+
+        expect(saveLocation(newLocation)).toBe(true);
+        expect(loadSavedLocation()).toEqual(newLocation);
+    });
+
+    it("returns null when no saved location exists", () => {
+        expect(loadSavedLocation()).toBeNull();
+    });
+
+    it("returns null when stored JSON is corrupted", () => {
+        localStorage.setItem(STORAGE_KEY, "invalid JSON");
+
+        expect(loadSavedLocation()).toBeNull();
+    });
+
+    it.each([
+        { ...validLocation, latitude: 91 },
+        { ...validLocation, longitude: 181 },
+        { ...validLocation, timeZone: "Invalid/TimeZone" },
+        { ...validLocation, timeZone: null },
+        { ...validLocation, latitude: "34.2257" }
+    ])("rejects invalid stored location: %j", location => {
+        localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify(location)
+        );
+
+        expect(loadSavedLocation()).toBeNull();
+    });
+
+    it("does not save an invalid location", () => {
+        const invalidLocation = {
+            ...validLocation,
+            latitude: 100
+        };
+
+        expect(saveLocation(invalidLocation)).toBe(false);
+        expect(localStorage.setItem).not.toHaveBeenCalled();
+    });
+
+    it("handles storage read failures gracefully", () => {
+        localStorage.getItem.mockImplementation(() => {
+            throw new Error("Storage unavailable");
+        });
+
+        expect(loadSavedLocation()).toBeNull();
+    });
+
+    it("handles storage write failures gracefully", () => {
+        localStorage.setItem.mockImplementation(() => {
+            throw new Error("Storage unavailable");
+        });
+
+        expect(saveLocation(validLocation)).toBe(false);
+    });
+
+    it("preserves full coordinate precision", () => {
+        const location = {
+            latitude: 34.225712345678,
+            longitude: -117.189012345678,
+            timeZone: "America/Los_Angeles"
+        };
+
+        saveLocation(location);
+
+        expect(loadSavedLocation()).toEqual(location);
+    });
+});
+
+describe("Location Validation", () => {
+
+    it("returns a valid normalized location", () => {
+        const location = {
+            latitude: 34.2257,
+            longitude: -117.1890,
+            timeZone: "America/Los_Angeles",
+            extraProperty: "unnecessary"
+        };
+
+        expect(validateLocation(location)).toEqual({
+            latitude: 34.2257,
+            longitude: -117.1890,
+            timeZone: "America/Los_Angeles"
+        });
+    });
+
+    it.each([
+        null,
+        {},
+        { latitude: NaN, longitude: 0, timeZone: "UTC" },
+        { latitude: 0, longitude: Infinity, timeZone: "UTC" },
+        { latitude: 0, longitude: 0, timeZone: "" },
+        { latitude: 0, longitude: 0, timeZone: "Invalid/Zone" }
+    ])("rejects invalid location: %j", location => {
+        expect(() => validateLocation(location)).toThrow();
     });
 });
