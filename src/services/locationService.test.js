@@ -5,7 +5,8 @@ import {
     lookupDeviceTimeZone,
     validateLocation,
     saveLocation,
-    loadSavedLocation
+    loadSavedLocation,
+    searchLocations
 } from "./locationService.js";
 
 vi.mock("@photostructure/tz-lookup", async (importOriginal) => {
@@ -239,4 +240,236 @@ describe("Location Validation", () => {
     ])("rejects invalid location: %j", location => {
         expect(() => validateLocation(location)).toThrow();
     });
+});
+
+describe("Location Search Caching", () => {
+
+    const CACHE_KEY = "germanic-calendar.search-cache";
+    const CACHE_TTL = 30 * 24 * 60 * 60 * 1000;
+
+    const results = [
+        {
+            id: 2714180,
+            name: "Uppsala",
+            latitude: 59.8586,
+            longitude: 17.6389,
+            timezone: "Europe/Stockholm",
+            country: "Sweden"
+        }
+    ];
+
+    let fetchMock;
+    let now;
+    let clock;
+
+    beforeEach(() => {
+        const storage = new Map();
+
+        vi.stubGlobal("localStorage", {
+            getItem: vi.fn(key => storage.get(key) ?? null),
+            setItem: vi.fn((key, value) => {
+                storage.set(key, String(value));
+            }),
+            removeItem: vi.fn(key => storage.delete(key)),
+            clear: vi.fn(() => storage.clear())
+        });
+
+        now = Date.UTC(2026, 0, 1);
+
+        clock = vi.spyOn(Date, "now")
+            .mockImplementation(() => now);
+
+        fetchMock = vi.fn().mockResolvedValue({
+            ok: true,
+            status: 200,
+            json: async () => ({ results })
+        });
+
+        vi.stubGlobal("fetch", fetchMock);
+    });
+
+    afterEach(() => {
+        clock.mockRestore();
+        vi.unstubAllGlobals();
+    });
+
+    it("does not request empty searches", async () => {
+        expect(await searchLocations("   ")).toEqual([]);
+        expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it("requests and caches uncached search results", async () => {
+        expect(await searchLocations("Uppsala")).toEqual(results);
+
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+
+        const url = new URL(fetchMock.mock.calls[0][0]);
+
+        expect(url.hostname).toBe("geocoding-api.open-meteo.com");
+        expect(url.pathname).toBe("/v1/search");
+        expect(url.searchParams.get("name")).toBe("Uppsala");
+        expect(url.searchParams.get("count")).toBe("5");
+        expect(url.searchParams.get("language")).toBe("en");
+
+        const cache = JSON.parse(localStorage.getItem(CACHE_KEY));
+
+        expect(cache).toEqual([
+            {
+                query: "uppsala",
+                results,
+                savedAt: now
+            }
+        ]);
+    });
+
+    it("reuses cached results for normalized search queries", async () => {
+        await searchLocations("Uppsala");
+
+        expect(await searchLocations("UPPSALA")).toEqual(results);
+        expect(await searchLocations("  uppsala  ")).toEqual(results);
+
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+
+    it("requests separate results for different queries", async () => {
+        await searchLocations("Uppsala");
+        await searchLocations("London");
+
+        expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
+
+    it("refreshes cached results when the TTL expires", async () => {
+        await searchLocations("Uppsala");
+
+        now += CACHE_TTL - 1;
+
+        await searchLocations("Uppsala");
+
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+
+        now += 1;
+
+        await searchLocations("Uppsala");
+
+        expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
+
+    it("limits the cache to 50 entries", async () => {
+        const existingCache = Array.from(
+            { length: 50 },
+            (_, index) => ({
+                query: `place-${index}`,
+                results,
+                savedAt: now - index
+            })
+        );
+
+        localStorage.setItem(
+            CACHE_KEY,
+            JSON.stringify(existingCache)
+        );
+
+        await searchLocations("Uppsala");
+
+        const cache = JSON.parse(localStorage.getItem(CACHE_KEY));
+
+        expect(cache).toHaveLength(50);
+        expect(cache[0].query).toBe("uppsala");
+
+        expect(
+            cache.some(entry => entry.query === "place-49")
+        ).toBe(false);
+    });
+
+    it("recovers from corrupted cache data", async () => {
+        localStorage.setItem(CACHE_KEY, "invalid JSON");
+
+        expect(await searchLocations("Uppsala")).toEqual(results);
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+
+    it("does not cache empty search results", async () => {
+        fetchMock.mockResolvedValue({
+            ok: true,
+            status: 200,
+            json: async () => ({ results: [] })
+        });
+
+        expect(await searchLocations("UnknownPlace")).toEqual([]);
+        expect(await searchLocations("UnknownPlace")).toEqual([]);
+
+        expect(fetchMock).toHaveBeenCalledTimes(2);
+        expect(localStorage.getItem(CACHE_KEY)).toBeNull();
+    });
+
+    it("handles API rate limits", async () => {
+        fetchMock.mockResolvedValue({
+            ok: false,
+            status: 429
+        });
+
+        await expect(
+            searchLocations("Uppsala")
+        ).rejects.toThrow("Location search rate limit exceeded");
+
+        expect(localStorage.getItem(CACHE_KEY)).toBeNull();
+    });
+
+    it("handles unsuccessful API responses", async () => {
+        fetchMock.mockResolvedValue({
+            ok: false,
+            status: 500
+        });
+
+        await expect(
+            searchLocations("Uppsala")
+        ).rejects.toThrow("Location lookup failed");
+
+        expect(localStorage.getItem(CACHE_KEY)).toBeNull();
+    });
+
+    it("rejects invalid API response data", async () => {
+        fetchMock.mockResolvedValue({
+            ok: true,
+            status: 200,
+            json: async () => ({ results: null })
+        });
+
+        await expect(
+            searchLocations("Uppsala")
+        ).rejects.toThrow("Invalid location search response");
+
+        expect(localStorage.getItem(CACHE_KEY)).toBeNull();
+    });
+
+    it("handles network failures", async () => {
+        fetchMock.mockRejectedValue(
+            new Error("Network unavailable")
+        );
+
+        await expect(
+            searchLocations("Uppsala")
+        ).rejects.toThrow("Network unavailable");
+
+        expect(localStorage.getItem(CACHE_KEY)).toBeNull();
+    });
+
+    it("continues searching when storage reads fail", async () => {
+        localStorage.getItem.mockImplementation(() => {
+            throw new Error("Storage unavailable");
+        });
+
+        expect(await searchLocations("Uppsala")).toEqual(results);
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+
+    it("continues searching when storage writes fail", async () => {
+        localStorage.setItem.mockImplementation(() => {
+            throw new Error("Storage unavailable");
+        });
+
+        expect(await searchLocations("Uppsala")).toEqual(results);
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+
 });

@@ -1,4 +1,7 @@
 const LOCATION_STORAGE_KEY = "germanic-calendar.location";
+const SEARCH_CACHE_KEY = "germanic-calendar.search-cache";
+const SEARCH_CACHE_TTL = 30 * 24 * 60 * 60 * 1000;
+const SEARCH_CACHE_LIMIT = 50;
 
 
 /**
@@ -87,4 +90,117 @@ export function loadSavedLocation() {
     } catch {
         return null;
     }
+}
+
+/**
+ * Normalizes a search query for consistent cache matching.
+ */
+function normalizeSearchQuery(query) {
+    return query.trim().toLowerCase();
+}
+
+/**
+ * Retrieves valid, unexpired search cache entries.
+ */
+function loadSearchCache() {
+    try {
+        const stored = localStorage.getItem(SEARCH_CACHE_KEY);
+
+        if (!stored) return [];
+
+        const cache = JSON.parse(stored);
+
+        if (!Array.isArray(cache)) return [];
+
+        const now = Date.now();
+
+        return cache.filter(entry =>
+            entry &&
+            typeof entry.query === "string" &&
+            Array.isArray(entry.results) &&
+            entry.results.length > 0 &&
+            Number.isFinite(entry.savedAt) &&
+            entry.savedAt <= now &&
+            now - entry.savedAt < SEARCH_CACHE_TTL
+        );
+    } catch {
+        return [];
+    }
+}
+
+/**
+ * Stores successful search results in localStorage.
+ */
+function saveSearchResults(query, results) {
+    if (!Array.isArray(results) || !results.length) return;
+
+    try {
+        const cache = loadSearchCache()
+            .filter(entry => entry.query !== query);
+
+        cache.unshift({
+            query,
+            results,
+            savedAt: Date.now()
+        });
+
+        localStorage.setItem(
+            SEARCH_CACHE_KEY,
+            JSON.stringify(
+                cache.slice(0, SEARCH_CACHE_LIMIT)
+            )
+        );
+    } catch {
+        // Search remains functional if storage is unavailable.
+    }
+}
+
+/**
+ * Searches for cities or postal codes.
+ * Uses cached results before requesting Open-Meteo.
+ */
+export async function searchLocations(query) {
+    const normalizedQuery = normalizeSearchQuery(query);
+
+    if (!normalizedQuery) return [];
+
+    const cached = loadSearchCache().find(
+        entry => entry.query === normalizedQuery
+    );
+
+    if (cached) {
+        return cached.results;
+    }
+
+    const url = new URL(
+        "https://geocoding-api.open-meteo.com/v1/search"
+    );
+
+    url.search = new URLSearchParams({
+        name: query.trim(),
+        count: 5,
+        language: "en"
+    });
+
+    const response = await fetch(url, {
+        signal: AbortSignal.timeout(10_000)
+    });
+
+    if (response.status === 429) {
+        throw new Error("Location search rate limit exceeded");
+    }
+
+    if (!response.ok) {
+        throw new Error("Location lookup failed");
+    }
+
+    const { results = [] } = await response.json();
+
+    if (!Array.isArray(results)) {
+        throw new Error("Invalid location search response");
+    }
+
+    saveSearchResults(normalizedQuery, results);
+
+    return results;
 }

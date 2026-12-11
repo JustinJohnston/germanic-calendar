@@ -9,7 +9,8 @@ import {
     lookupDeviceTimeZone,
     validateLocation,
     saveLocation,
-    loadSavedLocation
+    loadSavedLocation,
+    searchLocations
 } from "./services/locationService.js";
 
 // Use the project's established location for this first display.
@@ -27,21 +28,6 @@ function getCurrentDisplay(date, location) {
     }
 }
 
-async function lookupLocation(endpoint, parameters) {
-    const url = new URL(endpoint);
-    url.search = new URLSearchParams(parameters);
-    const response = await fetch(url, { signal: AbortSignal.timeout(10_000) });
-    if (!response.ok) throw new Error("Location lookup failed");
-    return response.json();
-}
-{/*
-async function lookupTimeZone(latitude, longitude) {
-    const { timezone } = await lookupLocation("https://api.open-meteo.com/v1/forecast", {
-        latitude, longitude, timezone: "auto", forecast_days: 1, cell_selection: "nearest",
-    });
-    return timezone;
-}
-*/}
 
 function App() {
     const [initialSavedLocation] = useState(loadSavedLocation);
@@ -114,9 +100,7 @@ function App() {
         setPending(true);
         setLocationMessage("Searching for places…");
         try {
-            const { results = [] } = await lookupLocation("https://geocoding-api.open-meteo.com/v1/search", {
-                name, count: 5, language: "en",
-            });
+            const results = await searchLocations(name);
             setPlaces(results);
             setLocationMessage(results.length ? "Choose a place below." : "No places found. Try another search.");
         } catch {
