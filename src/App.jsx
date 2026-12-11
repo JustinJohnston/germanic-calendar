@@ -77,11 +77,12 @@ function App() {
             });
             const { latitude, longitude } = position.coords;
             setLocationMessage("Looking up the time zone…");
-            applyLocation(latitude, longitude, await lookupDeviceTimeZone(latitude, longitude)); setLocationOpen(false);
+            applyLocation(latitude, longitude, await lookupDeviceTimeZone(latitude, longitude)); setLocationOpen(false); locationButton.current?.focus();
         } catch (error) {
             setLocationMessage(error.code === 1
-                ? "Location permission was denied. Search for a place instead."
-                : "Could not use your device location. Search for a place instead.");
+                ? "Location access denied. Enable location access in your browser's site settings and try again, or search for a place."
+                : "Could not use your device location. Try again or search for a place.");
+
             setLocationOpen(true);
         } finally {
             setPending(false);
@@ -168,6 +169,35 @@ function App() {
                                     <input id="place-search" type="search" ref={placeInput} readOnly={pending} required />{" "}
                                     <button type="submit" disabled={pending}>Search</button>
                                 </form>
+                                <div className="location-alternative">
+                                    <span>or</span>
+
+                                    <button
+                                        type="button"
+                                        className="use-location-button"
+                                        disabled={pending}
+                                        onClick={() => void requestDeviceLocation()}
+                                    >
+                                        <svg
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            width="16"
+                                            height="16"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            strokeWidth="2"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            aria-hidden="true"
+                                            focusable="false"
+                                        >
+                                            <circle cx="12" cy="12" r="8" />
+                                            <circle cx="12" cy="12" r="3" />
+                                            <path d="M12 2v2 M12 20v2 M2 12h2 M20 12h2" />
+                                        </svg>
+                                        Use my location
+                                    </button>
+                                </div>
                                 {places.length > 0 && (
                                     <ul>
                                         {places.map(place => (

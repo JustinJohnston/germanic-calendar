@@ -35,10 +35,14 @@ Third-party materials remain subject to their respective licenses.
 - Location-dependent night, week, month, and year reckoning
 - Dynamic lunisolar intercalation
 - Solstice and equinox calculations
-- Browser geolocation and geographical search
-- Local time zone resolution
+- Automatic and user-initiated browser geolocation
+- Geographic city and postal code search
+- Local geographic time zone resolution
+- Persistent location preferences across browser sessions
+- Client-side geocoding search caching
+- Automatic calendar data refresh
 - Responsive, component-based user interface
-- Automatic data refresh
+
 
 ## Technology Stack
 

@@ -162,10 +162,20 @@ hr {
 .location-panel input {
   max-width: 100%;
   padding: .375rem .75rem;
-  border: 0;
+  border: 1px solid var(--calendar-accent);
   border-radius: .375rem;
   background: var(--calendar-bg);
   color: var(--calendar-text);
+}
+
+.location-picker button:hover {
+  background: var(--calendar-accent);
+  color: var(--calendar-bg);
+}
+
+.location-picker button:focus {
+  outline: 2px solid var(--calendar-accent);
+  outline-offset: 2px;
 }
 
 .location-picker button {
@@ -211,6 +221,33 @@ hr {
   margin: 0;
   color: var(--calendar-muted);
   font-size: .875rem;
+}
+
+.location-alternative {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+}
+
+.location-alternative span {
+    font-size: 0.85rem;
+    opacity: 0.75;
+}
+
+.use-location-button {
+    width: 100%;
+    background: var(--calendar-accent) !important;
+    color: var(--calendar-bg) !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.use-location-button svg {
+    flex-shrink: 0;
 }
 
 .header-emblem {
