@@ -4,6 +4,10 @@ import "./styles/App.css";
 import CalendarDashboard from './components/CalendarDashboard';
 import DashboardInfoCards from './components/DashboardInfoCards';
 import nebraImage from "./assets/nebra.png";
+import {
+    lookupTimeZone,
+    lookupDeviceTimeZone
+} from "./services/locationService.js";
 
 // Use the project's established location for this first display.
 const LOCATION = {
@@ -27,13 +31,14 @@ async function lookupLocation(endpoint, parameters) {
     if (!response.ok) throw new Error("Location lookup failed");
     return response.json();
 }
-
+{/*
 async function lookupTimeZone(latitude, longitude) {
     const { timezone } = await lookupLocation("https://api.open-meteo.com/v1/forecast", {
         latitude, longitude, timezone: "auto", forecast_days: 1, cell_selection: "nearest",
     });
     return timezone;
 }
+*/}
 
 function App() {
     const [location, setLocation] = useState(LOCATION);
@@ -75,7 +80,7 @@ function App() {
             });
             const { latitude, longitude } = position.coords;
             setLocationMessage("Looking up the time zone…");
-            applyLocation(latitude, longitude, await lookupTimeZone(latitude, longitude)); setLocationOpen(false);
+            applyLocation(latitude, longitude, await lookupDeviceTimeZone(latitude, longitude)); setLocationOpen(false);
         } catch (error) {
             setLocationMessage(error.code === 1
                 ? "Location permission was denied. Search for a place instead."

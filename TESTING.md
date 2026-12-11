@@ -20,10 +20,9 @@ to check the current-date display in a browser.
 
 ## Browser location checks
 
-1. Select Tokyo in the browser's geolocation override, click **Use my
-   location**, and allow access. Check the coordinates, `Asia/Tokyo`, and
+1. Select Tokyo in the browser's geolocation override, then allow access.     Check the coordinates, `Asia/Tokyo`, and
    the local time in the footer.
-2. Block location permission and click **Use my location** again. Check that
+2. Block location permission. Check that
    the app reports the denial and focuses the place search. Search for
    Uppsala, select the result in Sweden, and check that the calendar
    switches to `Europe/Stockholm`.

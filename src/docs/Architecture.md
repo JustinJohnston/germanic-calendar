@@ -44,7 +44,7 @@ against an independent reference and account for the engine's approximations.
 ## Location and local time
 
 The app passes `{ latitude, longitude, timeZone }` through
-`GermanicCalendarUI.getDisplay()` to `Calendar.reckon()`. **Use my location**
+`GermanicCalendarUI.getDisplay()` to `Calendar.reckon()`. The app
 asks for browser permission and resolves the returned coordinates to a time
 zone through Open-Meteo. If that path fails, the app focuses the city or postal
 code field. Place search uses Open-Meteo geocoding and resolves the time zone
