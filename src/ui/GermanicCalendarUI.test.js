@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, it, expect } from "vitest";
 import MoonCard from "../components/MoonCard.jsx";
 import GermanicCalendarUI from "./GermanicCalendarUI.js";
+import GermanicDateCard from "../components/GermanicDateCard.jsx";
 
 describe("Moon Phase Naming", () => {
     it.each([
@@ -50,7 +51,7 @@ describe("Moon Phase Naming", () => {
 });
 
 describe("Moon Card display", () => {
-    function getMoonDisplay(moon, namingDiagnostic = null) {
+    function getMoonDisplay(moon, namingDiagnostic = null, reckoningOverrides = {}) {
         const date = new Date('2026-01-15T20:00:00Z');
         const calendar = {
             reckon: () => ({
@@ -64,6 +65,7 @@ describe("Moon Card display", () => {
                 germanicMonth: { name: 'Afteryule' },
                 germanicYear: 2026,
                 moonName: { name: 'Yulemoon' },
+                ...reckoningOverrides,
             }),
         };
 
@@ -115,5 +117,29 @@ describe("Moon Card display", () => {
         const markup = renderToStaticMarkup(createElement(MoonCard, { display }));
         expect(markup).toContain('>Moon phase unavailable<');
         expect(markup).toContain('>8% illuminated<');
+    });
+
+    it.each([
+        [0, true],
+        [1, true],
+        [2, true],
+        [3, false],
+    ])('shows the current Holytide at night offset %i only when active', (offset, active) => {
+        const display = getMoonDisplay(
+            { illumination: 0.99, movement: 'waxing' },
+            null,
+            {
+                nightsSincePreviousHolytide: offset,
+                adjacentHolytides: { previous: { name: 'Yule' } },
+            },
+        );
+        const markup = renderToStaticMarkup(createElement(GermanicDateCard, { display }));
+
+        expect(display.currentHolytide).toBe(active ? 'Yule' : null);
+        expect(markup.includes('>Current Holytide<')).toBe(active);
+        expect(markup.includes('>Yule<')).toBe(active);
+        expect(markup.includes('>Upcoming Fullmoon:<')).toBe(!active);
+        expect(markup.includes('>Next Major Holytide:<')).toBe(!active);
+        expect(markup).toContain('>Nightstart:<');
     });
 });

@@ -44,6 +44,7 @@ function App() {
     const [locationMessage, setLocationMessage] = useState("");
     const placeInput = useRef(null);
     const locationButton = useRef(null);
+    const locationPicker = useRef(null);
 
     useEffect(() => {
         const timer = setInterval(() => setDate(new Date()), 60_000);
@@ -136,6 +137,21 @@ function App() {
     }, [locationOpen]);
 
     useEffect(() => {
+        if (!locationOpen) return;
+
+        function handleOutsideClick(event) {
+            const picker = locationPicker.current;
+
+            if (picker && !picker.contains(event.target)) {
+                setLocationOpen(false);
+            }
+        }
+
+        document.addEventListener("click", handleOutsideClick);
+        return () => document.removeEventListener("click", handleOutsideClick);
+    }, [locationOpen]);
+
+    useEffect(() => {
         if (requestedDeviceLocation.current) return;
 
         requestedDeviceLocation.current = true;
@@ -151,7 +167,7 @@ function App() {
                         <img className="header-emblem" src={nebraImage} alt="nebra skydisc artifact" />
                     </div>
                     <div className="col-8 ">
-                        <div className="location-picker">
+                        <div className="location-picker" ref={locationPicker}>
                             <button
                                 ref={locationButton}
                                 type="button"
@@ -215,6 +231,7 @@ function App() {
                     </div>
                 </div>
                 <h1>Germanic Calendar</h1>
+                <h2 className="header-subtitle">A Traditional, Astronomy-driven, Lunisolar Calendar</h2>
                 <p style={{fontSize: '0.85rem', opacity: 0.75 }}>Local time: <u>{display?.date ?? "Unavailable"}</u> · Updates every minute</p>
                 
                 

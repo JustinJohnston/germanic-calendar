@@ -47,16 +47,28 @@ export default function GermanicDateCard({ display }) {
         </div>
         <div className=" date-details col-12 col-md-6">
           <dl className="details text-center text-md-start">
-            <div>
-              <dt>Upcoming Fullmoon:</dt>
-              <dd>{display.nextFullMoon}</dd>
-            </div>
-            <hr></hr>
-            <div>
-              <dt>Next Major Holytide:</dt>
-              <dd>{display.upcomingHolytide}: {display.upcomingHolytideDate}</dd>
-            </div>
-            <hr></hr>
+            {display.currentHolytide ? (
+              <div>
+                <dt>Current Holytide:</dt>
+                <dd>
+                  <h3 className="month-name">{display.currentHolytide}</h3>
+                </dd>
+              </div>
+            ) : (
+              <>
+                <div>
+                  <dt>Upcoming Fullmoon:</dt>
+                  <dd>{display.nextFullMoon}</dd>
+                </div>
+                <hr />
+                <div>
+                  <dt>Next Major Holytide:</dt>
+                  <dd>{display.upcomingHolytide}: {display.upcomingHolytideDate}</dd>
+                </div>
+              </>
+            )}
+
+            <hr />
             <div>
               <dt style={{ marginTop: '1em' }}>Nightstart:</dt>
               <dd>{display.nightStart}</dd>

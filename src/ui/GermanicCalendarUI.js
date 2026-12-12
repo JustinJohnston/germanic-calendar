@@ -50,6 +50,12 @@ class GermanicCalendarUI {
             }).format(holytideStart)
             : null;
 
+        const nightsSince = result.nightsSincePreviousHolytide;
+        const currentHolytide = nightsSince != null && nightsSince < 3
+            ? result.adjacentHolytides?.previous?.name ?? null
+            : null;
+
+
         if (result.namingDiagnostic || !result.valid) {
             return {
                 date: formatDate(result.date),
@@ -82,6 +88,7 @@ class GermanicCalendarUI {
             weekStartWeekday: result.germanicWeek?.startWeekday?.name ?? null,
             upcomingHolytide: result.adjacentHolytides?.next?.name ?? null,
             upcomingHolytideDate,
+            currentHolytide,
             night: `Night ${result.germanicNightNumber} of ${result.germanicMonth.name}`,
             nightNumber: result.germanicNightNumber,
             monthName: result.germanicMonth.name,

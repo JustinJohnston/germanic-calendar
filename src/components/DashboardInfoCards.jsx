@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import nightStartIcon from "../assets/moon-star.svg";
 import weekStartIcon from "../assets/calendar-weeks.svg";
 import monthStartIcon from "../assets/calendar-range.svg";
@@ -6,16 +6,30 @@ import yearStartIcon from "../assets/sun-moon.svg";
 
 export default function DashboardInfoCards () {
     const [openCards, setOpenCards] = useState({});
+    const dashboardRef = useRef(null);
+    const hasOpenCard = Object.values(openCards).some(Boolean);
 
     function toggleCard(cardId) {
-        setOpenCards(prev => ({
-            ...prev,
-            [cardId]: !prev[cardId]
-        }));
+        setOpenCards(prev => (prev[cardId] ? {} : { [cardId]: true }));
     }
 
+    useEffect(() => {
+        if (!hasOpenCard) return;
+
+        function handleOutsideClick(event) {
+            const dashboard = dashboardRef.current;
+
+            if (dashboard && !dashboard.contains(event.target)) {
+                setOpenCards({});
+            }
+        }
+
+        document.addEventListener("click", handleOutsideClick);
+        return () => document.removeEventListener("click", handleOutsideClick);
+    }, [hasOpenCard]);
+
     return (
-        <section className="info-card-dashboard container py-3">
+        <section className="info-card-dashboard container py-3" ref={dashboardRef}>
             <div className="row gy-3 gx-3">
                 <div className="col-lg-3 col-md-6 col-sm-12">
                     <div className="info-card rounded-3">
