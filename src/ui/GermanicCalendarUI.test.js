@@ -136,7 +136,7 @@ describe("Moon Card display", () => {
         const markup = renderToStaticMarkup(createElement(GermanicDateCard, { display }));
 
         expect(display.currentHolytide).toBe(active ? 'Yule' : null);
-        expect(markup.includes('>Current Holytide<')).toBe(active);
+        expect(markup.includes('>Current Holytide:<')).toBe(active);
         expect(markup.includes('>Yule<')).toBe(active);
         expect(markup.includes('>Upcoming Fullmoon:<')).toBe(!active);
         expect(markup.includes('>Next Major Holytide:<')).toBe(!active);
