@@ -4,7 +4,7 @@
 
 An astronomy-driven web application that reconstructs traditional Germanic lunisolar time reckoning using a custom JavaScript astronomy engine, historical research, and a React-based user interface.
 
-**[View Live Application](https://germanic-calendar.netlify.app/)**
+**[View Germanic Calendar](https://germaniccalendar.com/)**
 
 ![Germanic Calendar dashboard](src/assets/screenshot.png)
 
@@ -35,10 +35,14 @@ Third-party materials remain subject to their respective licenses.
 - Location-dependent night, week, month, and year reckoning
 - Dynamic lunisolar intercalation
 - Solstice and equinox calculations
-- Browser geolocation and geographical search
-- Local time zone resolution
+- Automatic and user-initiated browser geolocation
+- Geographic city and postal code search
+- Local geographic time zone resolution
+- Persistent location preferences across browser sessions
+- Client-side geocoding search caching
+- Automatic calendar data refresh
 - Responsive, component-based user interface
-- Automatic data refresh
+
 
 ## Technology Stack
 
@@ -52,7 +56,9 @@ Third-party materials remain subject to their respective licenses.
 | Vitest | Automated testing |
 | ESLint | Static code analysis |
 | GitHub Actions | Continuous integration |
-| Open-Meteo API | Geocoding and time zone resolution |
+| Open-Meteo Geocoding API | City and postal code searches |
+| @photostructure/tz-lookup | Local geographic time zone resolution |
+| Web Storage API | Persistent location storage and search caching |
 | Netlify | Application hosting |
 
 ## Application Architecture

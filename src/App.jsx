@@ -3,7 +3,16 @@ import GermanicCalendarUI from "./ui/GermanicCalendarUI.js";
 import "./styles/App.css";
 import CalendarDashboard from './components/CalendarDashboard';
 import DashboardInfoCards from './components/DashboardInfoCards';
+import CalendarAbout from './components/CalendarAbout';
 import nebraImage from "./assets/nebra.png";
+import {
+    lookupTimeZone,
+    lookupDeviceTimeZone,
+    validateLocation,
+    saveLocation,
+    loadSavedLocation,
+    searchLocations
+} from "./services/locationService.js";
 
 // Use the project's established location for this first display.
 const LOCATION = {
@@ -20,51 +29,46 @@ function getCurrentDisplay(date, location) {
     }
 }
 
-async function lookupLocation(endpoint, parameters) {
-    const url = new URL(endpoint);
-    url.search = new URLSearchParams(parameters);
-    const response = await fetch(url, { signal: AbortSignal.timeout(10_000) });
-    if (!response.ok) throw new Error("Location lookup failed");
-    return response.json();
-}
-
-async function lookupTimeZone(latitude, longitude) {
-    const { timezone } = await lookupLocation("https://api.open-meteo.com/v1/forecast", {
-        latitude, longitude, timezone: "auto", forecast_days: 1, cell_selection: "nearest",
-    });
-    return timezone;
-}
 
 function App() {
-    const [location, setLocation] = useState(LOCATION);
+    const [initialSavedLocation] = useState(loadSavedLocation);
+
+    const [location, setLocation] = useState(
+        initialSavedLocation ?? LOCATION
+    );
     const [date, setDate] = useState(() => new Date());
 
     const [places, setPlaces] = useState([]);
     const [pending, setPending] = useState(false);
     const [locationOpen, setLocationOpen] = useState(false);
-    const requestedDeviceLocation = useRef(false);
+    const requestedDeviceLocation = useRef(initialSavedLocation !== null);
     const [locationMessage, setLocationMessage] = useState("");
     const placeInput = useRef(null);
     const locationButton = useRef(null);
+    const locationPicker = useRef(null);
 
     useEffect(() => {
         const timer = setInterval(() => setDate(new Date()), 60_000);
         return () => clearInterval(timer);
     }, []);
 
-    const applyLocation = useCallback((latitude, longitude, timeZone) => {
-        if (!Number.isFinite(latitude) || Math.abs(latitude) > 90
-            || !Number.isFinite(longitude) || Math.abs(longitude) > 180) {
-            throw new Error("Invalid coordinates");
-        }
-        if (!timeZone) throw new Error("Time zone unavailable");
-        new Intl.DateTimeFormat("en", { timeZone });
+    const applyLocation = useCallback(
+        (latitude, longitude, timeZone) => {
+            const nextLocation = validateLocation({
+                latitude,
+                longitude,
+                timeZone
+            });
 
-        setLocation({ latitude, longitude, timeZone });
-        setDate(new Date());
-        setPlaces([]);
-        setLocationMessage("Calendar location updated.");
-    }, []);
+            setLocation(nextLocation);
+            saveLocation(nextLocation);
+
+            setDate(new Date());
+            setPlaces([]);
+            setLocationMessage("Calendar location updated.");
+        },
+        []
+    );
 
     const requestDeviceLocation = useCallback(async () => {
         setPending(true);
@@ -75,11 +79,12 @@ function App() {
             });
             const { latitude, longitude } = position.coords;
             setLocationMessage("Looking up the time zone…");
-            applyLocation(latitude, longitude, await lookupTimeZone(latitude, longitude)); setLocationOpen(false);
+            applyLocation(latitude, longitude, await lookupDeviceTimeZone(latitude, longitude)); setLocationOpen(false); locationButton.current?.focus();
         } catch (error) {
             setLocationMessage(error.code === 1
-                ? "Location permission was denied. Search for a place instead."
-                : "Could not use your device location. Search for a place instead.");
+                ? "Location access denied. Enable location access in your browser's site settings and try again, or search for a place."
+                : "Could not use your device location. Try again or search for a place.");
+
             setLocationOpen(true);
         } finally {
             setPending(false);
@@ -98,9 +103,7 @@ function App() {
         setPending(true);
         setLocationMessage("Searching for places…");
         try {
-            const { results = [] } = await lookupLocation("https://geocoding-api.open-meteo.com/v1/search", {
-                name, count: 5, language: "en",
-            });
+            const results = await searchLocations(name);
             setPlaces(results);
             setLocationMessage(results.length ? "Choose a place below." : "No places found. Try another search.");
         } catch {
@@ -135,6 +138,21 @@ function App() {
     }, [locationOpen]);
 
     useEffect(() => {
+        if (!locationOpen) return;
+
+        function handleOutsideClick(event) {
+            const picker = locationPicker.current;
+
+            if (picker && !picker.contains(event.target)) {
+                setLocationOpen(false);
+            }
+        }
+
+        document.addEventListener("click", handleOutsideClick);
+        return () => document.removeEventListener("click", handleOutsideClick);
+    }, [locationOpen]);
+
+    useEffect(() => {
         if (requestedDeviceLocation.current) return;
 
         requestedDeviceLocation.current = true;
@@ -145,12 +163,19 @@ function App() {
 
         <main className="calendar">
             <header>
+                {/*
+                <div className="row mb-3">
+                    <div className="col-12 text-center">
+                        <p>For News and Updates Follow Us on <a href="https://t.me/germaniccalendar" target="_blank" rel="noopener noreferrer">Telegram</a></p>
+                    </div>
+                </div>
+                */}
                 <div className="row mb-3">
                     <div className="col-4">
                         <img className="header-emblem" src={nebraImage} alt="nebra skydisc artifact" />
                     </div>
                     <div className="col-8 ">
-                        <div className="location-picker">
+                        <div className="location-picker" ref={locationPicker}>
                             <button
                                 ref={locationButton}
                                 type="button"
@@ -168,6 +193,35 @@ function App() {
                                     <input id="place-search" type="search" ref={placeInput} readOnly={pending} required />{" "}
                                     <button type="submit" disabled={pending}>Search</button>
                                 </form>
+                                <div className="location-alternative">
+                                    <span>or</span>
+
+                                    <button
+                                        type="button"
+                                        className="use-location-button"
+                                        disabled={pending}
+                                        onClick={() => void requestDeviceLocation()}
+                                    >
+                                        <svg
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            width="16"
+                                            height="16"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            strokeWidth="2"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            aria-hidden="true"
+                                            focusable="false"
+                                        >
+                                            <circle cx="12" cy="12" r="8" />
+                                            <circle cx="12" cy="12" r="3" />
+                                            <path d="M12 2v2 M12 20v2 M2 12h2 M20 12h2" />
+                                        </svg>
+                                        Use my location
+                                    </button>
+                                </div>
                                 {places.length > 0 && (
                                     <ul>
                                         {places.map(place => (
@@ -184,7 +238,9 @@ function App() {
                         </div>
                     </div>
                 </div>
+                <p className="header-masthead">Timeteller &amp; Rimebook</p>
                 <h1>Germanic Calendar</h1>
+                <p className="header-subtitle">A Traditional Astronomy-Driven Lunisolar Calendar</p>
                 <p style={{fontSize: '0.85rem', opacity: 0.75 }}>Local time: <u>{display?.date ?? "Unavailable"}</u> · Updates every minute</p>
                 
                 
@@ -194,9 +250,23 @@ function App() {
                 <CalendarDashboard display={display}/>
                     
                 <hr style={{ borderTopWidth: '3px', width: '90%', margin: '1em auto'}}></hr>
+                
+                <CalendarAbout />
 
                 <DashboardInfoCards />
+
+                <footer className="container d-flex flex-column flex-md-row align-items-center justify-content-md-between gap-2 text-center">
+                    <div className="d-inline-flex align-items-center gap-2">
+                        <p className="mb-0">Follow Us on </p>
+                        <a href="https://t.me/germaniccalendar" target="_blank" rel="noopener noreferrer">
+                            <img className="mb-1" src="src/assets/telegram.png" alt="Telegram Logo" width="24" height="24" />
+                        </a>
+                    </div>
+                    <p>© {new Date().getFullYear()} Germanic Calendar. All Rights Reserved</p>
+                </footer>
+                
                 </>
+                
             )}
         </main>
     );

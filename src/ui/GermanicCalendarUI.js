@@ -26,6 +26,36 @@ class GermanicCalendarUI {
             Ereryule: "The months of Ġiuli derive their name from the day when the Sun turns back [and begins] to increase, because one of [these months] precedes [this day] and the other follows."
         }
 
+        const { illumination, movement } = result.moon;
+        const hasValidIllumination =
+            Number.isFinite(illumination) && illumination >= 0 && illumination <= 1;
+        const moonIllumination = hasValidIllumination ? illumination : null;
+        const illuminationLabel = hasValidIllumination
+            ? `${Math.round(illumination * 100)}% illuminated`
+            : 'Illumination unavailable';
+        const moonPhase = this.formatCulturalMoonPhase(moonIllumination, movement);
+        const nextFullMoon = result.nextFullMoon
+            ? new Intl.DateTimeFormat("en-US", {
+                calendar: "gregory",
+                timeZone: location.timeZone,
+                dateStyle: "long",
+            }).format(result.nextFullMoon.assignedOpening.date)
+            : "Unavailable";
+        const holytideStart = result.adjacentHolytides?.next?.start?.date;
+        const upcomingHolytideDate = holytideStart
+            ? new Intl.DateTimeFormat("en-US", {
+                calendar: "gregory",
+                timeZone: location.timeZone,
+                dateStyle: "long",
+            }).format(holytideStart)
+            : null;
+
+        const nightsSince = result.nightsSincePreviousHolytide;
+        const currentHolytide = nightsSince != null && nightsSince < 3
+            ? result.adjacentHolytides?.previous?.name ?? null
+            : null;
+
+
         if (result.namingDiagnostic || !result.valid) {
             return {
                 date: formatDate(result.date),
@@ -40,9 +70,11 @@ class GermanicCalendarUI {
                 yearType: 'Year type undetermined',
                 week: 'Named calendar context unavailable',
                 moon: 'Moon name undetermined',
-                illumination: `${Math.round(result.moon.illumination * 100)}% illuminated`,
-                moonIllumination: result.moon.illumination,
-                moonMovement: result.moon.movement,
+                illumination: illuminationLabel,
+                moonIllumination,
+                moonPhase,
+                moonMovement: movement,
+                nextFullMoon,
                 nightStart: `${result.germanicNightStart.name} · ${formatEvent(result.germanicNightStart)}`,
                 sunrise: formatEvent(result.sunrise),
                 sunset: formatEvent(result.sunset),
@@ -55,6 +87,8 @@ class GermanicCalendarUI {
             weekday: result.germanicWeekday.name,
             weekStartWeekday: result.germanicWeek?.startWeekday?.name ?? null,
             upcomingHolytide: result.adjacentHolytides?.next?.name ?? null,
+            upcomingHolytideDate,
+            currentHolytide,
             night: `Night ${result.germanicNightNumber} of ${result.germanicMonth.name}`,
             nightNumber: result.germanicNightNumber,
             monthName: result.germanicMonth.name,
@@ -65,14 +99,37 @@ class GermanicCalendarUI {
             week: this.formatWeekPhase(result.germanicWeekPhase),
             moon: result.moonName.name,
             moonOtherNames: result.moonName.otherNames,
-            illumination: `${Math.round(result.moon.illumination * 100)}% illuminated`,
-            moonIllumination: result.moon.illumination,
-            moonMovement: result.moon.movement,
+            illumination: illuminationLabel,
+            moonPhase,
+            moonIllumination,
+            moonMovement: movement,
+            nextFullMoon,
             nightStart: `${result.germanicNightStart.name} · ${formatEvent(result.germanicNightStart)}`,
             sunrise: formatEvent(result.sunrise),
             sunset: formatEvent(result.sunset),
         };
     }
+    
+    static formatCulturalMoonPhase(illumination, movement) {
+        if (!Number.isFinite(illumination) || illumination < 0 || illumination > 1) {
+            return 'Moon phase unavailable';
+        }
+
+        if (illumination < 0.02) return 'Darkmoon, Nithmoon';
+        if (illumination >= 0.98) return 'Fullmoon, Newlight';
+        if (illumination >= 0.45 && illumination < 0.55) return 'Halfmoon';
+
+        if (movement !== 'waxing' && movement !== 'waning') {
+            return 'Moon phase unavailable';
+        }
+
+        if (illumination < 0.18) {
+            return movement === 'waxing' ? 'Young moon, Newkindling' : 'Old moon';
+        }
+
+        return movement === 'waxing' ? 'Waxing moon' : 'Waning moon';
+    }
+
 
     static formatWeekPhase(weekPhase) {
 

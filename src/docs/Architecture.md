@@ -31,7 +31,9 @@ React App → GermanicCalendarUI.getDisplay() → Calendar.reckon()
 
 | [GermanicCalendarUI.js](../ui/GermanicCalendarUI.js) | Formats local dates, calendar labels, week wording, and unavailable-context messages. |
 
-| [App.jsx](../App.jsx) | Starts at Lake Arrowhead, accepts a device location or a place-search result, and refreshes the displayed current time every minute. |
+| [App.jsx](../App.jsx) | Manages application state, location selection, user interaction, and the automatic minute refresh. |
+
+| [locationService.js](../services/locationService.js) | Handles geographic time zone resolution, location validation, persistent location storage, geocoding requests, and search caching. |
 
 `Astronomy.observe(date, location)` returns `time`, `location`, `sun`,
 `moon`, `currentLunation`, `solarEvents`, and `lunarEvents`. Lunations use
@@ -43,14 +45,45 @@ against an independent reference and account for the engine's approximations.
 
 ## Location and local time
 
-The app passes `{ latitude, longitude, timeZone }` through
-`GermanicCalendarUI.getDisplay()` to `Calendar.reckon()`. **Use my location**
-asks for browser permission and resolves the returned coordinates to a time
-zone through Open-Meteo. If that path fails, the app focuses the city or postal
-code field. Place search uses Open-Meteo geocoding and resolves the time zone
-from the coordinates if the selected result lacks one. Changing location
-recalculates the display immediately. The clock refresh reuses the selected
-location.
+The app passes `{ latitude, longitude, timeZone }` through `GermanicCalendarUI.getDisplay()` to `Calendar.reckon()`.
+
+On initialization, the app attempts to retrieve a validated
+location from localStorage. If no valid saved location exists,
+the app requests browser geolocation.
+
+The location dropdown allows users to search for a city or
+postal code or explicitly request their current device
+location through the "Use my location" button.
+
+Both automatic and user-initiated device location requests
+use the same location acquisition logic. Geographic time
+zones are resolved locally using `@photostructure/tz-lookup`,
+with the device's configured time zone serving as a fallback
+for device location only.
+
+If geolocation permission is denied, the application provides
+instructions for enabling location access through the
+browser's site settings. Manual location search remains
+available, and any previously selected location is preserved.
+
+Manual city and postal code searches use the Open-Meteo
+Geocoding API. The time zone supplied by the geocoding result
+is preferred, with local geographic resolution used when
+necessary.
+
+Successful location selections are persisted across browser
+sessions without expiration. Selecting a new place or
+successfully requesting the device location replaces the
+previously saved location.
+
+Successful, non-empty geocoding search results are cached for
+30 days, with a maximum of 50 search entries per browser.
+Search queries are normalized to prevent redundant requests.
+
+The automatic minute refresh reuses the selected location
+without making external API requests. Unavailable or
+corrupted localStorage does not prevent normal location
+acquisition or searching.
 
 For the displayed sunrise and sunset, `Calendar.reckon()` gets the selected
 location's civil-day interval from `Night.getLocalDayBounds()` and passes it

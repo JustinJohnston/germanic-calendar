@@ -1,40 +1,43 @@
 # AGENTS.md --- Germanic Calendar Codex Instructions
 
-## Night boundaries and event assignment
+## Accepted boundary rules and validation scope
 
-Each resolved solar cycle opens at the descending solar-center crossing at
-−12° (Nautical Twilight), or at the post-noon 225° solar azimuth crossing
-(Nattmal) when the altitude crossing is absent. The calculation uses solar
-geometry independently of sunrise and sunset. The altitude branch retains
-the existing `astronomical_darkness` method value.
-
-`getGermanicNightStart()` finds the latest opening at or before the query.
-`getNextGermanicNightStart()` finds the first opening strictly after it.
-An ordinary date belongs to the interval from its containing opening up
-to the next opening. Astronomical events use the nearest opening, with
-the earlier opening winning a tie. See the month synchronization rule
-below for the Full Moon continuity exception.
+Each solar cycle contributes one boundary: descending solar-center altitude
+-12 degrees, otherwise post-noon solar azimuth 225 degrees (reconstructed
+nattmal). There is no sunset prerequisite or midnight fallback. Ordinary dates belong to the interval that starts at the latest opening at or before the query. Astronomical events use the nearest opening, with the earlier one winning a tie.
+`getGermanicNightStart()` is inclusive; `getNextGermanicNightStart()` is
+strictly later than its input.
 
 Weekday names advance once per boundary using the following weekday of the
 owning solar noon, even when twilight ends after civil midnight.
 
-Read [Architecture.md](docs/Architecture.md) before making architectural
+`reckon()` returns `germanicNightStart` with `name`, `date`, and `julianDay`.
+The name identifies `Nautical Twilight` or `Nattmal`. Physical sunrise/sunset outputs
+remain null when absent. Legacy `startSunset`/`endSunset` fields may contain
+generic night boundaries; retain these public names for compatibility.
+
+Agreed validation covers existing ordinary-location cases and Tromso
+(69.6492, 18.9553, Europe/Oslo), including 2025-2026 local dates, normal/leap
+Germanic years, polar summer/winter, and transitions. Broader locations and
+independent astronomical validation are outside this agreed update. See
+`TESTING.md` and `Calendar.tromso.test.js` for coverage.
+
+
+Read `docs/Architecture.md` before making architectural
 or domain-level changes.
 
 ## Project architecture
 
-Preserve the production call path and module responsibilities.
+Preserve this dependency direction:
 
 ``` text
-App.jsx → GermanicCalendarUI.getDisplay() → Calendar.reckon()
+Astronomy.js → Calendar.js → GermanicCalendarUI.js → React/UI
 ```
 
--   `Astronomy.js` supplies calendar-neutral astronomy, including Yallop
-    crescent visibility.
--   `Calendar.js` is the public facade and assembles the reckoning result.
--   `Night.js` owns openings and event assignment, `Month.js` owns month
-    construction and reconstruction, `Year.js` owns naming, intercalation,
-    and Holytides, and `Week.js` owns weekdays and week reckoning.
+-   `Astronomy.js` calculates physical astronomy and must remain
+    culture/calendar-neutral.
+-   `Calendar.js` interprets astronomy according to the Germanic
+    calendar rules.
 -   `GermanicCalendarUI.js` formats calendar results for presentation.
 -   React renders/interacts; it should not duplicate astronomy or
     calendar logic.
@@ -85,62 +88,110 @@ interpretation to `Astronomy.js`.
 
 ## Germanic year
 
-[Year.js](calendar/Year.js) reconstructs Ereryule 2024 (`k = 308`) at
-the selected location and builds named years 2025–2199 forward from it.
-Each year begins on Afteryule Night 1 and ends at the next Afteryule
-opening. Named-year lookup includes the start and excludes the end.
-Preserve the distinction between the Afteryule Full Moon events and the
-year openings exposed by `getGermanicYearBoundaries()`.
+The year is derived from:
+
+``` text
+winter solstice
+→ first New Moon after solstice
+→ first Full Moon after that New Moon
+→ Afteryule Full Moon
+```
+
+Afteryule may occur in January or early February. Never hard-code it to
+January.
+
+A Full Moon identifies a Germanic month, but the actual month begins at
+the **night boundary closest to that Full Moon**.
+
+Year boundaries therefore carry both Full Moon events and their
+associated night boundaries (astronomical darkness or nattmal).
 
 ## Leap year
 
-Assign the December solstice to its nearest opening. An assignment on
-Ereryule Night 19 or later, or on any Afteryule night, makes the following
-Germanic year intercalary. Earlier Ereryule nights give a normal year.
-For other months, `classifySolstice()` returns a normal classification
-with `UNUSUAL_SOLSTICE_MONTH`.
+Current rule:
 
-Build 12 consecutive lunations in a normal year and 13 in an intercalary
-year. Preserve continuity between their boundaries.
+``` text
+225° < cycleAngle < 350° → leap year
+otherwise → normal year
+```
+
+This supersedes older illumination/phase-threshold experiments.
+
+Leap years must align with 13 lunations; normal years with 12. Preserve
+the boundary-correction logic that protects this invariant.
 
 ## Months
 
-The name tables live in [Year.js](calendar/Year.js). Intercalary years insert
-`Threelitha` between `Ererlitha` and `Afterlitha`.
+Normal sequence:
 
-[Month.js](calendar/Month.js) builds continuous months of 29 or 30 nights.
-Night 1 starts at the month's opening. Night numbering follows the
-ordered solar-cycle openings, and the month's end is exclusive. An
-assigned Full Moon on Night 14 or earlier gives 29 nights. A later
-assignment gives 30. A would-be 30-night month shortens to 29 when a valid
-Yallop category A observation finds a waxing Moon with at least 2%
-illumination and its best time is assigned to Night 30.
+``` text
+Afteryule
+Cakemonth
+Hrethemonth
+Eastermonth
+Threemilkmonth
+Ererlitha
+Afterlitha
+Weedmonth
+Holymonth
+Winterfull
+Blotemonth
+Ereryule
+```
 
-Synchronization targets Full Moon Nights 14–16. A provisional Night 13
-or 17 placement can shift an opening by one night. When the provisional
-start already equals the previous month's end, the month can keep that
-start and use the other opening bracketing the Full Moon if it restores
-Nights 14–16 and is at most 60 seconds farther from the Full Moon than
-the nearest opening.
-Preserve diagnostics for unresolved reconstruction and continuity
-conflicts.
+Leap years insert `Threelitha` between `Ererlitha` and `Afterlitha`.
+
+Do not silently ignore a mismatch between the Full Moon count and the
+selected month-name count.
 
 ## Moon names
 
-`Calendar.getMoonName()` maps lunation `k` relative to Yulemoon. The name
-tables live in [Year.js](calendar/Year.js). Intercalary years insert
-`Leapmoon` between `Flower Moon` and `Lithamoon`.
+Moon names belong to **lunations**, not Germanic months.
 
-`reckon()` uses the selected Germanic month's `k` for the displayed moon
-name. Its `moon` object describes the physical sky at the query instant.
+A lunation begins at New Moon, reaches Full Moon, and ends at the next
+New Moon. A Germanic month begins near the Full Moon. Therefore the
+named moon can begin during the preceding Germanic month and continue
+into the next one.
 
-## Weeks
+`Calendar.getMoonName()` maps lunation `k` relative to the Yulemoon
+sequence.
 
-Count seven-night intervals from the previous Holytide. The first eight
-weeks count forward. After 56 elapsed nights, switch to a countdown
-toward the next Holytide while preserving the week-start rhythm. Dates
-before the first available Yule anchor can have a named year with a null
-week and week phase.
+Normal moon-name sequence:
+
+``` text
+Yulemoon
+Snow Moon
+Lentenmoon
+Eastermoon
+Hare Moon
+Flower Moon
+Lithamoon
+Grain Moon
+Barley Moon
+Wintermoon
+Goremoon
+Oak Moon
+```
+
+Leap years insert `Leapmoon` between `Flower Moon` and `Lithamoon`.
+
+Do not tie moon-name changes directly to Germanic month boundaries.
+
+## Nights and weeks
+
+The calendar uses night-first reckoning:
+
+``` text
+astronomical darkness (or nattmal when absent) → beginning of a new Germanic night
+```
+
+Night 1 begins at the night boundary that opens the month.
+
+Germanic week reckoning uses a continuous seven-night rhythm.
+
+For the first eight weeks after the previous anchor, count forward.
+After Week 8, change the wording to a countdown toward the next anchor
+without resetting the seven-night rhythm.
 
 Anchor interpretation:
 
@@ -155,7 +206,7 @@ The first two are seasonal anchors; the latter two are Holytide anchors.
 
 ## Holytides
 
-The four Holytides pair with these months.
+Current mappings:
 
 ``` text
 Yule          → Afteryule
@@ -164,45 +215,48 @@ Midsummer     → Afterlitha
 Winter Nights → Winterfull
 ```
 
-A Holytide starts at the opening assigned to its month's Full Moon.
+A Holytide begins at the same opening night boundary as its associated month.
 
 ## Calendar.reckon()
 
 Treat `Calendar.reckon(date, location)` as the main calendar result
 compiler for the UI.
 
-Both result paths include the date, physical Moon, night opening
-(`germanicNightStart`), weekday, lunar events, sunrise, and sunset. The
-night opening includes `name`, `date`, and `julianDay`. Physical sunrise
-and sunset are selected from the location's local civil day and are null
-when absent. Returned lunar and seasonal events carry `assignedOpening`.
+Its current result includes:
 
--   Named reckoning returns `valid: true` and `namingDiagnostic: null`
-    with year boundaries, named months, the selected month and night,
-    leap status, moon name, adjacent Holytides, night counts, week
-    context, and seasonal events. Preserve the compatibility names
-    `startSunset` and `endSunset` for the actual year openings.
--   A coded failure in named reckoning calls `reckonObserved()` and
-    returns its result as `reconstruction`. The fallback has a
-    `namingDiagnostic` and can return `valid: true` with an unnamed month
-    and night. The named year, leap status, and moon name are null.
-    Check both `valid` and `namingDiagnostic`. Uncoded errors propagate.
+``` text
+date
+germanicYear
+boundaries
+germanicYearMonths
+germanicMonth
+germanicNightStart
+germanicNightNumber
+germanicWeekday
+germanicWeek
+germanicWeekPhase
+adjacentHolytides
+nightsSincePreviousHolytide
+nightsUntilNextHolytide
+moonName
+moon
+leapYear
+sunrise
+sunset
+seasonalEvents
+```
 
 When extending `reckon()`, reuse data already calculated in the
 function. Pass cached/shared values such as boundaries, months, night
 start, adjacent Holytides, and night counts into helpers where supported
 instead of recalculating them.
 
-Keep calendar rules in the calendar modules and user-facing wording in
-`GermanicCalendarUI.js`.
+Keep model calculation in `Calendar.js`; keep user-facing wording in the
+UI layer.
 
 ## Testing
 
 After a meaningful change, run a focused test.
-
-See [TESTING.md](../TESTING.md) for the active Night, Month, Year, Week,
-Yallop, and production suites. The Night suites cover Tromsø. The
-2025–2199 reconciliation covers the named-year sequence at Lake Arrowhead.
 
 Prefer tests that expose the relevant intermediate values, especially:
 

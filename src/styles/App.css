@@ -25,7 +25,6 @@ h1, h2, p { margin: 0; }
 h1 { 
   font-family: Junicode-Bold, serif;
   font-size: 3rem; 
-  margin-bottom: 0.25em;
 }
 
 h2 {
@@ -48,13 +47,23 @@ p {
   font-size: 1.15rem;
 }
 
+.header-masthead {
+  font-family: Junicode-Bold, serif;
+  font-size: 1rem;
+  color: var(--calendar-accent);
+}
+
+.header-subtitle {
+  font-size: 1.15rem;
+  color: var(--calendar-accent);
+  margin-bottom: 0.5em;
+}
+
 .date-details {
-  height: 20vh;
+  height: auto;
 }
 
 .yearStatus {
-  border-radius: 999px;
-  padding: 0.1rem;
   font-family: serif;
   font-size: 0.6rem;
   margin: 0;
@@ -67,13 +76,18 @@ p {
 dd {
   font-weight: normal;
   font-size: 1.15rem;
+  font-family: Junicode-Regular, serif;
   color: var(--calendar-text);
 }
 
 dt {
-  font-size: 0.875rem;
+  margin-bottom: 0.25em;
+  font-size: 0.6rem;
   font-weight: 400;
-  font-family: system-ui, sans-serif;
+  font-family: serif;
+  color: var(--calendar-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
   opacity: 0.75;
 }
 
@@ -88,7 +102,7 @@ dt {
   margin-top: 1em;
 }
 
-@media (max-width: 500px) {
+@media (max-width: 770px) {
   .Bede {
     margin-right: 0;
   }
@@ -142,6 +156,19 @@ hr {
   border-color: var(--calendar-border);
 }
 
+a {
+  color: var(--calendar-accent);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--calendar-text);
+}
+
+a:focus {
+  color: var(--calendar-text);
+}
+
 .calendar > header {
   position: relative;
 }
@@ -159,10 +186,20 @@ hr {
 .location-panel input {
   max-width: 100%;
   padding: .375rem .75rem;
-  border: 0;
+  border: 1px solid var(--calendar-accent);
   border-radius: .375rem;
   background: var(--calendar-bg);
   color: var(--calendar-text);
+}
+
+.location-picker button:hover {
+  background: var(--calendar-accent);
+  color: var(--calendar-bg);
+}
+
+.location-picker button:focus {
+  outline: 2px solid var(--calendar-accent);
+  outline-offset: 2px;
 }
 
 .location-picker button {
@@ -208,6 +245,29 @@ hr {
   margin: 0;
   color: var(--calendar-muted);
   font-size: .875rem;
+}
+
+.location-alternative {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+}
+
+.location-alternative span {
+    font-size: 0.85rem;
+    opacity: 0.75;
+}
+
+.use-location-button {
+    width: 100%;
+    background: var(--calendar-accent) !important;
+    color: var(--calendar-bg) !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
 }
 
 .header-emblem {
