@@ -62,7 +62,7 @@ export default function GermanicDateCard({ display }) {
                 </div>
                 <hr />
                 <div>
-                  <dt>Next Major Holytide:</dt>
+                  <dt style={{ marginTop: '1em' }}>Next Major Holytide:</dt>
                   <dd>{display.upcomingHolytide}: {display.upcomingHolytideDate}</dd>
                 </div>
               </>

@@ -47,6 +47,12 @@ p {
   font-size: 1.15rem;
 }
 
+.header-masthead {
+  font-family: Junicode-Bold, serif;
+  font-size: 1rem;
+  color: var(--calendar-accent);
+}
+
 .header-subtitle {
   font-size: 1.15rem;
   color: var(--calendar-accent);
@@ -148,6 +154,19 @@ body {
 
 hr {
   border-color: var(--calendar-border);
+}
+
+a {
+  color: var(--calendar-accent);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--calendar-text);
+}
+
+a:focus {
+  color: var(--calendar-text);
 }
 
 .calendar > header {

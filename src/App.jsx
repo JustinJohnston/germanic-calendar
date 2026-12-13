@@ -3,6 +3,7 @@ import GermanicCalendarUI from "./ui/GermanicCalendarUI.js";
 import "./styles/App.css";
 import CalendarDashboard from './components/CalendarDashboard';
 import DashboardInfoCards from './components/DashboardInfoCards';
+import CalendarAbout from './components/CalendarAbout';
 import nebraImage from "./assets/nebra.png";
 import {
     lookupTimeZone,
@@ -162,6 +163,13 @@ function App() {
 
         <main className="calendar">
             <header>
+                {/*
+                <div className="row mb-3">
+                    <div className="col-12 text-center">
+                        <p>For News and Updates Follow Us on <a href="https://t.me/germaniccalendar" target="_blank" rel="noopener noreferrer">Telegram</a></p>
+                    </div>
+                </div>
+                */}
                 <div className="row mb-3">
                     <div className="col-4">
                         <img className="header-emblem" src={nebraImage} alt="nebra skydisc artifact" />
@@ -230,8 +238,9 @@ function App() {
                         </div>
                     </div>
                 </div>
+                <p className="header-masthead">Timeteller &amp; Rimebook</p>
                 <h1>Germanic Calendar</h1>
-                <h2 className="header-subtitle">A Traditional, Astronomy-driven, Lunisolar Calendar</h2>
+                <p className="header-subtitle">A Traditional Astronomy-Driven Lunisolar Calendar</p>
                 <p style={{fontSize: '0.85rem', opacity: 0.75 }}>Local time: <u>{display?.date ?? "Unavailable"}</u> · Updates every minute</p>
                 
                 
@@ -241,9 +250,23 @@ function App() {
                 <CalendarDashboard display={display}/>
                     
                 <hr style={{ borderTopWidth: '3px', width: '90%', margin: '1em auto'}}></hr>
+                
+                <CalendarAbout />
 
                 <DashboardInfoCards />
+
+                <footer className="container d-flex flex-column flex-md-row align-items-center justify-content-md-between gap-2 text-center">
+                    <div className="d-inline-flex align-items-center gap-2">
+                        <p className="mb-0">Follow Us on </p>
+                        <a href="https://t.me/germaniccalendar" target="_blank" rel="noopener noreferrer">
+                            <img className="mb-1" src="src/assets/telegram.png" alt="Telegram Logo" width="24" height="24" />
+                        </a>
+                    </div>
+                    <p>© {new Date().getFullYear()} Germanic Calendar. All Rights Reserved</p>
+                </footer>
+                
                 </>
+                
             )}
         </main>
     );
