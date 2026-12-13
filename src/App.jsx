@@ -5,6 +5,7 @@ import CalendarDashboard from './components/CalendarDashboard';
 import DashboardInfoCards from './components/DashboardInfoCards';
 import CalendarAbout from './components/CalendarAbout';
 import nebraImage from "./assets/nebra.png";
+import telegramImage from "./assets/telegram.png";
 import {
     lookupTimeZone,
     lookupDeviceTimeZone,
@@ -257,9 +258,9 @@ function App() {
 
                 <footer className="container d-flex flex-column flex-md-row align-items-center justify-content-md-between gap-2 text-center">
                     <div className="d-inline-flex align-items-center gap-2">
-                        <p className="mb-0">Follow Us on </p>
+                        <p className="mb-0">Follow the Project on </p>
                         <a href="https://t.me/germaniccalendar" target="_blank" rel="noopener noreferrer">
-                            <img className="mb-1" src="src/assets/telegram.png" alt="Telegram Logo" width="24" height="24" />
+                            <img className="mb-1" src= {telegramImage} alt="Telegram Logo" width="24" height="24" />
                         </a>
                     </div>
                     <p>© {new Date().getFullYear()} Germanic Calendar. All Rights Reserved</p>

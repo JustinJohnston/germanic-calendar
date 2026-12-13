@@ -32,7 +32,7 @@ export default function CalendarAbout() {
                             take a look at the cards below.
                             <br />
                             <br />
-                            For News and Updates Follow Us on <a href="https://t.me/germaniccalendar" target="_blank" rel="noopener noreferrer">Telegram</a>
+                            For news and updates follow the project on <a href="https://t.me/germaniccalendar" target="_blank" rel="noopener noreferrer">Telegram</a>
                             </p>
                     </section>
                 </div>
