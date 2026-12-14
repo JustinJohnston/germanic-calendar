@@ -1,0 +1,112 @@
+
+name: Deploy to Namecheap
+
+on:
+  push:
+    branches:
+      - main
+      - infrastructure/namecheap-migration
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: namecheap-deployment
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/infrastructure/namecheap-migration'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm run test:run
+
+      - name: Build production application
+        run: npm run build
+
+      - name: Verify production files
+        run: |
+          test -f dist/index.html
+          test -f dist/.htaccess
+
+      - name: Deploy to Namecheap via SFTP
+        env:
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+          SFTP_PORT: ${{ secrets.SFTP_PORT }}
+          SFTP_USERNAME: ${{ secrets.SFTP_USERNAME }}
+          SFTP_PRIVATE_KEY: ${{ secrets.SFTP_PRIVATE_KEY }}
+          SFTP_KNOWN_HOSTS: ${{ secrets.SFTP_KNOWN_HOSTS }}
+          SFTP_REMOTE_PATH: ${{ secrets.SFTP_REMOTE_PATH }}
+        run: |
+          set -euo pipefail
+          umask 077
+
+          # Create temporary SSH configuration
+          SSH_DIR=$(mktemp -d)
+          trap 'rm -rf "$SSH_DIR"' EXIT
+
+          printf '%s\n' "$SFTP_PRIVATE_KEY" | tr -d '\r' > "$SSH_DIR/deploy_key"
+          printf '%s\n' "$SFTP_KNOWN_HOSTS" | tr -d '\r' > "$SSH_DIR/known_hosts"
+
+          chmod 600 "$SSH_DIR/deploy_key"
+
+          # Verify deployment destination
+          [[ "$SFTP_REMOTE_PATH" == /* ]]
+          [[ "${SFTP_REMOTE_PATH%/}" == */germaniccalendar.com ]]
+
+          # Generate SFTP deployment commands
+          cd dist
+
+          {
+            printf 'cd "%s"\n' "$SFTP_REMOTE_PATH"
+
+            # Create production directories
+            while IFS= read -r -d '' directory; do
+              printf -- '-mkdir "%s"\n' "$directory"
+            done < <(find . -mindepth 1 -type d -print0)
+
+            # Upload assets before the HTML entry point
+            while IFS= read -r -d '' file; do
+              printf 'put "%s" "%s"\n' "$file" "$file"
+            done < <(find . -type f \
+              ! -path './index.html' \
+              ! -path './.htaccess' \
+              ! -path './_redirects' \
+              -print0)
+
+            # Upload Apache configuration and entry point
+            printf 'put .htaccess .htaccess\n'
+            printf 'put index.html index.html\n'
+
+            printf 'bye\n'
+          } > "$SSH_DIR/deploy.batch"
+
+          # Connect and deploy
+          sftp \
+            -P "$SFTP_PORT" \
+            -i "$SSH_DIR/deploy_key" \
+            -o BatchMode=yes \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$SSH_DIR/known_hosts" \
+            -o ConnectTimeout=30 \
+            -b "$SSH_DIR/deploy.batch" \
+            "$SFTP_USERNAME@$SFTP_HOST"

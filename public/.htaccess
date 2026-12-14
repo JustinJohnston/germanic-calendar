@@ -1,0 +1,53 @@
+# Disable directory browsing
+Options -Indexes
+
+# Default entry point
+DirectoryIndex index.html
+
+# URL rewriting
+RewriteEngine On
+
+# Canonical redirects will be enabled after SSL verification
+
+
+# Security headers
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+
+# Browser caching
+<IfModule mod_headers.c>
+
+    # Always revalidate HTML
+    <FilesMatch "\.html$">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
+
+    # Cache versioned Vite assets for one year
+    <FilesMatch "-[A-Za-z0-9_-]{8,}\.(js|css)$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+
+    # Cache images and fonts for one day
+    <FilesMatch "\.(png|jpg|jpeg|webp|svg|ico|woff|woff2|ttf)$">
+        Header set Cache-Control "public, max-age=86400"
+    </FilesMatch>
+
+</IfModule>
+
+
+# Response compression
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html
+    AddOutputFilterByType DEFLATE text/plain
+    AddOutputFilterByType DEFLATE text/css
+    AddOutputFilterByType DEFLATE text/javascript
+    AddOutputFilterByType DEFLATE application/javascript
+    AddOutputFilterByType DEFLATE application/json
+    AddOutputFilterByType DEFLATE application/xml
+    AddOutputFilterByType DEFLATE text/xml
+    AddOutputFilterByType DEFLATE image/svg+xml
+</IfModule>
