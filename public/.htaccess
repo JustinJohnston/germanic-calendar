@@ -7,7 +7,13 @@ DirectoryIndex index.html
 # URL rewriting
 RewriteEngine On
 
-# Canonical redirects will be enabled after SSL verification
+# Preserve certificate validation paths
+RewriteRule ^\.well-known/ - [L]
+
+# Enforce HTTPS and canonical non-www domain
+RewriteCond %{HTTPS} !=on [OR]
+RewriteCond %{HTTP_HOST} ^www\.germaniccalendar\.com$ [NC]
+RewriteRule ^ https://germaniccalendar.com%{REQUEST_URI} [R=301,L]
 
 
 # Security headers
