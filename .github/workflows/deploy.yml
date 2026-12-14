@@ -5,7 +5,6 @@ on:
   push:
     branches:
       - main
-      - infrastructure/namecheap-migration
   workflow_dispatch:
 
 permissions:
@@ -17,7 +16,7 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/infrastructure/namecheap-migration'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
