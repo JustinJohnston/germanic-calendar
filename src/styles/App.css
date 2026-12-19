@@ -127,7 +127,7 @@ dt {
 
 
 :root {
-  --calendar-bg: #171c19;
+  --calendar-bg: #111925;
   --calendar-bg-image: url('../assets/starry-sky.jpg');
   --calendar-card: #111925;
   --calendar-accent: #A1AFBF;
@@ -483,4 +483,35 @@ a:focus {
 .info-card-header:focus-visible {
     outline: 2px solid currentColor;
     outline-offset: -3px;
+}
+
+/* =====================================
+   CALENDAR VIEW NAVIGATION
+===================================== */
+
+.calendar-view-button {
+  background: var(--calendar-bg);
+  border: 1px solid var(--calendar-accent);
+  border-radius: .375rem;
+  color: inherit;
+  font-family: var(--font-body);
+  font-size: inherit;
+  padding: .375rem .75rem;
+  opacity: 0.65;
+  transition: opacity 0.2s ease,
+              border-color 0.2s ease;
+}
+
+.calendar-view-button:hover {
+  opacity: 1;
+}
+
+.calendar-view-button[aria-pressed="true"] {
+  opacity: 1;
+  border-bottom-color: currentColor;
+}
+
+.calendar-view-button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
 }
