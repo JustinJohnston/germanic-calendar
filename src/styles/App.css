@@ -8,10 +8,6 @@
   src: url('../assets/fonts/Junicode-SmCond.otf') format('opentype');
 }
 
-body {
-    background: #f5f2eb;
-    color: #283c33;
-}
 
 .calendar { 
   width: 100%;
@@ -151,6 +147,22 @@ body {
   background-repeat: no-repeat;
   background-attachment: fixed;
   color: var(--calendar-text);
+}
+
+@media (max-width: 770px) {
+  body {
+    background-image: none;
+    isolation: isolate;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: var(--calendar-bg-image) center / cover no-repeat;
+  }
 }
 
 hr {

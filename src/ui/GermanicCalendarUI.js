@@ -123,7 +123,7 @@ class GermanicCalendarUI {
             return 'Moon phase unavailable';
         }
 
-        if (illumination < 0.18) {
+        if (illumination < 0.26) {
             return movement === 'waxing' ? 'Young moon, Newkindling' : 'Old moon';
         }
 
