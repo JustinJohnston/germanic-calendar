@@ -300,7 +300,7 @@ describe("Night calculations", () => {
         expect(boundary.method).toBe("nattmal");
 
         expect(boundary.solarAzimuthDeg)
-            .toBeCloseTo(225, 1);
+            .toBeCloseTo(315, 1);
 
     });
 

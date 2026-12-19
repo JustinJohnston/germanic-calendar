@@ -103,7 +103,7 @@ to check the current-date display in a browser.
 ## Reading results
 
 - A night opens at the descending −12° solar-center crossing (Nautical
-  Twilight), or at post-noon 225° solar azimuth (Nattmal) when the crossing is
+  Twilight), or at post-noon 315° solar azimuth (Nattmal) when the crossing is
   absent. Verify the expected solar geometry and count boundaries. Weekdays
   follow the owning solar noon even when an opening falls after civil midnight.
 - For ordinary date queries, the opening is inclusive and the next opening is

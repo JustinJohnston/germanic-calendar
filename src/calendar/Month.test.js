@@ -34,11 +34,11 @@ describe("Germanic lunar month reckoning", () => {
         }
 
         it("preserves the July 22 opening and recovers the usual Full Moon nights in Uppsala", () => {
-            const previousMonth = buildLunarMonth(getOpening("2039-06-22T12:57:00.679Z"), 488, location);
+            const previousMonth = { end: getOpening("2039-07-22T23:00:00Z") };
             const month = buildObservedMonth(previousMonth.end, 489, location, { previousMonth });
 
             expect(month.valid).toBe(true);
-            expect(month.start.date.toISOString()).toBe("2039-07-22T13:07:12.058Z");
+            expect(month.start.date.toISOString()).toBe("2039-07-22T19:40:28.985Z");
             expect(month.fullMoon.date.toISOString()).toBe("2039-08-04T09:56:26.860Z");
             expect(month.fullMoon.nightNumber).toBe(14);
             expect(month.fullMoon.assignedOpening.date.toISOString()).toBe("2039-08-04T21:52:25.184Z");
@@ -62,9 +62,9 @@ describe("Germanic lunar month reckoning", () => {
         });
 
         it.each([
-            ["accepts exactly 60 seconds and assigns Night 17 to Night 16", "2039-07-23T14:00:00Z",
+            ["accepts exactly 60 seconds and assigns Night 17 to Night 16", "2039-07-23T23:00:00Z",
                 "2039-08-07T21:31:11.157Z", 60_000, true],
-            ["rejects a distance difference of 60 seconds plus one millisecond", "2039-07-22T14:00:00Z",
+            ["rejects a distance difference of 60 seconds plus one millisecond", "2039-07-22T23:00:00Z",
                 "2039-08-03T22:00:55.611Z", -60_001, false],
         ])("%s", (_label, startDate, earlierDate, signedExtraDistanceMs, accepted) => {
             const start = getOpening(startDate);
