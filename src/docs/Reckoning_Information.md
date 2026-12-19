@@ -7,6 +7,7 @@ This info will be on the dashboard giving a short explanation with a link to lea
 ### Night Reckoning
 
 Our forebears reckoned not by days, but by nights. This calendar honors that by reckoning time from the darkness after sunset to sunset of the following day. Thus, Tuesday would begin at darkness Monday night.
+In cases in the far north where darkness may not occur for some time in each year there is an implemenation of a "nattmal" rule based on traditional Icelandic reckoning which judges the night to start when the sun reaches a bearing of 315° (northwest).
 
 ### Week Reckoning
 

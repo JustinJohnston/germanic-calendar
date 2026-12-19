@@ -96,7 +96,7 @@ The display formatter uses the selected location's time zone.
 
 The opening for each solar cycle is the descending, unrefracted solar-center
 crossing at −12° (`Nautical Twilight`). If that crossing is absent, the
-opening is the post-noon 225° solar-azimuth crossing (`Nattmal`). The solver
+opening is the post-noon 315° solar-azimuth crossing (`Nattmal`). The solver
 uses solar geometry independently of physical sunrise and sunset. An opening
 can fall after civil midnight and still belong to the preceding solar noon.
 The existing method value for the altitude branch is `astronomical_darkness`.
