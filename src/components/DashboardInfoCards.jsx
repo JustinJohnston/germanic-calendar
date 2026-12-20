@@ -77,7 +77,9 @@ export default function DashboardInfoCards () {
                                 Thus, Tuesday would begin at
                                 the first darkness of Monday night. The specific
                                 darkness boundary is calculated based on the astronomical
-                                "nautical twilight" for the location selected.
+                                "nautical twilight" for the location selected. For locations
+                                where the Sun does not set below the horizon, the night boundary 
+                                is determined by "nattmal" rule based on traditional Icelandic reckoning.
                             </p>
                         </div>
 

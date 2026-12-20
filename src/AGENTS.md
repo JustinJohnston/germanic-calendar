@@ -3,7 +3,7 @@
 ## Accepted boundary rules and validation scope
 
 Each solar cycle contributes one boundary: descending solar-center altitude
--12 degrees, otherwise post-noon solar azimuth 225 degrees (reconstructed
+-12 degrees, otherwise post-noon solar azimuth 315 degrees (reconstructed
 nattmal). There is no sunset prerequisite or midnight fallback. Ordinary dates belong to the interval that starts at the latest opening at or before the query. Astronomical events use the nearest opening, with the earlier one winning a tie.
 `getGermanicNightStart()` is inclusive; `getNextGermanicNightStart()` is
 strictly later than its input.

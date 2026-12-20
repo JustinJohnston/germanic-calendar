@@ -40,8 +40,8 @@ export const WEEKDAYS = [
 ];
 
 const ASTRONOMICAL_DARKNESS_ALTITUDE_DEG = -12;
-// Conventional north-zero, clockwise azimuth: 225 degrees = southwest.
-const NATTMAL_SOLAR_AZIMUTH_DEG = 225;
+// Conventional north-zero, clockwise azimuth: 315 degrees = northwest.
+const NATTMAL_SOLAR_AZIMUTH_DEG = 315;
 const nightBoundaryCache = new Map();
 
 export function getLocalDayBounds(date, location) {
