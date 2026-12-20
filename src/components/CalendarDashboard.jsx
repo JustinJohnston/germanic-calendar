@@ -8,7 +8,7 @@ export default function CalendarDashboard({ display }) {
   const [activeView, setActiveView] = useState("today");
 
   return (
-    <div className="container py-4 mt-4">
+    <div className="container py-2 mt-1">
 
       <div
         className="calendar-view-nav d-flex gap-1 justify-content-center justify-content-md-start mb-4"
@@ -50,7 +50,7 @@ export default function CalendarDashboard({ display }) {
 
         {activeView === "month" && (
           <div className="col-12">
-            <MonthCard />
+            <MonthCard display={display} />
           </div>
         )}
 

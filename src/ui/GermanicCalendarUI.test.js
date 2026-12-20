@@ -62,7 +62,12 @@ describe("Moon Card display", () => {
                 germanicWeekday: { name: 'Thursday' },
                 germanicNightStart: { name: 'Nautical Twilight', date },
                 germanicNightNumber: 1,
-                germanicMonth: { name: 'Afteryule' },
+                germanicMonth: {
+                    name: 'Afteryule',
+                    start: { date },
+                    end: { date: new Date('2026-02-13T20:00:00Z') },
+                    nightStarts: [{ date }],
+                },
                 germanicYear: 2026,
                 moonName: { name: 'Yulemoon' },
                 ...reckoningOverrides,

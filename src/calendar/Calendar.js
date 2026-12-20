@@ -527,6 +527,10 @@ export class Calendar {
         return Astronomy.observe(date, location);
     }
 
+    static getMoonPhase(date) {
+        return Astronomy.getMoonPhase(date);
+    }
+
     static reckon(date, location) {
         const sky = this.observe(date, location);
         const germanicNightStart = getGermanicNightStart(date, location);

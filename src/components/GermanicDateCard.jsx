@@ -31,7 +31,7 @@ export default function GermanicDateCard({ display }) {
         </div>
       </div>
 
-      <hr style={{ borderTopWidth: '3px' }} />
+      <hr />
 
       <div className="row gy-3">
         <div className="date-details col-12 col-md-6 d-flex justify-content-center align-items-center h-auto">

@@ -13,14 +13,14 @@
   width: 100%;
   text-align: center;
   margin: 0 auto; 
-  padding: 48px 24px; 
+  padding: 12px 24px; 
 }
 
 h1, h2, p { margin: 0; }
 
 h1 { 
   font-family: Junicode-Bold, serif;
-  font-size: 3rem; 
+  font-size: 2rem; 
 }
 
 h2 {
@@ -134,6 +134,7 @@ dt {
   --calendar-border: #A1AFBF;
   --calendar-text: #eee4cd;
   --calendar-muted: #b4b9ac;
+  --calendar-gold: #E4C16F;
 
   --font-heading: Junicode-Bold, serif;
   --font-body: Junicode-Regular, sans-serif;
@@ -285,13 +286,13 @@ a:focus {
 
 .header-emblem {
   display: block;
-  width: 5rem;
+  width: 4rem;
   height: auto;
 }
 
 @media (max-width: 500px) {
   .header-emblem {
-    width: 80%;
+    width: 60%;
     margin-left: auto;
     margin-right: auto;
     margin-bottom: 1em;
@@ -350,6 +351,15 @@ a:focus {
   padding: 1.5rem;
   color: var(--calendar-text);
   text-align: left;
+}
+
+@media (max-width: 700px) {
+  .calendar {
+    padding-inline: 0.5rem;
+  }
+  .calendar > .container {
+    padding-inline: 0.25rem;
+  }
 }
 
 .card-heading {

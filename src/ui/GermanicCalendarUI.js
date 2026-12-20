@@ -25,6 +25,12 @@ class GermanicCalendarUI {
             Blotemonth: "Blōtmōnaþ is ‘month of blotes', for then the cattle which were to be slaughtered [for winter] were consecrated to their Gods.",
             Ereryule: "The months of Ġiuli derive their name from the day when the Sun turns back [and begins] to increase, because one of [these months] precedes [this day] and the other follows."
         }
+        const gregorianDateKey = new Intl.DateTimeFormat("en-US", {
+            timeZone: location.timeZone,
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit"
+        }).format(result.date);
 
         const { illumination, movement } = result.moon;
         const hasValidIllumination =
@@ -57,19 +63,31 @@ class GermanicCalendarUI {
 
 
         if (result.namingDiagnostic || !result.valid) {
+            const observedMonth = result.germanicMonth;
             return {
                 date: formatDate(result.date),
                 weekday: result.germanicWeekday.name,
+                weekStartWeekday: null,
+                upcomingHolytide: null,
+                upcomingHolytideDate: null,
+                currentHolytide: null,
                 night: result.germanicNightNumber
                     ? `Night ${result.germanicNightNumber} (month name undetermined)`
                     : 'Night reconstruction unresolved',
                 nightNumber: result.germanicNightNumber ?? null,
                 monthName: null,
+                monthOldEnglishName: null,
+                monthNightStarts: observedMonth?.nightStarts ?? [],
+                monthStart: observedMonth?.start?.date ?? null,
+                monthEnd: observedMonth?.end?.date ?? null,
+                timeZone: location.timeZone,
                 monthNote: null,
+                gregorianDateKey,
                 year: 'Named year undetermined',
                 yearType: 'Year type undetermined',
                 week: 'Named calendar context unavailable',
                 moon: 'Moon name undetermined',
+                moonOtherNames: null,
                 illumination: illuminationLabel,
                 moonIllumination,
                 moonPhase,
@@ -79,6 +97,7 @@ class GermanicCalendarUI {
                 sunrise: formatEvent(result.sunrise),
                 sunset: formatEvent(result.sunset),
                 diagnostic: result.namingDiagnostic ?? result.reason,
+                reason: result.reason ?? null,
             };
         }
 
@@ -93,7 +112,12 @@ class GermanicCalendarUI {
             nightNumber: result.germanicNightNumber,
             monthName: result.germanicMonth.name,
             monthOldEnglishName: result.germanicMonth.oldEnglishName,
+            monthNightStarts: result.germanicMonth.nightStarts,
+            monthStart: result.germanicMonth.start.date,
+            monthEnd: result.germanicMonth.end.date,
+            timeZone: location.timeZone,
             monthNote: monthNotes[result.germanicMonth.name] ?? null,
+            gregorianDateKey,
             year: `Germanic year ${result.germanicYear}`,
             yearType: result.leapYear ? "Leap year · 13 months" : "Normal year · 12 months",
             week: this.formatWeekPhase(result.germanicWeekPhase),
@@ -110,6 +134,115 @@ class GermanicCalendarUI {
         };
     }
     
+    // =====================================
+    // MONTH DISPLAY
+    // =====================================
+
+    static getMonthDisplay(display) {
+
+        const {
+            monthName,
+            monthNightStarts,
+            timeZone
+        } = display;
+
+        if (!monthName || !monthNightStarts?.length) {
+            return null;
+        }
+
+        const monthLength = monthNightStarts.length;
+
+        // Gregorian date formatters
+
+        const dateFormatter = new Intl.DateTimeFormat("en-US", {
+            timeZone,
+            month: "short",
+            day: "numeric"
+        });
+
+        const shortDateFormatter = new Intl.DateTimeFormat("en-US", {
+            timeZone,
+            month: "numeric",
+            day: "numeric"
+        });
+
+        const dateKeyFormatter = new Intl.DateTimeFormat("en-US", {
+            timeZone,
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit"
+        });
+
+        const rangeFormatter = new Intl.DateTimeFormat("en-US", {
+            timeZone,
+            month: "short",
+            day: "numeric",
+            year: "numeric"
+        });
+
+        const weekdayFormatter = new Intl.DateTimeFormat("en-US", {
+            timeZone,
+            weekday: "short"
+        });
+
+        const weekdays = [
+            "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"
+        ];
+
+        // Determine first weekday
+
+        const firstNight = monthNightStarts[0].date;
+
+        const lastNight = monthNightStarts[monthLength - 1].date;
+
+        const startWeekday = weekdays.indexOf(
+            weekdayFormatter.format(firstNight)
+        );
+
+        // Generate monthly display data
+
+        const days = monthNightStarts.map((night, index) => {
+
+            const date = night.date;
+
+            const germanicNight = index + 1;
+
+            const moon = Calendar.getMoonPhase(date);
+
+            return {
+                gregorianDate: dateFormatter.format(date),
+                gregorianShortDate: shortDateFormatter.format(date),
+                gregorianDateKey: dateKeyFormatter.format(date),
+
+                germanicNight,
+                nightStart: date,
+
+                moonIllumination: moon.illumination,
+                moonMovement: moon.movement
+            };
+
+        });
+
+        console.table(
+    days.map(day => ({
+        date: day.gregorianDate,
+        night: day.germanicNight,
+        illumination:
+            (day.moonIllumination * 100).toFixed(2) + "%",
+        movement: day.moonMovement
+    }))
+);
+
+        return {
+            monthName,
+            monthLength,
+            startWeekday,
+            startDate: rangeFormatter.format(firstNight),
+            endDate: rangeFormatter.format(lastNight),
+            days
+        };
+    }
+
     static formatCulturalMoonPhase(illumination, movement) {
         if (!Number.isFinite(illumination) || illumination < 0 || illumination > 1) {
             return 'Moon phase unavailable';

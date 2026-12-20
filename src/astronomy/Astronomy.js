@@ -267,6 +267,37 @@ class Astronomy {
     }
 
     // =====================================
+    // MOON PHASE
+    // =====================================
+
+    /**
+     * Calculates lunar illumination and movement
+     * at a given moment.
+     *
+     * @param {Date} date
+     * @returns {{ illumination: number, movement: string }}
+     */
+    static getMoonPhase(date) {
+
+        const julianDay = this.getJulianDay(date);
+
+        const julianCentury =
+            this.getJulianCenturies(julianDay);
+
+        const sun = this.calculateSun(julianCentury);
+
+        const moon = this.calculateMoon(
+            julianCentury,
+            sun
+        );
+
+        return {
+            illumination: moon.illumination,
+            movement: moon.movement
+        };
+    }
+
+    // =====================================
     // TIME
     // =====================================
 

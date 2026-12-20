@@ -119,3 +119,45 @@ describe('evening and candidate evaluation', () => {
         expect(() => A.findWaxingCrescentCandidates(new Date(), 0, 0, { evenings: 0 })).toThrow(RangeError);
     });
 });
+
+describe("Moon phase calculations", () => {
+
+    const location = {
+        latitude: 34.2257,
+        longitude: -117.1890,
+        timeZone: "America/Los_Angeles"
+    };
+
+    it("matches the lunar data returned by observe()", () => {
+
+        const dates = [
+            new Date("2026-12-11T01:38:06Z"),
+            new Date("2026-12-17T02:00:00Z"),
+            new Date("2026-12-24T02:00:00Z"),
+            new Date("2026-12-31T02:00:00Z")
+        ];
+
+        for (const date of dates) {
+
+            const phase = A.getMoonPhase(date);
+
+            const sky = A.observe(date, location);
+
+            expect(phase.illumination).toBeCloseTo(
+                sky.moon.illumination,
+                10
+            );
+
+            expect(phase.movement).toBe(
+                sky.moon.movement
+            );
+
+            expect(phase.illumination).toBeGreaterThanOrEqual(0);
+
+            expect(phase.illumination).toBeLessThanOrEqual(1);
+
+        }
+
+    });
+
+});
