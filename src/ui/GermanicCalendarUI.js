@@ -400,20 +400,6 @@ class GermanicCalendarUI {
 
         }
 
-        console.table(
-            display.seasonalEvents.map(event => ({
-                type: event.type,
-                astronomicalDate: dateFormatter.format(event.date),
-                assignedOpening: dateFormatter.format(
-                    event.assignedOpening.date
-                ),
-                germanicNight: Calendar.getLunarNightNumber(
-                    event.assignedOpening.date,
-                    display.germanicMonth
-                )
-            }))
-        );
-
         return events;
     }
     
