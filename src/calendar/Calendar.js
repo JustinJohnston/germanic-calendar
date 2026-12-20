@@ -531,6 +531,51 @@ export class Calendar {
         return Astronomy.getMoonPhase(date);
     }
 
+    // =====================================
+    // MONTHLY LUNAR EVENTS
+    // =====================================
+
+    static getMonthLunarEvents(month, location) {
+
+        const start = month.start.date;
+        const end = month.end.date;
+
+        const previousOpening = this.getGermanicNightStart(
+            new Date(start.getTime() - 1),
+            location
+        );
+
+        const lunarEvents = Astronomy.getLunarEventsBetween(
+            previousOpening.date,
+            end
+        );
+
+        return lunarEvents
+            .filter(event => event.type !== "fullMoon")
+            .map(event => {
+
+                const assignment =
+                    this.assignAstronomicalEvent(event, location);
+
+                const assignedOpening = assignment.opening;
+
+                const nightIndex = month.nightStarts.findIndex(
+                    night =>
+                        night.date.getTime() ===
+                        assignedOpening.date.getTime()
+                );
+
+                return {
+                    ...event,
+                    assignedOpening,
+                    nightNumber: nightIndex + 1
+                };
+
+            })
+            .filter(event => event.nightNumber > 0);
+
+    }
+
     static reckon(date, location) {
         const sky = this.observe(date, location);
         const germanicNightStart = getGermanicNightStart(date, location);

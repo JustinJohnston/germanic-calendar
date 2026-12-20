@@ -28,7 +28,7 @@ export default function EventList({
               <div className="event-row">
 
                 <span className="event-date">
-                  {day.gregorianDate}
+                    {event.gregorianDate ?? day.gregorianDate}
                 </span>
 
                 <div className="event-info">

@@ -75,11 +75,14 @@ class GermanicCalendarUI {
                     ? `Night ${result.germanicNightNumber} (month name undetermined)`
                     : 'Night reconstruction unresolved',
                 nightNumber: result.germanicNightNumber ?? null,
+                germanicMonth: null,
+                location,
                 monthName: null,
                 monthOldEnglishName: null,
                 monthNightStarts: observedMonth?.nightStarts ?? [],
                 monthStart: observedMonth?.start?.date ?? null,
                 monthEnd: observedMonth?.end?.date ?? null,
+                seasonalEvents: [],
                 timeZone: location.timeZone,
                 monthNote: null,
                 gregorianDateKey,
@@ -110,11 +113,14 @@ class GermanicCalendarUI {
             currentHolytide,
             night: `Night ${result.germanicNightNumber} of ${result.germanicMonth.name}`,
             nightNumber: result.germanicNightNumber,
+            germanicMonth: result.germanicMonth,
+            location,
             monthName: result.germanicMonth.name,
             monthOldEnglishName: result.germanicMonth.oldEnglishName,
             monthNightStarts: result.germanicMonth.nightStarts,
             monthStart: result.germanicMonth.start.date,
             monthEnd: result.germanicMonth.end.date,
+            seasonalEvents: result.seasonalEvents,
             timeZone: location.timeZone,
             monthNote: monthNotes[result.germanicMonth.name] ?? null,
             gregorianDateKey,
@@ -223,15 +229,9 @@ class GermanicCalendarUI {
 
         });
 
-        console.table(
-    days.map(day => ({
-        date: day.gregorianDate,
-        night: day.germanicNight,
-        illumination:
-            (day.moonIllumination * 100).toFixed(2) + "%",
-        movement: day.moonMovement
-    }))
-);
+        const events = this.getMonthEvents(display);
+
+
 
         return {
             monthName,
@@ -239,9 +239,184 @@ class GermanicCalendarUI {
             startWeekday,
             startDate: rangeFormatter.format(firstNight),
             endDate: rangeFormatter.format(lastNight),
-            days
+            days,
+            events
         };
     }
+
+    // =====================================
+    // MONTH EVENTS
+    // =====================================
+
+    static getMonthEvents(display) {
+
+        const events = [];
+
+        // First Crescent
+
+        events.push({
+            id: "first-crescent",
+            name: "First Crescent",
+            shortName: "New",
+            type: "lunar",
+            germanicNight: 1
+        });
+
+        // Fullmoon — use existing monthly night assignment
+
+        const fullMoonNight =
+            display.germanicMonth.fullMoon.nightNumber;
+
+        if (fullMoonNight != null) {
+
+            events.push({
+                id: "fullmoon",
+                name: "Fullmoon",
+                shortName: "Full",
+                type: "lunar",
+                germanicNight: fullMoonNight
+            });
+
+        }
+
+        // Additional lunar events
+
+        const lunarEvents = Calendar.getMonthLunarEvents(
+            display.germanicMonth,
+            display.location
+        );
+
+        const lunarEventNames = {
+
+            firstQuarter: {
+                name: "Waxing Halfmoon",
+                shortName: "Half"
+            },
+
+            thirdQuarter: {
+                name: "Waning Halfmoon",
+                shortName: "Half"
+            },
+
+            newMoon: {
+                name: "Darkmoon",
+                shortName: "Dark"
+            }
+
+        };
+
+        for (const event of lunarEvents) {
+
+            const eventName = lunarEventNames[event.type];
+
+            if (!eventName) continue;
+
+            events.push({
+                id: `${event.type}-${event.k}`,
+                name: eventName.name,
+                shortName: eventName.shortName,
+                type: "lunar",
+                germanicNight: event.nightNumber,
+                date: event.date
+            });
+
+        }
+
+        // Solar events
+
+        const solarEvents = this.getMonthSolarEvents(display);
+
+        events.push(...solarEvents);
+
+        // Sort events chronologically
+
+        events.sort(
+            (a, b) => a.germanicNight - b.germanicNight
+        );
+
+        return events;
+    }
+
+    // =====================================
+    // MONTHLY SOLAR EVENTS
+    // =====================================
+
+    static getMonthSolarEvents(display) {
+
+        const events = [];
+
+        const dateFormatter = new Intl.DateTimeFormat("en-US", {
+            timeZone: display.timeZone,
+            month: "short",
+            day: "numeric"
+        });
+
+        const solarEventNames = {
+
+            marchEquinox: {
+                name: "Spring Equinox",
+                shortName: "Equi"
+            },
+
+            juneSolstice: {
+                name: "Summer Sunstead",
+                shortName: "Sun"
+            },
+
+            septemberEquinox: {
+                name: "Autumn Equinox",
+                shortName: "Equi"
+            },
+
+            decemberSolstice: {
+                name: "Winter Sunstead",
+                shortName: "Sun"
+            }
+
+        };
+
+        for (const event of display.seasonalEvents) {
+
+            const eventName = solarEventNames[event.type];
+
+            if (!eventName) continue;
+
+            const nightNumber = Calendar.getLunarNightNumber(
+                event.assignedOpening.date,
+                display.germanicMonth
+            );
+
+            if (nightNumber == null) continue;
+
+            events.push({
+                id: `${event.type}-${event.year}`,
+                name: eventName.name,
+                shortName: eventName.shortName,
+                type: "solar",
+                germanicNight: nightNumber,
+                date: event.date,
+                gregorianDate: dateFormatter.format(event.date)
+            });
+
+        }
+
+        console.table(
+            display.seasonalEvents.map(event => ({
+                type: event.type,
+                astronomicalDate: dateFormatter.format(event.date),
+                assignedOpening: dateFormatter.format(
+                    event.assignedOpening.date
+                ),
+                germanicNight: Calendar.getLunarNightNumber(
+                    event.assignedOpening.date,
+                    display.germanicMonth
+                )
+            }))
+        );
+
+        return events;
+    }
+    
 
     static formatCulturalMoonPhase(illumination, movement) {
         if (!Number.isFinite(illumination) || illumination < 0 || illumination > 1) {

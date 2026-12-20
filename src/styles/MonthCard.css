@@ -9,8 +9,6 @@
     width: 70%;
   }
 
-
-
 }
 
 
@@ -22,7 +20,7 @@
   padding: 1.5rem;
 }
 
-.month-card .card-heading {
+.card-heading {
   margin-bottom: 0.25rem;
 }
 
@@ -51,6 +49,7 @@
 
 .month-weekday {
   text-align: center;
+  font-family: Junicode-Regular, serif;
   font-size: 0.9rem;
   font-weight: 600;
   padding-bottom: 0.25rem;
@@ -166,11 +165,6 @@ font-family: Junicode-Regular, serif;
 
 .event-list {
   width: 100%;
-}
-
-.event-list-heading {
-  font-size: 1.5rem;
-  margin-bottom: 1rem;
 }
 
 .event-list-items {

@@ -4,50 +4,7 @@ import EventList from "./EventList";
 import GermanicCalendarUI from "../ui/GermanicCalendarUI.js";
 
 
-const events = [
-  {
-    id: "first-crescent",
-    name: "First Crescent",
-    shortName: "New",
-    type: "lunar",
-    germanicNight: 1
-  },
-  {
-    id: "waxing-halfmoon",
-    name: "Waxing Halfmoon",
-    shortName: "Half",
-    type: "lunar",
-    germanicNight: 7
-  },
-  {
-    id: "winter-solstice",
-    name: "Winter Sunstead",
-    shortName: "Sun",
-    type: "solar",
-    germanicNight: 12
-  },
-  {
-    id: "fullmoon",
-    name: "Fullmoon",
-    shortName: "Full",
-    type: "lunar",
-    germanicNight: 14
-  },
-  {
-    id: "waning-halfmoon",
-    name: "Waning Halfmoon",
-    shortName: "Half",
-    type: "lunar",
-    germanicNight: 21
-  },
-  {
-    id: "darkmoon",
-    name: "Darkmoon",
-    shortName: "Dark",
-    type: "lunar",
-    germanicNight: 29
-  }
-];
+
 
 export default function MonthCard({ display }) {
 
@@ -66,8 +23,10 @@ export default function MonthCard({ display }) {
         startWeekday,
         startDate,
         endDate,
-        days
+        days,
+        events
     } = month;
+
 
     const currentNight = display.nightNumber;
 
