@@ -83,6 +83,7 @@ class GermanicCalendarUI {
                 monthStart: observedMonth?.start?.date ?? null,
                 monthEnd: observedMonth?.end?.date ?? null,
                 seasonalEvents: [],
+                holytides: [],
                 timeZone: location.timeZone,
                 monthNote: null,
                 gregorianDateKey,
@@ -121,6 +122,7 @@ class GermanicCalendarUI {
             monthStart: result.germanicMonth.start.date,
             monthEnd: result.germanicMonth.end.date,
             seasonalEvents: result.seasonalEvents,
+            holytides: result.holytides,
             timeZone: location.timeZone,
             monthNote: monthNotes[result.germanicMonth.name] ?? null,
             gregorianDateKey,
@@ -256,7 +258,7 @@ class GermanicCalendarUI {
 
         events.push({
             id: "first-crescent",
-            name: "First Crescent",
+            name: "First Crescent/ Newmoon",
             shortName: "New",
             type: "lunar",
             germanicNight: 1
@@ -328,6 +330,12 @@ class GermanicCalendarUI {
 
         events.push(...solarEvents);
 
+        // Holytides
+
+        const holytideEvents = this.getMonthHolytideEvents(display);
+
+        events.push(...holytideEvents);
+
         // Sort events chronologically
 
         events.sort(
@@ -396,6 +404,70 @@ class GermanicCalendarUI {
                 germanicNight: nightNumber,
                 date: event.date,
                 gregorianDate: dateFormatter.format(event.date)
+            });
+
+        }
+
+        return events;
+    }
+
+    // =====================================
+    // MONTHLY HOLYTIDE EVENTS
+    // =====================================
+
+    static getMonthHolytideEvents(display) {
+
+        const events = [];
+
+        const month = display.germanicMonth;
+
+        if (!month) return events;
+
+        const dateFormatter = new Intl.DateTimeFormat("en-US", {
+            timeZone: display.timeZone,
+            month: "short",
+            day: "numeric"
+        });
+
+        const shortNames = {
+            "Yule": "Yule",
+            "Easter": "Easter",
+            "Midsummer": "Mids",
+            "Winter Nights": "WintN"
+        };
+
+        for (const holytide of display.holytides ?? []) {
+
+            const nightNumber = Calendar.getLunarNightNumber(
+                holytide.start.date,
+                month
+            );
+
+            if (nightNumber == null) continue;
+
+            const endNight = nightNumber + 2;
+
+            const firstNight = month.nightStarts[nightNumber - 1];
+            const lastNight = month.nightStarts[endNight - 1];
+
+            events.push({
+                id: `holytide-${holytide.name}`,
+                name: holytide.name,
+                shortName: shortNames[holytide.name] ?? holytide.name,
+                type: "holytide",
+
+                germanicNight: nightNumber,
+                endNight,
+
+                date: holytide.start.date,
+
+                gregorianDate: dateFormatter.formatRange(
+                    firstNight.date,
+                    lastNight.date
+                ),
+
+                germanicDate:
+                    `${nightNumber}–${endNight} ${month.name}`
             });
 
         }

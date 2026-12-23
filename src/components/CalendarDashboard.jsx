@@ -1,7 +1,8 @@
 import { useState } from "react";
 import GermanicDateCard from "./GermanicDateCard";
 import MoonCard from "./MoonCard";
-import MonthCard from "./MonthCard";
+import MonthCard from "./MonthCardWithNavigation";
+//import MonthCard from "./MonthCard";
 
 export default function CalendarDashboard({ display }) {
 

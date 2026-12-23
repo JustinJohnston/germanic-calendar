@@ -38,7 +38,8 @@ export default function EventList({
                   </span>
 
                   <span className="event-germanic-date">
-                    {event.germanicNight} {monthName}
+                    {event.germanicDate ??
+                        `${event.germanicNight} ${monthName}`}
                   </span>
 
                 </div>

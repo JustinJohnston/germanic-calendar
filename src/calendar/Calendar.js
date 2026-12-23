@@ -634,6 +634,12 @@ export class Calendar {
                 leapYear,
                 moonName: this.getMoonName({ k: germanicMonth.k }, boundaries.year, boundaries, location),
                 adjacentHolytides,
+                holytides: this.getGermanicYearHolytides(
+                    date,
+                    location,
+                    boundaries,
+                    germanicYearMonths
+                ),
                 nightsSincePreviousHolytide,
                 nightsUntilNextHolytide,
                 germanicWeek,

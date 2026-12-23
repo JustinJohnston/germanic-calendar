@@ -33,9 +33,16 @@ export default function MonthGrid({ days, startWeekday, events, currentNight, cu
 
       {days.map(day => {
 
-        const dayEvents = events.filter(
-            event => event.germanicNight === day.germanicNight
-        );
+        const dayEvents = events.filter(event => {
+
+            const start = event.germanicNight;
+
+            const end = event.endNight ?? start;
+
+            return day.germanicNight >= start
+                && day.germanicNight <= end;
+
+        });
 
         return (
             <MonthDay
